@@ -8,18 +8,29 @@ import {
   toZoned,
   type ZonedDateTime,
 } from "@internationalized/date"
-import { useEffect, useMemo, useRef, useState } from "react"
+import { useEffect, useId, useMemo, useRef, useState } from "react"
 import { mergeProps, useMove } from "react-aria"
 import { Button } from "react-aria-components"
 import {
   CALENDAR_COLORS,
   type CalendarEvent,
   type CalendarEventChange,
+  type CalendarSlotGrid,
+  type CalendarSlotSelection,
   type CalendarSource,
+  type CalendarUnavailableRange,
+  cursorKey,
   DEFAULT_CALENDAR_TIME_ZONE,
   formatEventTime,
   resolveEventColor,
+  SlotCursorButton,
+  segmentUnavailable,
+  slotAt,
+  slotBounds,
+  type UnavailableSegment,
+  UnavailableBlock,
   useCalendarNowInstant,
+  useSlotSelection,
 } from "@/components/calendar-shell"
 import {
   calendarRangeLabel,
@@ -67,7 +78,13 @@ import { cn } from "@/lib/utils"
  * either end to change how long it is (task #183). The component never edits
  * `events` — it reports the result of the gesture and the caller applies it,
  * which is `ServerTable.onQueryChange`'s contract. What is still display-only
- * is an all-day band, and drag-to-create, which is not a gesture this has.
+ * is an all-day band.
+ *
+ * Free time is a gesture too once `onSlotSelect` is given (task #252): a press
+ * or a drag on an empty stretch of a row reports the range and the row's
+ * calendar, which is the half of a booking surface that creates rather than
+ * moves. `unavailable` draws what cannot be booked — closed hours for every
+ * row, a maintenance block for one — and the gesture will not report into it.
  */
 export interface CalendarTimelineProps<E extends CalendarEvent = CalendarEvent> {
   /** The rows, top to bottom. Their `color` is what the bars in each row wear. */
@@ -165,6 +182,38 @@ export interface CalendarTimelineProps<E extends CalendarEvent = CalendarEvent> 
   labelVariant?: CalendarToolbarLabelVariant
   /** Shown in a row that has nothing on it. */
   emptyRowLabel?: string
+  /**
+   * Fires when free time in a row is pressed or dragged across, with the range
+   * snapped to the step a drag snaps to and `calendarId` set to the row
+   * (task #252). Off unless passed, so nothing about the view changes without
+   * it.
+   *
+   * A press reports one step and a drag every step it crossed — across day
+   * boundaries on a span, so a vehicle booked from Monday afternoon to Tuesday
+   * morning is one drag, but never across rows: the row is the calendar the
+   * range is for. A press inside an `unavailable` range reports nothing and a
+   * drag stops at the edge of one. On touch a tap reports one step and a drag
+   * stays the horizontal scroll it has always been.
+   *
+   * By keyboard: the cursor is a tab stop in its row — the first row until it
+   * is moved, and the first stop in that row. ←/→ move it a step (and over into
+   * the next day), ↑/↓ move it a row, Shift + ←/→ extends it, Enter reports
+   * it, Escape shrinks it back to one step.
+   *
+   * It reports and does not create: the caller adds the event, or opens the
+   * dialog that will.
+   */
+  onSlotSelect?: (range: CalendarSlotSelection) => void
+  /**
+   * Time that cannot be booked, drawn as a muted hatch behind the bars. A range
+   * with a `calendarId` is drawn in that row only; one without is drawn in
+   * every row — closed hours, a public holiday.
+   */
+  unavailable?: readonly CalendarUnavailableRange[]
+  /** The word unavailable time is described with. Default "Unavailable". */
+  unavailableLabel?: string
+  /** What a screen reader is told the free-time cursor does. */
+  slotSelectHint?: string
   className?: string
 }
 
@@ -339,6 +388,10 @@ export function CalendarTimeline<E extends CalendarEvent = CalendarEvent>({
   label,
   labelVariant = "picker",
   emptyRowLabel = "Nothing scheduled",
+  onSlotSelect,
+  unavailable,
+  unavailableLabel = "Unavailable",
+  slotSelectHint = "Press Enter to select this time. Arrow keys move, Shift with left or right extends.",
   className,
 }: CalendarTimelineProps<E>) {
   const locale = useCalendarLocale(localeProp)
@@ -688,6 +741,131 @@ export function CalendarTimeline<E extends CalendarEvent = CalendarEvent>({
     },
   }
 
+  // --- free time (task #252) --------------------------------------------------
+
+  const slotGrid: CalendarSlotGrid = {
+    dayCount,
+    windowStart,
+    windowEnd,
+    step: snapMinutes,
+  }
+  const closures = useMemo(
+    () => segmentUnavailable(unavailable ?? [], visibleDays, timeZone, windowStart, windowEnd),
+    [unavailable, visibleDays, timeZone, windowStart, windowEnd],
+  )
+  const closuresFor = (row: string | undefined) =>
+    closures.filter((segment) => !segment.range.calendarId || segment.range.calendarId === row)
+  // A closure at the start of the row (closed until opening time) carries its
+  // own label in the same corner "Nothing scheduled" sits in, so the empty-row
+  // label starts where the closure ends.
+  const emptyLabelLeft = (row: string) => {
+    const opening = closuresFor(row).find(
+      (segment) => segment.dayIndex === 0 && segment.start <= windowStart,
+    )
+    return opening ? toLeft(0, opening.end) + 8 : 8
+  }
+  const rowIds = useMemo(() => calendars.map((calendar) => calendar.id), [calendars])
+  const slots = useSlotSelection({
+    enabled: onSlotSelect !== undefined,
+    grid: slotGrid,
+    rows: rowIds,
+    blockedFor: closuresFor,
+    sameDay: false,
+    days: visibleDays,
+    timeZone,
+    onSlotSelect,
+  })
+  const slotHintId = useId()
+  const timelineRef = useRef<HTMLDivElement>(null)
+  const slotRefocusRef = useRef(false)
+
+  // ↑/↓ moves the cursor into another row, and the cursor lives in the row it
+  // stands in — so the element that comes back is a new one, and focus is put
+  // on it once, as a keyboard move of a bar does.
+  useEffect(() => {
+    if (!slotRefocusRef.current) return
+    slotRefocusRef.current = false
+    timelineRef.current
+      ?.querySelector<HTMLElement>('[data-slot="calendar-slot-cursor"]')
+      ?.focus()
+  })
+
+  const spanText = (startDay: number, start: number, endDay: number, end: number) => {
+    const from = formatEventTime(atMinute(visibleDays[startDay] ?? day, start, timeZone), locale, timeZone)
+    const to = formatEventTime(atMinute(visibleDays[endDay] ?? day, end, timeZone), locale, timeZone)
+    if (dayCount === 1) return `${from} – ${to}`
+    if (startDay === endDay) return `${dayNames[startDay] ?? ""}, ${from} – ${to}`
+    return `${dayNames[startDay] ?? ""}, ${from} – ${dayNames[endDay] ?? ""}, ${to}`
+  }
+  const closureText = (segment: UnavailableSegment) =>
+    `${unavailableLabel}, ${spanText(segment.dayIndex, segment.start, segment.dayIndex, segment.end)}${
+      segment.range.label ? `: ${segment.range.label}` : ""
+    }`
+
+  const cursorBox = slots.range
+    ? {
+        startDay: slots.range.startDayIndex,
+        start: slots.range.startMinutes,
+        endDay: slots.range.endDayIndex,
+        end: slots.range.endMinutes,
+      }
+    : (() => {
+        const bounds = slotBounds(slotGrid, slots.cursor.anchor)
+        return { startDay: bounds.dayIndex, start: bounds.start, endDay: bounds.dayIndex, end: bounds.end }
+      })()
+  const cursorRowName = calendars.find((calendar) => calendar.id === slots.cursor.row)?.name ?? ""
+  const cursorTimes = spanText(cursorBox.startDay, cursorBox.start, cursorBox.endDay, cursorBox.end)
+  const cursorLabel = `${cursorRowName}, ${cursorTimes}${
+    slots.blockedBy
+      ? `, ${unavailableLabel}${slots.blockedBy.range.label ? `: ${slots.blockedBy.range.label}` : ""}`
+      : ""
+  }`
+  const cursorLeft = toLeft(cursorBox.startDay, cursorBox.start)
+  const cursorWidth = Math.max(MIN_BAR_WIDTH, toLeft(cursorBox.endDay, cursorBox.end) - cursorLeft - 2)
+
+  const onCursorKey = (event: React.KeyboardEvent) => {
+    const handled = cursorKey(event, {
+      vertical: (delta, extend) => {
+        if (extend) return
+        slotRefocusRef.current = true
+        slots.stepRow(delta)
+      },
+      horizontal: (delta, extend) => slots.stepSlot(delta, extend),
+      collapse: () => slots.collapse(),
+    })
+    if (handled) event.preventDefault()
+  }
+
+  /** The slot under a pointer, read against the row it went down in. */
+  const slotAtPointer = (event: React.PointerEvent<HTMLElement>) => {
+    const landed = fromLeft(event.clientX - event.currentTarget.getBoundingClientRect().left)
+    return slotAt(slotGrid, landed.dayIndex, landed.minutes)
+  }
+
+  const slotPointer = (row: string): React.HTMLAttributes<HTMLDivElement> =>
+    slots.enabled
+      ? {
+          onPointerDown(event) {
+            if (event.button !== 0) return
+            // A bar's own press is the bar's; free time is what is left.
+            if ((event.target as Element).closest?.('[data-slot="calendar-bar"]')) return
+            if (!slots.press(row, slotAtPointer(event))) return
+            if (event.pointerType === "mouse") event.preventDefault()
+            event.currentTarget.setPointerCapture?.(event.pointerId)
+          },
+          onPointerMove(event) {
+            if (!slots.dragging) return
+            slots.drag(slotAtPointer(event))
+          },
+          onPointerUp() {
+            slots.release()
+          },
+          onPointerCancel() {
+            slots.cancel()
+          },
+        }
+      : {}
+
   const previewLeft = preview ? toLeft(preview.dayIndex, preview.start) : 0
   const previewWidth = preview
     ? Math.max(MIN_BAR_WIDTH, toLeft(preview.dayIndex, preview.end) - previewLeft - 2)
@@ -710,7 +888,10 @@ export function CalendarTimeline<E extends CalendarEvent = CalendarEvent>({
         />
       ) : null}
 
-      <div className="relative w-full overflow-x-auto overflow-y-hidden border border-quebi-hairline bg-quebi-bg">
+      <div
+        ref={timelineRef}
+        className="relative w-full overflow-x-auto overflow-y-hidden border border-quebi-hairline bg-quebi-bg"
+      >
         <div style={{ minWidth: nameWidth + gridWidth }}>
           <div className="border-quebi-hairline border-b">
             <div className="flex">
@@ -790,8 +971,10 @@ export function CalendarTimeline<E extends CalendarEvent = CalendarEvent>({
               </div>
 
               <div
+                data-slot="calendar-row-grid"
                 className="relative shrink-0"
                 style={{ width: gridWidth, height: row.lanes * laneHeight + 8 }}
+                {...slotPointer(row.calendar.id)}
               >
                 <div className="pointer-events-none absolute inset-0" aria-hidden="true">
                   {hourTicks.map((tick) => (
@@ -810,10 +993,46 @@ export function CalendarTimeline<E extends CalendarEvent = CalendarEvent>({
                   ))}
                 </div>
 
+                {closuresFor(row.calendar.id).map((segment) => {
+                  const left = toLeft(segment.dayIndex, segment.start)
+                  const width = toLeft(segment.dayIndex, segment.end) - left
+                  return (
+                    <UnavailableBlock
+                      key={`${segment.range.calendarId ?? "*"}:${segment.range.start.toString()}:${segment.range.end.toString()}:${segment.dayIndex}`}
+                      description={closureText(segment)}
+                      label={segment.range.label}
+                      showLabel={width >= BAR_TITLE_WIDTH}
+                      style={{ left, width, top: 0, bottom: 0 }}
+                    />
+                  )
+                })}
+
                 {row.bars.length === 0 ? (
-                  <span className="absolute top-2 left-2 text-quebi-fg-subtle text-xs">
+                  <span
+                    className="absolute top-2 text-quebi-fg-subtle text-xs"
+                    style={{ left: emptyLabelLeft(row.calendar.id) }}
+                  >
                     {emptyRowLabel}
                   </span>
+                ) : null}
+
+                {slots.enabled && slots.cursor.row === row.calendar.id ? (
+                  <SlotCursorButton
+                    key="slot-cursor"
+                    label={cursorLabel}
+                    hintId={slotHintId}
+                    times={cursorTimes}
+                    isBlocked={slots.blockedBy !== undefined}
+                    isDragging={slots.dragging}
+                    onPress={slots.commit}
+                    onKeyDown={onCursorKey}
+                    style={{
+                      left: Math.max(0, Math.min(cursorLeft, gridWidth - cursorWidth)),
+                      width: cursorWidth,
+                      top: 4,
+                      height: row.lanes * laneHeight,
+                    }}
+                  />
                 ) : null}
 
                 {row.bars.map((bar) => {
@@ -958,6 +1177,11 @@ export function CalendarTimeline<E extends CalendarEvent = CalendarEvent>({
           ))}
         </div>
       </div>
+      {slots.enabled ? (
+        <span id={slotHintId} className="sr-only">
+          {slotSelectHint}
+        </span>
+      ) : null}
     </div>
   )
 }

@@ -3,8 +3,10 @@ import { useState } from "react"
 import {
   type CalendarEvent,
   CalendarLegend,
+  type CalendarSlotSelection,
   type CalendarSource,
 } from "@/components/calendar-shell"
+import { FormattedDate } from "@/components/formatted-date"
 import { DayView } from "@/components/day-view"
 import type { ComponentExample } from "./types"
 
@@ -185,6 +187,37 @@ const OverlayLegend = () => {
   )
 }
 
+const PickAFreeSlot = () => {
+  const day = today(TIME_ZONE)
+  const [picked, setPicked] = useState<CalendarSlotSelection | null>(null)
+
+  return (
+    <div className="flex w-full flex-col gap-3">
+      <DayView
+        events={agenda(day)}
+        calendars={CALENDARS}
+        timeZone={TIME_ZONE}
+        startHour={8}
+        endHour={18}
+        height={420}
+        unavailable={[{ start: at(day, 12), end: at(day, 13), label: "Lunch" }]}
+        onSlotSelect={setPicked}
+      />
+      <p className="text-quebi-fg-muted text-sm">
+        {picked ? (
+          <>
+            Picked <FormattedDate date={picked.start.toDate()} timeStyle="short" timeZone={TIME_ZONE} />
+            {" – "}
+            <FormattedDate date={picked.end.toDate()} timeStyle="short" timeZone={TIME_ZONE} />
+          </>
+        ) : (
+          "Click or drag on free time. Lunch is unavailable, so a press there reports nothing."
+        )}
+      </p>
+    </div>
+  )
+}
+
 export const dayViewExamples: ComponentExample[] = [
   {
     title: "Default",
@@ -227,5 +260,11 @@ export const dayViewExamples: ComponentExample[] = [
     description:
       "selectedEventId and onSelectionChange make the selection yours; clicking the selected event again clears it. onEventClick fires on every activation if you only want the click.",
     render: () => <WithSelection />,
+  },
+  {
+    title: "Pick a free slot",
+    description:
+      "onSlotSelect reports a press or a drag on empty time, snapped to slotMinutes; `unavailable` hatches out time that cannot be picked, and a press there reports nothing. Both are off until passed.",
+    render: () => <PickAFreeSlot />,
   },
 ]

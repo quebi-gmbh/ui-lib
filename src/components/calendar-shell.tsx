@@ -27,6 +27,7 @@ import {
   packBands,
   packColumns,
   segmentByDay,
+  wallMinutes,
 } from "@/lib/calendar"
 import { getDateTimeFormat } from "@/lib/intl"
 import { cn } from "@/lib/utils"
@@ -59,9 +60,12 @@ import { Popover, PopoverContent } from "@/components/popover"
  * `ServerTable`'s `onQueryChange` has. `DayView` and `WeekView` pass both props
  * straight through, so the machinery is here once rather than in each view.
  *
- * Drag-to-create and drag-to-resize are still out, and that is the half of the
- * old v1 line that holds: `DaySchedule` is the component that owns dragging a
- * time span's *edges* around. `onEventChange` reports a start, an end and a
+ * Drag-to-resize is still out, and that is the half of the old v1 line that
+ * holds: `DaySchedule` is the component that owns dragging a time span's
+ * *edges* around. Drag-to-*create* arrived with task #252 as `onSlotSelect`,
+ * and in the same shape as the move — the shell reports a snapped range of
+ * free time and creates nothing — alongside `unavailable`, the time a booking
+ * surface draws as closed. `onEventChange` reports a start, an end and a
  * calendar rather than a delta so that resize can arrive behind this same prop
  * instead of beside it.
  */
@@ -333,6 +337,371 @@ function zonedAt(day: CalendarDate, minutes: number, timeZone: string): ZonedDat
     timeZone,
   )
 }
+
+/**
+ * A range of free time someone pressed or dragged across (task #252).
+ *
+ * The same shape as `CalendarEventChange` on purpose: a booking surface turns
+ * it into the event it is about to create, and the fields it needs are a
+ * start, an end and — in `CalendarTimeline`, where a row is a calendar — which
+ * calendar. Both instants sit on the view's snap grid.
+ */
+export interface CalendarSlotSelection {
+  start: ZonedDateTime
+  end: ZonedDateTime
+  /** The row the range was drawn in. Undefined from the grid views, whose columns are days. */
+  calendarId?: string
+}
+
+/**
+ * Time that cannot be booked: closed hours, a maintenance block, a holiday.
+ *
+ * Drawn as a muted hatch behind the events and described in words, and that is
+ * all it does to them — an event may still be drawn over one, because whether
+ * that is an error is the caller's question. What it does change is
+ * `onSlotSelect`: a press inside one reports nothing, and a drag stops at its
+ * edge.
+ */
+export interface CalendarUnavailableRange {
+  start: ZonedDateTime
+  end: ZonedDateTime
+  /**
+   * `CalendarTimeline`: the row it belongs to; omit it for every row (closed
+   * hours). The grid views draw every range, because their columns are days.
+   */
+  calendarId?: string
+  /** Drawn in the hatch where there is room, and read out either way. */
+  label?: string
+}
+
+/**
+ * The snap grid as a run of numbered slots, for selecting free time.
+ *
+ * Slot `n` is day `floor(n / slotsPerDay)`, and within it the `step` minutes
+ * starting at `windowStart + (n % slotsPerDay) * step` — anchored on the top of
+ * the axis, as `minutesFromOffset` snaps. A day's last slot is cut at
+ * `windowEnd` when the step does not divide the window, so no slot ever names
+ * time the grid does not draw. One integer per slot is what lets a drag, an
+ * arrow key and a day boundary all be the same arithmetic.
+ */
+export interface CalendarSlotGrid {
+  dayCount: number
+  /** Clock minutes the axis starts at, on every day. */
+  windowStart: number
+  /** Clock minutes the axis ends at, exclusive. */
+  windowEnd: number
+  /** The snap step in minutes. */
+  step: number
+}
+
+/** Slots in one day of the grid. */
+export function slotsPerDay(grid: CalendarSlotGrid): number {
+  return Math.max(1, Math.ceil((grid.windowEnd - grid.windowStart) / grid.step))
+}
+
+/** The day and clock minutes slot `slot` covers. */
+export function slotBounds(
+  grid: CalendarSlotGrid,
+  slot: number,
+): { dayIndex: number; start: number; end: number } {
+  const per = slotsPerDay(grid)
+  const dayIndex = Math.floor(slot / per)
+  const start = grid.windowStart + (slot - dayIndex * per) * grid.step
+  return { dayIndex, start, end: Math.min(start + grid.step, grid.windowEnd) }
+}
+
+/** The slot under clock minute `minutes` on day `dayIndex`, clamped onto the grid. */
+export function slotAt(grid: CalendarSlotGrid, dayIndex: number, minutes: number): number {
+  const per = slotsPerDay(grid)
+  const index = Math.min(per - 1, Math.max(0, Math.floor((minutes - grid.windowStart) / grid.step)))
+  return Math.min(grid.dayCount - 1, Math.max(0, dayIndex)) * per + index
+}
+
+/** One unavailable range's share of one visible day, in clock minutes cut to the axis. */
+export interface UnavailableSegment {
+  range: CalendarUnavailableRange
+  dayIndex: number
+  start: number
+  end: number
+}
+
+/**
+ * Unavailable ranges cut into the visible days and the axis window.
+ *
+ * Not `segmentByDay`: that one sends anything 24 hours or longer to the all-day
+ * band, and a three-day maintenance block is not an all-day *event* — it is
+ * three days of hatch.
+ */
+export function segmentUnavailable(
+  ranges: readonly CalendarUnavailableRange[],
+  days: readonly CalendarDate[],
+  timeZone: string,
+  windowStart: number,
+  windowEnd: number,
+): UnavailableSegment[] {
+  const segments: UnavailableSegment[] = []
+  for (const range of ranges) {
+    days.forEach((day, dayIndex) => {
+      const rawStart = wallMinutes(range.start, day, timeZone)
+      const rawEnd = wallMinutes(range.end, day, timeZone)
+      if (rawStart >= windowEnd || rawEnd <= windowStart || rawEnd <= rawStart) return
+      segments.push({
+        range,
+        dayIndex,
+        start: Math.max(rawStart, windowStart),
+        end: Math.min(rawEnd, windowEnd),
+      })
+    })
+  }
+  return segments
+}
+
+/** Does slot `slot` touch any of `blocked`? A slot half inside a closure is closed. */
+export function isSlotBlocked(
+  grid: CalendarSlotGrid,
+  slot: number,
+  blocked: readonly UnavailableSegment[],
+): UnavailableSegment | undefined {
+  const bounds = slotBounds(grid, slot)
+  return blocked.find(
+    (segment) =>
+      segment.dayIndex === bounds.dayIndex &&
+      segment.start < bounds.end &&
+      segment.end > bounds.start,
+  )
+}
+
+/**
+ * The free run from `anchor` towards `focus`, inclusive at both ends.
+ *
+ * It stops short of the first blocked slot rather than jumping it, because a
+ * range reported across a closure would be a booking of the closure. `null`
+ * when the anchor itself is blocked: a press inside unavailable time reports
+ * nothing. `sameDay` confines the run to the anchor's day — the grid views draw
+ * a day as a column, and a range that left it would have no shape there.
+ */
+export function slotRun(
+  grid: CalendarSlotGrid,
+  anchor: number,
+  focus: number,
+  blocked: readonly UnavailableSegment[],
+  sameDay: boolean,
+): { first: number; last: number } | null {
+  if (isSlotBlocked(grid, anchor, blocked)) return null
+  const per = slotsPerDay(grid)
+  const day = Math.floor(anchor / per)
+  const low = sameDay ? day * per : 0
+  const high = sameDay ? day * per + per - 1 : grid.dayCount * per - 1
+  const target = Math.min(high, Math.max(low, focus))
+  const direction = Math.sign(target - anchor)
+  let reached = anchor
+  while (reached !== target) {
+    const next = reached + direction
+    if (isSlotBlocked(grid, next, blocked)) break
+    reached = next
+  }
+  return direction < 0 ? { first: reached, last: anchor } : { first: anchor, last: reached }
+}
+
+/** A run of slots as the instants `onSlotSelect` reports. */
+export function slotRunRange(
+  grid: CalendarSlotGrid,
+  run: { first: number; last: number },
+  days: readonly CalendarDate[],
+  timeZone: string,
+): { start: ZonedDateTime; end: ZonedDateTime; startDayIndex: number; endDayIndex: number; startMinutes: number; endMinutes: number } | null {
+  const from = slotBounds(grid, run.first)
+  const to = slotBounds(grid, run.last)
+  const startDay = days[from.dayIndex]
+  const endDay = days[to.dayIndex]
+  if (!startDay || !endDay) return null
+  return {
+    start: zonedAt(startDay, from.start, timeZone),
+    end: zonedAt(endDay, to.end, timeZone),
+    startDayIndex: from.dayIndex,
+    endDayIndex: to.dayIndex,
+    startMinutes: from.start,
+    endMinutes: to.end,
+  }
+}
+
+/** Where the keyboard cursor is, and how far a selection reaches from it. */
+export interface SlotCursor {
+  /** The row — a calendar id in `CalendarTimeline`, undefined in the grid views. */
+  row: string | undefined
+  anchor: number
+  focus: number
+}
+
+export interface SlotSelectionOptions {
+  enabled: boolean
+  grid: CalendarSlotGrid
+  /** The rows the cursor can move between, top to bottom. `[undefined]` for the grid views. */
+  rows: readonly (string | undefined)[]
+  blockedFor: (row: string | undefined) => readonly UnavailableSegment[]
+  sameDay: boolean
+  days: readonly CalendarDate[]
+  timeZone: string
+  onSlotSelect: ((range: CalendarSlotSelection) => void) | undefined
+}
+
+/**
+ * The state behind selecting free time, shared by the grid views and the
+ * timeline (task #252). Geometry stays with the caller — which pixel is which
+ * slot is a different question for a vertical axis and a horizontal one — and
+ * everything after that question is here once.
+ *
+ * There is always a cursor once the feature is on: it is where the keyboard
+ * starts, and after a press it is where the press was, so Tab lands where the
+ * reader last pointed rather than back at the top of the first day.
+ */
+export function useSlotSelection(options: SlotSelectionOptions) {
+  const { enabled, grid, rows, blockedFor, sameDay, days, timeZone, onSlotSelect } = options
+  const [stored, setStored] = useState<SlotCursor | null>(null)
+  const storedRef = useRef<SlotCursor | null>(null)
+  const write = (next: SlotCursor) => {
+    storedRef.current = next
+    setStored(next)
+  }
+  const [dragging, setDragging] = useState(false)
+  const draggingRef = useRef(false)
+  const total = grid.dayCount * slotsPerDay(grid)
+
+  const firstFree = (row: string | undefined) => {
+    const blocked = blockedFor(row)
+    for (let slot = 0; slot < total; slot++) if (!isSlotBlocked(grid, slot, blocked)) return slot
+    return 0
+  }
+
+  // A cursor left over from another week, another axis or a row that has gone
+  // is read back onto the grid in hand rather than trusted.
+  const fallbackRow = rows[0]
+  const cursor: SlotCursor =
+    stored && stored.anchor < total && stored.focus < total && rows.includes(stored.row)
+      ? stored
+      : { row: fallbackRow, anchor: firstFree(fallbackRow), focus: firstFree(fallbackRow) }
+  const blocked = blockedFor(cursor.row)
+  const run = slotRun(grid, cursor.anchor, cursor.focus, blocked, sameDay)
+  const range = run ? slotRunRange(grid, run, days, timeZone) : null
+
+  const report = (at: SlotCursor) => {
+    const found = slotRun(grid, at.anchor, at.focus, blockedFor(at.row), sameDay)
+    const next = found ? slotRunRange(grid, found, days, timeZone) : null
+    if (!next || !onSlotSelect) return
+    onSlotSelect(
+      at.row === undefined
+        ? { start: next.start, end: next.end }
+        : { start: next.start, end: next.end, calendarId: at.row },
+    )
+  }
+
+  /** Where a run from `anchor` to `wanted` actually stops — the slot to keep as focus. */
+  const reach = (row: string | undefined, anchor: number, wanted: number) => {
+    const found = slotRun(grid, anchor, wanted, blockedFor(row), sameDay)
+    if (!found) return anchor
+    return wanted < anchor ? found.first : found.last
+  }
+
+  return {
+    enabled,
+    cursor,
+    run,
+    range,
+    /** The closure under the cursor's anchor, when the cursor sits on one. */
+    blockedBy: isSlotBlocked(grid, cursor.anchor, blocked),
+    dragging,
+
+    /** A pointer went down on free time. False when it landed inside a closure. */
+    press(row: string | undefined, slot: number): boolean {
+      if (!enabled || isSlotBlocked(grid, slot, blockedFor(row))) return false
+      draggingRef.current = true
+      setDragging(true)
+      write({ row, anchor: slot, focus: slot })
+      return true
+    },
+
+    drag(slot: number) {
+      const current = storedRef.current
+      if (!draggingRef.current || !current) return
+      const focus = reach(current.row, current.anchor, slot)
+      if (focus !== current.focus) write({ ...current, focus })
+    },
+
+    release() {
+      if (!draggingRef.current) return
+      draggingRef.current = false
+      setDragging(false)
+      // The ref, not the render's `cursor`: the last move of the drag may not
+      // have rendered yet when the pointer comes up.
+      if (storedRef.current) report(storedRef.current)
+    },
+
+    cancel() {
+      const current = storedRef.current
+      draggingRef.current = false
+      setDragging(false)
+      if (current) write({ ...current, focus: current.anchor })
+    },
+
+    /** Enter on the keyboard cursor. */
+    commit() {
+      report(cursor)
+    },
+
+    /**
+     * Move the cursor `delta` slots along the axis, or extend the selection by
+     * it. Without `extend` a closure can be stepped onto — it is how a reader
+     * gets past one — and the cursor says what it is; with it the run stops at
+     * the closure's edge.
+     */
+    stepSlot(delta: number, extend: boolean) {
+      const per = slotsPerDay(grid)
+      const day = Math.floor(cursor.anchor / per)
+      const low = sameDay ? day * per : 0
+      const high = sameDay ? day * per + per - 1 : total - 1
+      const wanted = Math.min(high, Math.max(low, cursor.focus + delta))
+      write(
+        extend
+          ? { ...cursor, focus: reach(cursor.row, cursor.anchor, wanted) }
+          : { row: cursor.row, anchor: wanted, focus: wanted },
+      )
+    },
+
+    /** Move the cursor a whole day across, keeping its time. Collapses any extension. */
+    stepDay(delta: number) {
+      const per = slotsPerDay(grid)
+      const wanted = cursor.focus + delta * per
+      if (wanted < 0 || wanted >= total) return
+      write({ row: cursor.row, anchor: wanted, focus: wanted })
+    },
+
+    /** Move the cursor to the row `delta` away, keeping its time. Collapses any extension. */
+    stepRow(delta: number) {
+      const index = rows.indexOf(cursor.row)
+      const next = Math.min(rows.length - 1, Math.max(0, index + delta))
+      // Past the first or last row is nowhere: the selection stays as it was.
+      if (next === index) return
+      write({ row: rows[next], anchor: cursor.focus, focus: cursor.focus })
+    },
+
+    /** Escape: drop the extension, keep the cursor. */
+    collapse() {
+      write({ ...cursor, focus: cursor.anchor })
+    },
+  }
+}
+
+export type SlotSelectionController = ReturnType<typeof useSlotSelection>
+
+/**
+ * The hatch unavailable time is drawn in.
+ *
+ * At 45° where the palette's hatched slots run at 135°, and with no edge: an
+ * event has a 2px left edge and a closure has none, so the two never read as
+ * each other even where a hatched event sits on top of one.
+ */
+export const UNAVAILABLE_SURFACE =
+  "bg-quebi-raised bg-[repeating-linear-gradient(45deg,var(--color-quebi-hairline)_0_1px,transparent_1px_7px)]"
 
 /**
  * Where an event was dropped.
@@ -712,6 +1081,34 @@ export interface CalendarShellProps<E extends CalendarEvent = CalendarEvent> {
   moveHintLabel?: string
   /** The line announced after a move. Defaults to the event and its new slot. */
   moveAnnouncement?: (event: E, next: CalendarEventChange) => string
+  /**
+   * Fires when free time is pressed or dragged across, with the range snapped
+   * to `slotMinutes` (task #252). Off unless passed: without it the grid takes
+   * no press of its own and nothing about the view changes.
+   *
+   * A press reports one step; a drag reports every step it crossed, inside the
+   * day it started on — a column is a day, so a range that left it would have
+   * no shape here. A press inside an `unavailable` range reports nothing and a
+   * drag stops at the edge of one. On touch a tap reports one step and a drag
+   * stays the scroll it has always been. The keyboard has the same gesture
+   * from a cursor that is the first stop in the grid: arrows move it (left and
+   * right by a day), Shift + ↑/↓ extends it, Enter reports it, Escape shrinks
+   * it back to one step.
+   *
+   * Like `onEventChange`, it reports and does not create: the consumer adds
+   * the event, or opens the dialog that will.
+   */
+  onSlotSelect?: (range: CalendarSlotSelection) => void
+  /**
+   * Time that cannot be booked, drawn as a muted hatch behind the events in
+   * every day column it reaches. See `CalendarUnavailableRange`; `calendarId`
+   * is ignored here, because the columns are days.
+   */
+  unavailable?: readonly CalendarUnavailableRange[]
+  /** The word unavailable time is described with. Default "Unavailable". */
+  unavailableLabel?: string
+  /** What a screen reader is told the free-time cursor does. */
+  slotSelectHint?: string
   className?: string
 }
 
@@ -748,6 +1145,10 @@ export function CalendarShell<E extends CalendarEvent = CalendarEvent>({
   onEventChange,
   moveHintLabel = "Press the arrow keys to move this event.",
   moveAnnouncement,
+  onSlotSelect,
+  unavailable,
+  unavailableLabel = "Unavailable",
+  slotSelectHint = "Press Enter to select this time. Arrow keys move, Shift with an arrow extends.",
   className,
 }: CalendarShellProps<E>) {
   const { locale: contextLocale } = useLocale()
@@ -835,6 +1236,101 @@ export function CalendarShell<E extends CalendarEvent = CalendarEvent>({
   const activate = (event: E) => {
     selection.toggle(event.id)
     onEventClick?.(event)
+  }
+
+  // --- free time (task #252) --------------------------------------------------
+
+  const slotGrid: CalendarSlotGrid = {
+    dayCount: Math.max(1, days.length),
+    windowStart: axisStart * 60,
+    windowEnd: axisEnd * 60,
+    step: slotMinutes > 0 ? slotMinutes : 60,
+  }
+  const closures = useMemo(
+    () => segmentUnavailable(unavailable ?? NO_RANGES, days, timeZone, axisStart * 60, axisEnd * 60),
+    [unavailable, days, timeZone, axisStart, axisEnd],
+  )
+  const slots = useSlotSelection({
+    enabled: onSlotSelect !== undefined,
+    grid: slotGrid,
+    rows: GRID_ROWS,
+    blockedFor: () => closures,
+    sameDay: true,
+    days,
+    timeZone,
+    onSlotSelect,
+  })
+  const slotHintId = useId()
+  const dayName = (index: number) => {
+    const day = days[index]
+    return day
+      ? getDateTimeFormat(locale, { weekday: "long", day: "numeric", month: "long", timeZone }).format(
+          dayToDate(day, timeZone),
+        )
+      : ""
+  }
+  const closureText = (segment: UnavailableSegment) => {
+    const day = days[segment.dayIndex]
+    const times = day
+      ? `${formatEventTime(zonedAt(day, segment.start, timeZone), locale, timeZone)} – ${formatEventTime(zonedAt(day, segment.end, timeZone), locale, timeZone)}`
+      : ""
+    const head = days.length > 1 ? `${dayName(segment.dayIndex)}, ${times}` : times
+    return `${unavailableLabel}, ${head}${segment.range.label ? `: ${segment.range.label}` : ""}`
+  }
+
+  /** Clock minutes under a pointer, read against the column it is over. */
+  const minutesAtPointer = (event: React.PointerEvent<HTMLElement>) =>
+    axisStart * 60 +
+    ((event.clientY - event.currentTarget.getBoundingClientRect().top) * 60) / hourHeight
+
+  const slotPointer = (index: number): React.HTMLAttributes<HTMLDivElement> =>
+    slots.enabled
+      ? {
+          onPointerDown(event) {
+            if (event.button !== 0) return
+            // An event's own press is the event's; free time is what is left.
+            if ((event.target as Element).closest?.(EVENT_SELECTOR)) return
+            if (!slots.press(undefined, slotAt(slotGrid, index, minutesAtPointer(event)))) return
+            // A mouse drag over the grid would otherwise select its text.
+            if (event.pointerType === "mouse") event.preventDefault()
+            // Captured, so a drag that leaves the column still reports to it —
+            // and stays measured against its day, because the range does.
+            event.currentTarget.setPointerCapture?.(event.pointerId)
+          },
+          onPointerMove(event) {
+            if (!slots.dragging) return
+            slots.drag(slotAt(slotGrid, index, minutesAtPointer(event)))
+          },
+          onPointerUp() {
+            slots.release()
+          },
+          onPointerCancel() {
+            slots.cancel()
+          },
+        }
+      : {}
+
+  const cursorBox = slots.range
+    ? { dayIndex: slots.range.startDayIndex, start: slots.range.startMinutes, end: slots.range.endMinutes }
+    : slotBounds(slotGrid, slots.cursor.anchor)
+  const cursorTimes = (() => {
+    const day = days[cursorBox.dayIndex]
+    if (!day) return ""
+    return `${formatEventTime(zonedAt(day, cursorBox.start, timeZone), locale, timeZone)} – ${formatEventTime(zonedAt(day, cursorBox.end, timeZone), locale, timeZone)}`
+  })()
+  const cursorLabel = slots.blockedBy
+    ? `${dayName(cursorBox.dayIndex)}, ${cursorTimes}, ${unavailableLabel}${slots.blockedBy.range.label ? `: ${slots.blockedBy.range.label}` : ""}`
+    : `${dayName(cursorBox.dayIndex)}, ${cursorTimes}`
+
+  const onCursorKey = (event: React.KeyboardEvent) => {
+    const handled = cursorKey(event, {
+      vertical: (delta, extend) => slots.stepSlot(delta, extend),
+      horizontal: (delta, extend) => {
+        if (!extend) slots.stepDay(delta)
+      },
+      collapse: () => slots.collapse(),
+    })
+    if (handled) event.preventDefault()
   }
 
   return (
@@ -949,11 +1445,47 @@ export function CalendarShell<E extends CalendarEvent = CalendarEvent>({
                 : null}
             </div>
 
+            {slots.enabled ? (
+              <SlotCursorButton
+                label={cursorLabel}
+                hintId={slotHintId}
+                times={cursorTimes}
+                isBlocked={slots.blockedBy !== undefined}
+                isDragging={slots.dragging}
+                onPress={slots.commit}
+                onKeyDown={onCursorKey}
+                style={{
+                  top: toTop(cursorBox.start),
+                  height: Math.max(MIN_BLOCK_HEIGHT, toTop(cursorBox.end) - toTop(cursorBox.start)),
+                  left: `${(cursorBox.dayIndex / Math.max(1, days.length)) * 100}%`,
+                  width: `calc(${100 / Math.max(1, days.length)}% - 2px)`,
+                }}
+              />
+            ) : null}
+
             {days.map((day, index) => (
               <div
                 key={day.toString()}
+                data-slot="calendar-day-column"
                 className="relative border-quebi-hairline border-l first:border-l-0"
+                {...slotPointer(index)}
               >
+                {closures
+                  .filter((segment) => segment.dayIndex === index)
+                  .map((segment) => (
+                    <UnavailableBlock
+                      key={`${segment.range.start.toString()}:${segment.range.end.toString()}:${segment.start}`}
+                      description={closureText(segment)}
+                      label={segment.range.label}
+                      style={{
+                        top: toTop(segment.start),
+                        height: toTop(segment.end) - toTop(segment.start),
+                        left: 0,
+                        right: 0,
+                      }}
+                      showLabel={toTop(segment.end) - toTop(segment.start) >= 20}
+                    />
+                  ))}
                 {packed
                   .filter((segment) => segment.dayIndex === index)
                   .map((segment) => (
@@ -1014,6 +1546,160 @@ export function CalendarShell<E extends CalendarEvent = CalendarEvent>({
             {announcement}
           </span>
         </>
+      ) : null}
+      {slots.enabled ? (
+        <span id={slotHintId} className="sr-only">
+          {slotSelectHint}
+        </span>
+      ) : null}
+    </div>
+  )
+}
+
+/** The one row a grid view has: its columns are days, not calendars. */
+const GRID_ROWS: readonly (string | undefined)[] = [undefined]
+const NO_RANGES: readonly CalendarUnavailableRange[] = []
+
+/** What a press on free time must not start from — an event, or its gesture wrapper. */
+const EVENT_SELECTOR = '[data-slot="calendar-event"], [data-slot="calendar-event-move"]'
+
+/**
+ * The free-time cursor's keys, for both orientations.
+ *
+ * `vertical` and `horizontal` are the arrow pairs; what each means is the
+ * view's — down the axis in the grid views, across the rows in the timeline.
+ * Returns whether the key was one of these, so the caller can stop the scroll
+ * the arrow would otherwise make.
+ */
+export function cursorKey(
+  event: React.KeyboardEvent,
+  handlers: {
+    vertical: (delta: number, extend: boolean) => void
+    horizontal: (delta: number, extend: boolean) => void
+    collapse: () => void
+  },
+): boolean {
+  switch (event.key) {
+    case "ArrowUp":
+      handlers.vertical(-1, event.shiftKey)
+      return true
+    case "ArrowDown":
+      handlers.vertical(1, event.shiftKey)
+      return true
+    case "ArrowLeft":
+      handlers.horizontal(-1, event.shiftKey)
+      return true
+    case "ArrowRight":
+      handlers.horizontal(1, event.shiftKey)
+      return true
+    case "Escape":
+      handlers.collapse()
+      return true
+    default:
+      return false
+  }
+}
+
+export interface SlotCursorButtonProps {
+  /** The range the cursor stands for, in words — day and times, and the closure if it is on one. */
+  label: string
+  hintId: string
+  /** The times drawn inside the cursor while it is visible. */
+  times: string
+  isBlocked: boolean
+  isDragging: boolean
+  onPress: () => void
+  onKeyDown: (event: React.KeyboardEvent) => void
+  style: React.CSSProperties
+  className?: string
+}
+
+/**
+ * The free-time cursor: the "focused empty cell" of a calendar (task #252).
+ *
+ * One element rather than one per cell, positioned on the range it stands
+ * for, so a week at half-hour steps is one tab stop and not 336. It is a
+ * `Button` because what Enter does to it is a press — it reports the range —
+ * and it carries the range as its name, so moving it re-reads the new one.
+ *
+ * It is drawn only while it means something: under a pointer drag, as the
+ * preview of what the release will report, and under keyboard focus. The rest
+ * of the time it is transparent and `pointer-events-none`, so it is never the
+ * thing a press lands on.
+ */
+export function SlotCursorButton({
+  label,
+  hintId,
+  times,
+  isBlocked,
+  isDragging,
+  onPress,
+  onKeyDown,
+  style,
+  className,
+}: SlotCursorButtonProps) {
+  const ref = useRef<HTMLButtonElement>(null)
+
+  // A focused cursor that moves out of the scrolled area has to bring the
+  // scroll with it; the browser only does that on focus, not on a move.
+  useEffect(() => {
+    const node = ref.current
+    if (!node || node !== document.activeElement) return
+    if (typeof node.scrollIntoView === "function") node.scrollIntoView({ block: "nearest", inline: "nearest" })
+  })
+
+  return (
+    <Button
+      ref={ref}
+      data-slot="calendar-slot-cursor"
+      data-blocked={isBlocked || undefined}
+      data-dragging={isDragging || undefined}
+      aria-label={label}
+      aria-describedby={hintId}
+      onPress={onPress}
+      onKeyDown={onKeyDown}
+      style={style}
+      className={cn(
+        "pointer-events-none absolute z-10 overflow-hidden px-1.5 py-0.5 text-left text-xs",
+        "outline-2 outline-dashed",
+        isBlocked ? "outline-quebi-fg-subtle" : "bg-quebi-raised outline-quebi-focus",
+        isDragging ? "opacity-100" : "opacity-0 data-[focus-visible]:opacity-100",
+        className,
+      )}
+    >
+      <span aria-hidden="true" className="block truncate text-quebi-fg tabular-nums">
+        {times}
+      </span>
+    </Button>
+  )
+}
+
+interface UnavailableBlockProps {
+  description: string
+  label: string | undefined
+  showLabel: boolean
+  style: React.CSSProperties
+}
+
+/**
+ * A closure: the hatch, its label where there is room, and the words for it.
+ *
+ * The description is real text rather than an `aria-label` on a div, which a
+ * screen reader drops — the same reasoning as the now-marker's.
+ */
+export function UnavailableBlock({ description, label, showLabel, style }: UnavailableBlockProps) {
+  return (
+    <div
+      data-slot="calendar-unavailable"
+      title={description}
+      className={cn("absolute overflow-hidden", UNAVAILABLE_SURFACE)}
+      style={style}
+    >
+      <span className="sr-only">{description}</span>
+      {label && showLabel ? (
+        <span aria-hidden="true" className="block truncate px-1.5 py-0.5 text-quebi-fg-subtle text-xs">
+          {label}
+        </span>
       ) : null}
     </div>
   )
@@ -1941,6 +2627,10 @@ export interface CalendarGridViewProps<E extends CalendarEvent = CalendarEvent>
     | "onEventChange"
     | "moveHintLabel"
     | "moveAnnouncement"
+    | "onSlotSelect"
+    | "unavailable"
+    | "unavailableLabel"
+    | "slotSelectHint"
     | "className"
   > {}
 

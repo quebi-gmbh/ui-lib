@@ -6,12 +6,15 @@ import {
   toZoned,
   today,
 } from "@internationalized/date"
-import { useState } from "react"
+import { useRef, useState } from "react"
 import {
   type CalendarEvent,
   CalendarLegend,
+  type CalendarSlotSelection,
   type CalendarSource,
+  type CalendarUnavailableRange,
 } from "@/components/calendar-shell"
+import { FormattedDate } from "@/components/formatted-date"
 import { ToggleGroup, ToggleGroupItem } from "@/components/toggle-group"
 import { WeekView } from "@/components/week-view"
 import type { ComponentExample } from "./types"
@@ -367,6 +370,61 @@ const LegendPlacements = () => {
   )
 }
 
+/** Lunch every working day, and Friday afternoon off — drawn as a hatch, not as events. */
+function closedHours(start: CalendarDate): CalendarUnavailableRange[] {
+  return [
+    ...[0, 1, 2, 3, 4].map((offset) => ({
+      start: at(start.add({ days: offset }), 12),
+      end: at(start.add({ days: offset }), 13),
+      label: "Lunch",
+    })),
+    { start: at(start.add({ days: 4 }), 15), end: at(start.add({ days: 4 }), 18), label: "Closed" },
+  ]
+}
+
+const DragToCreate = () => {
+  const start = weekStart()
+  const [events, setEvents] = useState<CalendarEvent[]>(() => week(start))
+  const [last, setLast] = useState<CalendarSlotSelection | null>(null)
+  const next = useRef(1)
+
+  return (
+    <div className="flex w-full flex-col gap-3">
+      <WeekView
+        events={events}
+        calendars={CALENDARS}
+        timeZone={TIME_ZONE}
+        visibleDays={5}
+        startHour={8}
+        endHour={18}
+        height={440}
+        unavailable={closedHours(start)}
+        // Reported, not created: write the event — or open your dialog — here.
+        onSlotSelect={(range) => {
+          const id = `new-${next.current++}`
+          setEvents((current) => [
+            ...current,
+            { id, title: "New event", start: range.start, end: range.end, calendarId: "me" },
+          ])
+          setLast(range)
+        }}
+      />
+      <p className="text-quebi-fg-muted text-sm">
+        {last ? (
+          <>
+            Created{" "}
+            <FormattedDate date={last.start.toDate()} dateStyle="medium" timeStyle="short" timeZone={TIME_ZONE} />
+            {" – "}
+            <FormattedDate date={last.end.toDate()} timeStyle="short" timeZone={TIME_ZONE} />
+          </>
+        ) : (
+          "Click free time for half an hour, or drag down a column for longer. From the keyboard: Tab to the cursor, arrows to move, Shift with up or down to extend, Enter to create."
+        )}
+      </p>
+    </div>
+  )
+}
+
 const OverlayLegend = () => {
   const start = weekStart()
   return (
@@ -436,5 +494,11 @@ export const weekViewExamples: ComponentExample[] = [
     description:
       "isEventEditable says which events may be picked up and onEventChange reports where one was dropped, snapped to the slot grid and never outside the hours the axis draws. The arrow keys do the same thing from the keyboard — a slot up or down, a day left or right — and the ghost shows where the event is about to land. Your state decides whether it actually lands there.",
     render: () => <DragToMove />,
+  },
+  {
+    title: "Click or drag to create",
+    description:
+      "onSlotSelect reports a press on free time as one slot and a drag down a column as every slot it crossed, snapped to slotMinutes, with calendarId undefined because a column is a day. `unavailable` draws closed time — lunch, a Friday afternoon — as a muted hatch behind the events; a press inside it reports nothing and a drag stops at its edge. The view creates nothing: the handler writes the event, which is where your dialog would go.",
+    render: () => <DragToCreate />,
   },
 ]

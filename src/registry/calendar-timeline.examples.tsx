@@ -7,8 +7,13 @@ import {
   toZoned,
   today,
 } from "@internationalized/date"
-import { useState } from "react"
-import type { CalendarEvent, CalendarSource } from "@/components/calendar-shell"
+import { useRef, useState } from "react"
+import type {
+  CalendarEvent,
+  CalendarSlotSelection,
+  CalendarSource,
+  CalendarUnavailableRange,
+} from "@/components/calendar-shell"
 import { CalendarTimeline } from "@/components/calendar-timeline"
 import { FormattedDate } from "@/components/formatted-date"
 import type { ComponentExample } from "./types"
@@ -266,6 +271,63 @@ const WithSelection = () => {
  * watches the bar snap back — which is the same contract `ServerTable` has with
  * `onQueryChange`, and the reason a rejected change needs no undo.
  */
+/**
+ * The building's hours, for every room, and one room's own closure. A range
+ * with no `calendarId` is drawn in every row; one with a `calendarId` in that
+ * row only.
+ */
+function closures(day: CalendarDate): CalendarUnavailableRange[] {
+  return [
+    { start: at(day, 7), end: at(day, 8), label: "Closed" },
+    { start: at(day, 19), end: at(day, 20), label: "Closed" },
+    { start: at(day, 12), end: at(day, 14), calendarId: "echo", label: "Maintenance" },
+  ]
+}
+
+const RoomBooking = () => {
+  const day = today(TIME_ZONE)
+  const [events, setEvents] = useState<CalendarEvent[]>(() => bookings(day))
+  const [last, setLast] = useState<CalendarSlotSelection | null>(null)
+  // A counter, not a random id: the same press should make the same booking.
+  const next = useRef(1)
+
+  return (
+    <div className="flex w-full flex-col gap-3">
+      <CalendarTimeline
+        calendars={ROOMS}
+        events={events}
+        timeZone={TIME_ZONE}
+        startHour={7}
+        endHour={20}
+        unavailable={closures(day)}
+        // The timeline reports the range and the room; it creates nothing.
+        // This is where an app would open its booking dialog — here the
+        // booking is written straight away.
+        onSlotSelect={(range) => {
+          const id = `new-${next.current++}`
+          setEvents((current) => [
+            ...current,
+            { id, title: "New booking", start: range.start, end: range.end, calendarId: range.calendarId },
+          ])
+          setLast(range)
+        }}
+      />
+      <p className="text-quebi-fg-muted text-sm">
+        {last ? (
+          <>
+            Booked {ROOMS.find((room) => room.id === last.calendarId)?.name},{" "}
+            <FormattedDate date={last.start.toDate()} timeStyle="short" timeZone={TIME_ZONE} />
+            {" – "}
+            <FormattedDate date={last.end.toDate()} timeStyle="short" timeZone={TIME_ZONE} />
+          </>
+        ) : (
+          "Click a free stretch of a room for a quarter hour, or drag across it for longer. From the keyboard: Tab to the cursor, arrows to move, Shift with left or right to extend, Enter to book."
+        )}
+      </p>
+    </div>
+  )
+}
+
 const DragToEdit = () => {
   const day = today(TIME_ZONE)
   const [events, setEvents] = useState<CalendarEvent[]>(() => bookings(day))
@@ -408,6 +470,12 @@ export const calendarTimelineExamples: ComponentExample[] = [
     description:
       "selectedEventId and onSelectionChange behave exactly as they do in Day, Week and Month — one event model, one selection contract, four views.",
     render: () => <WithSelection />,
+  },
+  {
+    title: "Room booking",
+    description:
+      "onSlotSelect turns free time into something you can claim: a press on an empty stretch of a row reports one snapped step, a drag reports every step it crossed, and the row's calendarId comes with it — the room. `unavailable` draws what cannot be booked as a muted hatch behind the bars: a range with no calendarId (the building's hours) in every row, one with a calendarId (Echo's maintenance) in its own. A press inside one reports nothing and a drag stops at its edge. The keyboard has the same gesture from a cursor.",
+    render: () => <RoomBooking />,
   },
   {
     title: "Drag to move and resize",
