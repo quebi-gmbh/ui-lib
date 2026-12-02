@@ -58,7 +58,7 @@ function StaticLegend({ payload }: { payload?: ReadonlyArray<LegendPayload> }) {
 export const chartExamples: ComponentExample[] = [
   {
     title: "Line",
-    description: "A line chart with two ink series, an interactive legend, and a tooltip.",
+    description: "A line chart with two series, an interactive legend, and a tooltip.",
     render: () => (
       <Chart config={config} data={data} dataKey="month" containerHeight={280}>
         <LineChart data={data} accessibilityLayer>

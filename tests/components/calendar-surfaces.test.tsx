@@ -66,18 +66,18 @@ const slot = (container: HTMLElement, name: string, id: string) =>
 const blockFor = (container: HTMLElement, id = "one") => slot(container, "calendar-event", id)
 
 /**
- * Every ground is opaque, and none of it is a hue.
+ * Every ground is opaque, and every hue is a theme token.
  *
  * A tint written `bg-blue-500/15` leaves the bar 85% transparent, so the hour
  * lines, the sub-slot lines and the column rules the grid draws *underneath* an
- * event stay legible straight through it. Ink & Paper also drops the hues: each
- * slot is a ground (paper, tint, raised, pressed, hatched) crossed with an edge
- * style. What is pinned is the shape: a token ground or a `color-mix` against
- * `--color-quebi-bg`, never an alpha suffix and never a Tailwind palette scale.
+ * event stay legible straight through it — and it names a Tailwind palette
+ * scale, which has no Cinematic value. What is pinned is the shape: a token
+ * ground or a `color-mix` of a `--q-*` data hue against `--q-bg`, never an
+ * alpha suffix and never a palette scale.
  */
-describe("the calendar palette is opaque ink", () => {
+describe("the calendar palette is opaque, and its hues are the theme's", () => {
   const entries = Object.entries(CALENDAR_COLORS)
-  const GROUND = /(?:^|\s)bg-(?:quebi-(?:bg|raised|pressed)|\[color-mix\(in_oklab,[^\s]*var\(--color-quebi-bg\)\)\])(?:\s|$)/
+  const GROUND = /(?:^|\s)bg-(?:quebi-(?:bg|raised|pressed)|\[color-mix\(in_oklab,var\(--q-[a-z]+\)_var\(--q-hue-tint(?:-hover)?\),var\(--q-bg\)\)\])(?:\s|$)/
 
   test("every fill is an opaque ground, not an alpha", () => {
     expect(entries.length).toBeGreaterThan(0)
@@ -93,11 +93,23 @@ describe("the calendar palette is opaque ink", () => {
     }
   })
 
-  test("no slot is drawn in a hue", () => {
+  test("no slot names a Tailwind palette scale", () => {
     for (const [name, palette] of entries) {
       const all = Object.values(palette).join(" ")
-      // `blue-500`, `emerald-500` — a Tailwind palette scale.
+      // `blue-500`, `emerald-500` — a hue with no theme behind it.
       expect([name, /-[a-z]+-\d{2,3}\b/.test(all)]).toEqual([name, false])
+    }
+  })
+
+  test("a slot draws the hue it is named for, and brand is ink", () => {
+    for (const [name, palette] of entries) {
+      if (name === "brand") {
+        expect(palette).toMatchObject({ edge: "border-l-quebi-fg", dot: "bg-quebi-fg" })
+        continue
+      }
+      expect([name, palette.edge, palette.dot]).toEqual([name, `border-l-quebi-${name}`, `bg-quebi-${name}`])
+      expect([name, palette.block.includes(`var(--q-${name})`)]).toEqual([name, true])
+      expect([name, palette.band.includes(`var(--q-${name})`)]).toEqual([name, true])
     }
   })
 

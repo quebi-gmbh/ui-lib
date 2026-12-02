@@ -507,7 +507,7 @@ describe("ranges", () => {
 describe("the palette", () => {
   test("slots are assigned in order and the last one is the end of the road", () => {
     expect(calendarColorAt(0)).toBe("blue")
-    expect(calendarColorAt(2)).toBe("brand")
+    expect(calendarColorAt(2)).toBe("emerald")
     // Never cycle: a ninth calendar reusing the first hue is a lie about identity.
     expect(calendarColorAt(99)).toBe("rose")
     expect(calendarColorAt(-1)).toBe("blue")

@@ -17,7 +17,8 @@
  *    a token is translucent, so a later tweak to a grey cannot quietly break one.
  * 3. **The library speaks only this vocabulary.** The retired tokens (mint
  *    brand, cyan line, glow shadows, the 4/8/12/16px radii) are gone from the
- *    source, no component paints a decorative hue, the only shadows sit on a
+ *    source, no component names a Tailwind palette scale (a hue is a quebi
+ *    token — state, signal or a data hue), the only shadows sit on a
  *    floating surface or an overlay, the only radii are the three the design allows, and the
  *    hairline is never given a second alpha on top of its own.
  */
@@ -299,7 +300,7 @@ describe("the library speaks only the Ink & Paper vocabulary", () => {
     ).toEqual([])
   })
 
-  test("no decorative hue — state is a quebi token, and colour-as-content is excused by name", () => {
+  test("no palette scale — every hue is a quebi token, and colour-as-content is excused by name", () => {
     // Components whose content *is* a colour: the colour-picking family shows
     // the user's colour, and the EU energy label's band colours are regulation.
     const excused = /^src\/components\/(?:color-[a-z-]+|conform-color-[a-z-]+|energy-class-badge)\.tsx$/

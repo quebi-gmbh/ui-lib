@@ -66,26 +66,26 @@ const MS_PER_DAY = 24 * 60 * 60 * 1000
  * The categorical palette, in slot order.
  *
  * The order is the accessibility mechanism, not a preference: adjacent slots
- * always differ in ground or in edge style (see `CALENDAR_COLORS`), so two
- * neighbouring calendars never draw alike. Assign in order and never
+ * are hues a colour-blind reader can still tell apart (see `CALENDAR_COLORS`),
+ * so two neighbouring calendars never draw alike. Assign in order and never
  * cycle — a ninth calendar wants a "+N others" fold, not a ninth slot that
  * repeats the first. `brand` is the default for a view with a single calendar,
  * where there is no adjacency to clear because there is nothing to tell apart.
  *
- * The names are historical: they were hues, and in the Ink & Paper look every
- * slot is a treatment of ink (a ground crossed with an edge style) rather than
- * a colour. They stay because they are stored in consumers' records. The names
- * are keys, not classes. `CALENDAR_COLORS` in
- * `@/components/calendar-shell` is what turns one into pixels, so this module
- * stays free of styling and a consumer can map them somewhere else.
+ * Each name is the hue it says, except `brand`, which is ink: the neutral slot
+ * a single-calendar view wears. The order is the colour-blind-safe one — every
+ * adjacent pair stays apart under protanopia and deuteranopia — which is why
+ * it is not the rainbow's. The names are keys, not classes. `CALENDAR_COLORS`
+ * in `@/components/calendar-shell` is what turns one into pixels, so this
+ * module stays free of styling and a consumer can map them somewhere else.
  */
 export const calendarColorNames = [
   "blue",
   "orange",
-  "brand",
+  "emerald",
   "amber",
   "pink",
-  "emerald",
+  "brand",
   "violet",
   "rose",
 ] as const

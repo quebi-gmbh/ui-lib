@@ -389,7 +389,7 @@ describe("the name column", () => {
       )?.className
 
     expect(classOf("deep work")).toContain("text-quebi-fg")
-    expect(classOf("review")).toContain("text-quebi-fg")
+    expect(classOf("review")).toContain("text-quebi-blue-ink")
   })
 })
 

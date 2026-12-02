@@ -79,7 +79,7 @@ export function BarList<T>({
           >
             <div
               className={cn(
-                "flex items-center rounded-(--q-radius-mark) bg-quebi-pressed transition-colors duration-150",
+                "flex items-center rounded-(--q-radius-mark) bg-[color-mix(in_oklab,var(--q-chart-1)_18%,var(--q-bg))] transition-colors duration-150",
                 rowHeight,
                 index === sortedData.length - 1 && "mb-0",
               )}

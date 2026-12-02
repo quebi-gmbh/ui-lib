@@ -19,6 +19,38 @@ export const tagGroupExamples: ComponentExample[] = [
     ),
   },
   {
+    title: "Colour",
+    description:
+      "color tints a tag with a data hue, for tags that name a category. A selected tag still takes the selected ground — selection is state, and state wins.",
+    render: () => (
+      <TagGroup aria-label="Teams" selectionMode="multiple" defaultSelectedKeys={["finance"]}>
+        <TagList>
+          <Tag id="design" color="blue">
+            design
+          </Tag>
+          <Tag id="sales" color="orange">
+            sales
+          </Tag>
+          <Tag id="finance" color="emerald">
+            finance
+          </Tag>
+          <Tag id="support" color="amber">
+            support
+          </Tag>
+          <Tag id="marketing" color="pink">
+            marketing
+          </Tag>
+          <Tag id="research" color="violet">
+            research
+          </Tag>
+          <Tag id="legal" color="rose">
+            legal
+          </Tag>
+        </TagList>
+      </TagGroup>
+    ),
+  },
+  {
     title: "Selection",
     description: "Single-select tags; the active tag takes the selected tint.",
     render: () => (
