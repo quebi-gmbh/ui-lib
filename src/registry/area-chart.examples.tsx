@@ -35,7 +35,7 @@ export const areaChartExamples: ComponentExample[] = [
   {
     title: "Default",
     description:
-      "Two ink series with flat translucent fills, an interactive legend, and a themed tooltip.",
+      "Two series with flat translucent fills, an interactive legend, and a themed tooltip.",
     render: () => (
       <AreaChart
         config={config}

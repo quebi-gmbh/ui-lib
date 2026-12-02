@@ -66,12 +66,15 @@ Always start from **${BASE_URL}/llms.txt**, which documents the workflow and lis
 - The library assumes Tailwind v4 and the quebi theme (\`quebi-bg\`, \`quebi-fg\`,
   \`quebi-hairline\`, \`quebi-action\`, \`quebi-signal\`, \`text-quebi-display-*\`, …). If the target
   project lacks them, bring in the quebi theme too.
-- The app surface: ink and paper with one hue. \`quebi-action\` (slate, \`quebi-on-action\` on top) fills
+- The app surface: ink and paper chrome with one hue, and a data palette for identity. \`quebi-action\` (slate, \`quebi-on-action\` on top) fills
   the one primary button per view; \`quebi-signal\` (dusty blue) only ever means state — a checked box,
   progress, a link, focus — and a selected row or item is \`bg-quebi-selected text-quebi-on-selected\`;
   toasts and tooltips are \`bg-quebi-overlay\`. \`quebi-hairline\` separates and edges controls,
   \`quebi-rule\` is the structural line under a table header; \`quebi-danger/warn/success\` are text
-  values reserved for state. Controls round through \`rounded-(--q-radius-control)\` (6px), cards and
+  values reserved for state. Where things must be told apart — calendar slots, a category badge, an
+  avatar fallback — use the seven data hues (blue, orange, emerald, amber, pink, violet, rose, in that
+  order): \`bg-quebi-blue\` is the mark, \`text-quebi-blue-ink\` on \`bg-quebi-blue/10\` the label. Chart
+  series come from \`Chart\`'s own ring (\`chart-1\` … \`chart-10\`). Never a Tailwind palette scale. Controls round through \`rounded-(--q-radius-control)\` (6px), cards and
   dialogs \`rounded-(--q-radius-surface)\` (10px); only floating surfaces take \`shadow-quebi-float\`.
   The website surface (Stage, the home page) lives inside \`quebi-editorial\`: square, ink, no hue.
 

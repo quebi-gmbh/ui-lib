@@ -59,13 +59,21 @@ page); components get it for free there by using the shape variables below.
   the structural line under a table header or on top of an index.
 - Action: the primary button — `bg-quebi-action text-quebi-on-action` (slate), hover
   `bg-quebi-action-hover`. At most one per view.
-- Signal: `quebi-signal` (dusty blue) is the only hue and only means state — a checked box or radio,
-  a switch that is on, a progress or meter fill, a link, a selected day, the icon in a selected row
-  (`quebi-on-signal` on a signal fill). Never decoration, headings or chart series.
+- Signal: `quebi-signal` (dusty blue) is the only hue the *chrome* wears and only means state — a
+  checked box or radio, a switch that is on, a progress or meter fill, a link, a selected day, the
+  icon in a selected row (`quebi-on-signal` on a signal fill). Never decoration, headings or chart
+  series.
+- Data hues: identity is the exception to "no hue". Seven hues — blue, orange, emerald, amber, pink,
+  violet, rose, in that colour-blind-safe order — each as a mark (`bg-quebi-blue`, a dot, an edge, a
+  line; ≥3:1) and an ink (`text-quebi-blue-ink`, text on a `bg-quebi-blue/10` tint; ≥4.5:1). Use
+  them where a reader has to tell things apart: calendar slots, commit lanes, a category Badge, an
+  Avatar's fallback. Chart series are the separate `--q-chart-*` ring (through `Chart`'s config).
+  Assign in order, never cycle, and never make the hue the only cue. A button, a field, a heading
+  or a rule never wears one.
 - Overlays: a toast, a tooltip, a selection bar — `bg-quebi-overlay text-quebi-on-overlay
   shadow-quebi-overlay`, links in `quebi-signal-inverse`; add `quebi-on-overlay` to the root so the
   state colours flip to their light values.
-- Otherwise no hue. Emphasis is size, weight or action ink. `quebi-danger` / `quebi-warn` / `quebi-success`
+- Otherwise no hue: emphasis is size, weight or action ink, never a colour. `quebi-danger` / `quebi-warn` / `quebi-success`
   exist only for state that must not be missed (an invalid field, a destructive action) and are text
   values first. A component whose content *is* colour (colour pickers, the EU energy label) is the
   documented exception.

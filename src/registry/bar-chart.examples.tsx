@@ -22,7 +22,7 @@ export const barChartExamples: ComponentExample[] = [
   {
     title: "Grouped",
     description:
-      "Two ink series rendered side by side. Click a legend item to focus a single series.",
+      "Two series rendered side by side. Click a legend item to focus a single series.",
     render: () => (
       <BarChart config={config} data={data} dataKey="month" containerHeight={280} />
     ),

@@ -89,13 +89,14 @@ type ChartConfig = {
   )
 }
 
-// Ink & Paper series palette: no hue, only ink. Each step is a rung of the
-// gray ramp, ordered so that neighbouring series alternate dark and light and
-// never sit on adjacent rungs; the values flip with the theme through the
-// `--q-chart-*` variables in quebi-theme.css. chart-6 to chart-10 are the
-// overflow ring for hierarchical charts (Treemap, Sunburst), which routinely
-// have more branches than a five-series line chart. Past five series, label
-// the marks — grey alone cannot carry ten categories.
+// The series palette: eight hues in a fixed order, then two neutrals. The order
+// is the accessibility mechanism — every adjacent pair stays apart under
+// protanopia and deuteranopia — so assign in order and never cycle; the values
+// are stepped per theme through the `--q-chart-*` variables in quebi-theme.css.
+// chart-6 to chart-10 are the overflow ring for hierarchical charts (Treemap,
+// Sunburst), which routinely have more branches than a five-series line chart.
+// Hue is never the only cue: a chart with two or more series keeps its legend,
+// and text (ticks, labels, tooltip values) stays in the ink tokens.
 const CHART_COLORS = {
   "chart-1": "var(--q-chart-1)",
   "chart-2": "var(--q-chart-2)",

@@ -16,7 +16,7 @@ import {
  * PieChart — quebi design system
  *
  * A pie / donut chart built on the quebi `Chart` wrapper and recharts. Segment
- * colors come from the ink series palette (five rungs of the gray ramp)
+ * colors come from the chart series palette (the first five hues of the ring)
  * and can be overridden per-segment via the `config` prop. Supports an optional
  * centered total label in the `donut` variant.
  *

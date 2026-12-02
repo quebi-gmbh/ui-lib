@@ -73,36 +73,35 @@ import { Popover, PopoverContent } from "@/components/popover"
 /**
  * The calendar palette, as classes.
  *
- * Ink & Paper has no decorative hue, so the eight slots are eight treatments of
- * ink rather than eight colours. The names (`blue`, `orange`, `brand`, …) are
- * kept because they are API — `CalendarColorName` in `@/lib/calendar`, stored
- * in consumers' event and calendar records — but they no longer describe what
- * is drawn. Each slot is a *ground* crossed with an *edge*:
+ * A calendar is the one place in an app where a reader has to tell eight
+ * things apart at a glance, in a 6px dot, so each slot is a hue: seven data
+ * hues from `quebi-theme.css` and `brand`, which is ink — the neutral slot a
+ * single-calendar view wears. Each slot draws three ways:
  *
- * | slot      | ground                   | edge (2px, left) | dot                  |
- * |-----------|--------------------------|------------------|----------------------|
- * | `blue`    | pressed (bg-200)         | solid ink        | filled, subtle ink   |
- * | `orange`  | hatched paper            | solid ink        | hatched, ink ring    |
- * | `brand`   | raised (bg-100)          | solid ink        | filled ink           |
- * | `amber`   | paper with a 5% ink tint | solid ink        | ink ring             |
- * | `pink`    | raised                   | dashed ink       | dashed ink ring      |
- * | `emerald` | pressed                  | dashed ink       | pressed, subtle ring |
- * | `violet`  | hatched paper            | dashed ink       | dashed subtle ring   |
- * | `rose`    | tinted paper             | dashed ink       | subtle ring          |
+ * | part    | what it is                                          |
+ * |---------|-----------------------------------------------------|
+ * | `block` | the hue at `--q-hue-tint` over the page (hover: more) |
+ * | `band`  | the same tint, behind an all-day run or a day range |
+ * | `edge`  | the hue itself, 2px, on the block's left            |
+ * | `dot`   | the hue itself, filled                              |
  *
- * In `calendarColorNames` order every adjacent pair differs in ground or edge,
- * so the assignment rule there — assign in order, never cycle — still holds.
- * Grey cannot carry eight categories on its own, and it is not asked to: every
- * block carries its title and time as text, and a timeline row is labelled
- * with its calendar's name. The treatment is the second channel.
+ * `calendarColorNames` is in the order that keeps every adjacent pair apart
+ * for a colour-blind reader, so the assignment rule there — assign in order,
+ * never cycle — is what makes two neighbouring calendars distinguishable. The
+ * hue is still never the only cue: every block carries its title and time as
+ * text, and a timeline row is labelled with its calendar's name.
  *
  * **Every ground is opaque.** Hour lines, sub-slot lines and column rules are
  * drawn *under* the events; a translucent block would let them through and read
  * as a pane of glass over the grid rather than an object on it. The tint is
- * therefore a `color-mix` against `--color-quebi-bg` at alpha 1, and the hatch
- * is laid over `bg-quebi-bg` rather than over nothing. Text wears text tokens
- * (`quebi-fg`, `quebi-fg-muted`) on every ground, which is why no slot is an
- * ink *fill*: the title would vanish into it.
+ * therefore a `color-mix` against `--q-bg` at alpha 1, never `bg-…/15`. Text
+ * wears text tokens (`quebi-fg`, `quebi-fg-muted`) on every ground, which is
+ * why no slot is a solid fill: at the theme's tint (14% in Daylight, 22% in
+ * Cinematic) every text token keeps 4.5:1.
+ *
+ * The mixes name the runtime `--q-*` variables rather than the `--color-quebi-*`
+ * aliases: those live in `@theme inline`, and whether one reaches the browser
+ * depends on Tailwind having seen its utility somewhere.
  *
  * **Selection is a signal outline** (`selected`), never the inset ring focus
  * uses: an inset ring lands on the 2px edge and erases it, and an outline rides
@@ -116,17 +115,38 @@ export const CALENDAR_COLORS: Record<
   { block: string; edge: string; dot: string; band: string; selected: string }
 > = {
   blue: {
-    block: "bg-quebi-pressed hover:bg-[color-mix(in_oklab,var(--color-quebi-surface)_20%,var(--color-quebi-bg))]",
-    edge: "border-l-quebi-fg",
-    dot: "bg-quebi-fg-subtle",
-    band: "bg-quebi-pressed",
+    block: "bg-[color-mix(in_oklab,var(--q-blue)_var(--q-hue-tint),var(--q-bg))] hover:bg-[color-mix(in_oklab,var(--q-blue)_var(--q-hue-tint-hover),var(--q-bg))]",
+    edge: "border-l-quebi-blue",
+    dot: "bg-quebi-blue",
+    band: "bg-[color-mix(in_oklab,var(--q-blue)_var(--q-hue-tint),var(--q-bg))]",
     selected: "outline-quebi-signal",
   },
   orange: {
-    block: "bg-quebi-bg bg-[repeating-linear-gradient(135deg,var(--color-quebi-hairline)_0_1px,transparent_1px_6px)] hover:bg-quebi-raised",
-    edge: "border-l-quebi-fg",
-    dot: "border border-quebi-fg bg-quebi-bg bg-[repeating-linear-gradient(135deg,var(--color-quebi-hairline)_0_1px,transparent_1px_6px)]",
-    band: "bg-quebi-bg bg-[repeating-linear-gradient(135deg,var(--color-quebi-hairline)_0_1px,transparent_1px_6px)]",
+    block: "bg-[color-mix(in_oklab,var(--q-orange)_var(--q-hue-tint),var(--q-bg))] hover:bg-[color-mix(in_oklab,var(--q-orange)_var(--q-hue-tint-hover),var(--q-bg))]",
+    edge: "border-l-quebi-orange",
+    dot: "bg-quebi-orange",
+    band: "bg-[color-mix(in_oklab,var(--q-orange)_var(--q-hue-tint),var(--q-bg))]",
+    selected: "outline-quebi-signal",
+  },
+  emerald: {
+    block: "bg-[color-mix(in_oklab,var(--q-emerald)_var(--q-hue-tint),var(--q-bg))] hover:bg-[color-mix(in_oklab,var(--q-emerald)_var(--q-hue-tint-hover),var(--q-bg))]",
+    edge: "border-l-quebi-emerald",
+    dot: "bg-quebi-emerald",
+    band: "bg-[color-mix(in_oklab,var(--q-emerald)_var(--q-hue-tint),var(--q-bg))]",
+    selected: "outline-quebi-signal",
+  },
+  amber: {
+    block: "bg-[color-mix(in_oklab,var(--q-amber)_var(--q-hue-tint),var(--q-bg))] hover:bg-[color-mix(in_oklab,var(--q-amber)_var(--q-hue-tint-hover),var(--q-bg))]",
+    edge: "border-l-quebi-amber",
+    dot: "bg-quebi-amber",
+    band: "bg-[color-mix(in_oklab,var(--q-amber)_var(--q-hue-tint),var(--q-bg))]",
+    selected: "outline-quebi-signal",
+  },
+  pink: {
+    block: "bg-[color-mix(in_oklab,var(--q-pink)_var(--q-hue-tint),var(--q-bg))] hover:bg-[color-mix(in_oklab,var(--q-pink)_var(--q-hue-tint-hover),var(--q-bg))]",
+    edge: "border-l-quebi-pink",
+    dot: "bg-quebi-pink",
+    band: "bg-[color-mix(in_oklab,var(--q-pink)_var(--q-hue-tint),var(--q-bg))]",
     selected: "outline-quebi-signal",
   },
   brand: {
@@ -136,39 +156,18 @@ export const CALENDAR_COLORS: Record<
     band: "bg-quebi-raised",
     selected: "outline-quebi-signal",
   },
-  amber: {
-    block: "bg-[color-mix(in_oklab,var(--color-quebi-surface)_5%,var(--color-quebi-bg))] hover:bg-quebi-raised",
-    edge: "border-l-quebi-fg",
-    dot: "border border-quebi-fg",
-    band: "bg-[color-mix(in_oklab,var(--color-quebi-surface)_5%,var(--color-quebi-bg))]",
-    selected: "outline-quebi-signal",
-  },
-  pink: {
-    block: "bg-quebi-raised hover:bg-quebi-pressed",
-    edge: "border-dashed border-l-quebi-fg",
-    dot: "border border-dashed border-quebi-fg",
-    band: "bg-quebi-raised",
-    selected: "outline-quebi-signal",
-  },
-  emerald: {
-    block: "bg-quebi-pressed hover:bg-[color-mix(in_oklab,var(--color-quebi-surface)_20%,var(--color-quebi-bg))]",
-    edge: "border-dashed border-l-quebi-fg",
-    dot: "border border-quebi-fg-subtle bg-quebi-pressed",
-    band: "bg-quebi-pressed",
-    selected: "outline-quebi-signal",
-  },
   violet: {
-    block: "bg-quebi-bg bg-[repeating-linear-gradient(135deg,var(--color-quebi-hairline)_0_1px,transparent_1px_6px)] hover:bg-quebi-raised",
-    edge: "border-dashed border-l-quebi-fg",
-    dot: "border border-dashed border-quebi-fg-subtle",
-    band: "bg-quebi-bg bg-[repeating-linear-gradient(135deg,var(--color-quebi-hairline)_0_1px,transparent_1px_6px)]",
+    block: "bg-[color-mix(in_oklab,var(--q-violet)_var(--q-hue-tint),var(--q-bg))] hover:bg-[color-mix(in_oklab,var(--q-violet)_var(--q-hue-tint-hover),var(--q-bg))]",
+    edge: "border-l-quebi-violet",
+    dot: "bg-quebi-violet",
+    band: "bg-[color-mix(in_oklab,var(--q-violet)_var(--q-hue-tint),var(--q-bg))]",
     selected: "outline-quebi-signal",
   },
   rose: {
-    block: "bg-[color-mix(in_oklab,var(--color-quebi-surface)_5%,var(--color-quebi-bg))] hover:bg-quebi-raised",
-    edge: "border-dashed border-l-quebi-fg",
-    dot: "border border-quebi-fg-subtle",
-    band: "bg-[color-mix(in_oklab,var(--color-quebi-surface)_5%,var(--color-quebi-bg))]",
+    block: "bg-[color-mix(in_oklab,var(--q-rose)_var(--q-hue-tint),var(--q-bg))] hover:bg-[color-mix(in_oklab,var(--q-rose)_var(--q-hue-tint-hover),var(--q-bg))]",
+    edge: "border-l-quebi-rose",
+    dot: "bg-quebi-rose",
+    band: "bg-[color-mix(in_oklab,var(--q-rose)_var(--q-hue-tint),var(--q-bg))]",
     selected: "outline-quebi-signal",
   },
 }
@@ -696,9 +695,9 @@ export type SlotSelectionController = ReturnType<typeof useSlotSelection>
 /**
  * The hatch unavailable time is drawn in.
  *
- * At 45° where the palette's hatched slots run at 135°, and with no edge: an
- * event has a 2px left edge and a closure has none, so the two never read as
- * each other even where a hatched event sits on top of one.
+ * Grey and with no edge: an event is a tinted hue with a 2px left edge and a
+ * closure is neither, so the two never read as each other even where an event
+ * sits on top of one.
  */
 export const UNAVAILABLE_SURFACE =
   "bg-quebi-raised bg-[repeating-linear-gradient(45deg,var(--color-quebi-hairline)_0_1px,transparent_1px_7px)]"
@@ -2269,7 +2268,7 @@ const LEGEND_VARIANTS: Record<CalendarLegendVariant, string> = {
  * The key: one dot and one name per calendar.
  *
  * Two or more series always get a legend — that is the rule that keeps the
- * palette treatment a second channel rather than the only one — and it lives in the library because
+ * hue a second channel rather than the only one — and it lives in the library because
  * the palette does. An app that hand-rolled this row would be writing the series
  * colours into its own markup, which is the thing `no-hardcoded-design-values`
  * exists to stop; `CalendarTimeline` needs no legend because every row is

@@ -367,11 +367,10 @@ const BEND_SPAN = ROW_HEIGHT / 2 - NODE_STEM
  * it, and the lane falls back to SVG's defaults — black dots and, because SVG's
  * default stroke is `none`, no line at all. Keep these as literals.
  *
- * The palette is the ink ramp — `fg`, `fg-subtle`, `fg-muted` — ordered so the
- * darkest and the lightest alternate. A lane line is a graphical object, so
- * WCAG 1.4.11 asks 3:1 of it; every step of the text ramp clears 4.5:1 on the
- * page in both themes. Three steps and not more: past that the greys stop
- * being told apart, and a lane colour that cannot be told apart is noise.
+ * The palette is ink for the first lane — the trunk — and then the data hues
+ * in their colour-blind-safe order, so two neighbouring lanes are told apart by
+ * hue as well as by position. A lane line is a graphical object, so WCAG 1.4.11
+ * asks 3:1 of it, and every mark value clears that on the page in both themes.
  *
  * `tests/commit-graph-contrast.test.ts` checks both halves against
  * `src/quebi-theme.css`: that every variable named here is really declared by
@@ -379,8 +378,13 @@ const BEND_SPAN = ROW_HEIGHT / 2 - NODE_STEM
  */
 export const LANE_COLORS = [
   "var(--q-fg)",
-  "var(--q-fg-subtle)",
-  "var(--q-fg-muted)",
+  "var(--q-blue)",
+  "var(--q-orange)",
+  "var(--q-emerald)",
+  "var(--q-amber)",
+  "var(--q-pink)",
+  "var(--q-violet)",
+  "var(--q-rose)",
 ] as const
 
 /** The colour a lane index draws in. Stable, and defined for every integer. */

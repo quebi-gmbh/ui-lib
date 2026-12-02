@@ -4,7 +4,9 @@
  * Imported after "tailwindcss" in main.css. This file is the whole answer to
  * "what does quebi look like", and since the move to the Ink & Paper design
  * system that answer is short: ink and paper, one display face, white space,
- * hairline rules, and one soft directional light on a stage. No mint, no teal.
+ * hairline rules, and one soft directional light on a stage. No mint, no teal
+ * — in the chrome. Data is the exception, and it has its own palette: see
+ * "Data hues" below.
  *
  * The design system has two surfaces, and this library is the second one:
  *
@@ -133,11 +135,45 @@
      The one place a hue survives, and only because these carry state that must
      not be missed: an invalid field, a destructive action, a failed or passed
      check. Each is a *text* value first and clears 4.5:1 on `bg`, `raised` and
-     on the 10% tint a Badge paints behind it. Never decorative: a category, a
-     series or an emphasis is ink, size or weight. */
+     on the 10% tint a Badge paints behind it. Never a category or a series —
+     those are the data hues below, which are chosen to stay clear of these. */
   --color-quebi-danger:       var(--q-danger);
   --color-quebi-warn:         var(--q-warn);
   --color-quebi-success:      var(--q-success);
+
+  /* ---- Data hues ----
+     Seven hues for *identity*: which calendar an event belongs to, which lane
+     a commit is on, which kind a badge or an avatar is. The chrome stays ink
+     and paper — a button, a field, a heading or a rule never wears one — but
+     a thing that has to be told apart from its neighbours at a glance is told
+     apart by hue, because grey cannot carry more than three categories.
+
+     Each hue is two values:
+     - `quebi-<hue>` is the *mark*: a dot, a 2px edge, a line, a bar, and the
+       base of a ground tint. ≥3:1 on `bg` in both themes.
+     - `quebi-<hue>-ink` is the *text*: ≥4.5:1 on `bg`, `raised` and on its own
+       10% tint, exactly like the state tokens. A label on a tinted chip.
+
+     In the order below (which is `calendarColorNames`' order, with ink between
+     pink and violet) every adjacent pair stays apart under protanopia and
+     deuteranopia; `tests/data-hues.test.ts` holds the contrast half. Assign in
+     order, never cycle, and never let the hue be the only cue: a block carries
+     its title, a badge its word, a chart its legend. Series in a chart are the
+     `--q-chart-*` ring, not these. */
+  --color-quebi-blue:         var(--q-blue);
+  --color-quebi-blue-ink:     var(--q-blue-ink);
+  --color-quebi-orange:       var(--q-orange);
+  --color-quebi-orange-ink:   var(--q-orange-ink);
+  --color-quebi-emerald:      var(--q-emerald);
+  --color-quebi-emerald-ink:  var(--q-emerald-ink);
+  --color-quebi-amber:        var(--q-amber);
+  --color-quebi-amber-ink:    var(--q-amber-ink);
+  --color-quebi-pink:         var(--q-pink);
+  --color-quebi-pink-ink:     var(--q-pink-ink);
+  --color-quebi-violet:       var(--q-violet);
+  --color-quebi-violet-ink:   var(--q-violet-ink);
+  --color-quebi-rose:         var(--q-rose);
+  --color-quebi-rose-ink:     var(--q-rose-ink);
 
   /* ---- Elevation ---- */
   /* shadow-float: menus, popovers, toasts, dialogs. Nothing in the page flow
@@ -447,17 +483,40 @@
   --q-field-focus: 0 0 0 1px var(--q-focus);
   --q-field-focus-danger: 0 0 0 1px var(--q-danger);
   --q-page-image: none;
-  /* Chart series: the gray ramp, alternating dark and light. */
-  --q-chart-1:  #030712;
-  --q-chart-2:  #9ca3af;
-  --q-chart-3:  #4b5563;
-  --q-chart-4:  #d1d5db;
-  --q-chart-5:  #1f2937;
-  --q-chart-6:  #e5e7eb;
-  --q-chart-7:  #374151;
-  --q-chart-8:  #d9dce1;
-  --q-chart-9:  #111827;
-  --q-chart-10: #6b7280;
+  /* Chart series: the categorical ring, in a fixed order that keeps every
+     adjacent pair apart for a colour-blind reader. Slots 1–8 are hues; 9 and
+     10 are the two neutrals a hierarchical chart folds its long tail into.
+     Three of the Daylight hues (3, 4, 5) sit under 3:1 on paper by design —
+     a chart always ships its legend and tooltip, so the hue is never alone. */
+  --q-chart-1:  #2a78d6;
+  --q-chart-2:  #eb6834;
+  --q-chart-3:  #1baf7a;
+  --q-chart-4:  #eda100;
+  --q-chart-5:  #e87ba4;
+  --q-chart-6:  #008300;
+  --q-chart-7:  #6250d6;
+  --q-chart-8:  #e34948;
+  --q-chart-9:  #6b7280;
+  --q-chart-10: #374151;
+  /* Data hues: mark, then ink. `hue-tint` is how much of a mark an event
+     block's ground takes over the page (and on hover): more in Cinematic,
+     where 14% of a hue over ink is barely a hue at all. */
+  --q-hue-tint:       14%;
+  --q-hue-tint-hover: 24%;
+  --q-blue:        #2a78d6;
+  --q-blue-ink:    #1d4ed8;
+  --q-orange:      #d95926;
+  --q-orange-ink:  #b93a0a;
+  --q-emerald:     #199e70;
+  --q-emerald-ink: #046c4e;
+  --q-amber:       #b87a00;
+  --q-amber-ink:   #854d0e;
+  --q-pink:        #d55181;
+  --q-pink-ink:    #be185d;
+  --q-violet:      #6250d6;
+  --q-violet-ink:  #6d28d9;
+  --q-rose:        #d03b3b;
+  --q-rose-ink:    #be123c;
   /* Scrollbar thumb: ink, a monotone ladder from rest to drag. */
   --q-scroll-thumb:        rgb(3 7 18 / 0.35);
   --q-scroll-thumb-hover:  rgb(3 7 18 / 0.5);
@@ -506,16 +565,32 @@
   --q-field-focus: 0 0 0 1px var(--q-focus);
   --q-field-focus-danger: 0 0 0 1px var(--q-danger);
   --q-page-image: none;
-  --q-chart-1:  #f9fafb;
-  --q-chart-2:  #4b5563;
-  --q-chart-3:  #9ca3af;
-  --q-chart-4:  #374151;
-  --q-chart-5:  #d1d5db;
-  --q-chart-6:  #1f2937;
-  --q-chart-7:  #e5e7eb;
-  --q-chart-8:  #6b7280;
-  --q-chart-9:  #d9dce1;
-  --q-chart-10: #f3f4f6;
+  --q-chart-1:  #3987e5;
+  --q-chart-2:  #d95926;
+  --q-chart-3:  #199e70;
+  --q-chart-4:  #c98500;
+  --q-chart-5:  #d55181;
+  --q-chart-6:  #0ca30c;
+  --q-chart-7:  #9085e9;
+  --q-chart-8:  #e66767;
+  --q-chart-9:  #9ca3af;
+  --q-chart-10: #6b7280;
+  --q-hue-tint:       22%;
+  --q-hue-tint-hover: 32%;
+  --q-blue:        #3987e5;
+  --q-blue-ink:    #93c5fd;
+  --q-orange:      #d95926;
+  --q-orange-ink:  #fdba74;
+  --q-emerald:     #199e70;
+  --q-emerald-ink: #6ee7b7;
+  --q-amber:       #c98500;
+  --q-amber-ink:   #fcd34d;
+  --q-pink:        #d55181;
+  --q-pink-ink:    #f9a8d4;
+  --q-violet:      #9085e9;
+  --q-violet-ink:  #c4b5fd;
+  --q-rose:        #e66767;
+  --q-rose-ink:    #fda4af;
   --q-scroll-thumb:        rgb(255 255 255 / 0.25);
   --q-scroll-thumb-hover:  rgb(255 255 255 / 0.4);
   --q-scroll-thumb-active: rgb(255 255 255 / 0.7);

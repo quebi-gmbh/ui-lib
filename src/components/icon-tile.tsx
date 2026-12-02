@@ -26,9 +26,9 @@ import { cn, tv } from "@/lib/utils"
  * other, but not Badge's values: a tile holds a glyph rather than a label, so
  * it takes full ink (`text-quebi-fg`) where a tag takes the muted one.
  *
- * `brand`, `accent` and `info` are the plain tile — names kept for call sites,
- * no hue behind them. The three state intents are Badge's tints exactly (the
- * state token over a 10% wash of itself); `ai` is the slate action fill and
+ * The tinted intents are Badge's exactly — the three states, `brand` on the
+ * signal, and the seven data hues (`info` is blue, `accent` is violet), each a
+ * token's text value over a 10% wash of its hue; `ai` is the slate action fill and
  * `outline` a hairline frame on no ground. Kept a copy rather than an import
  * because these components are distributed by copy-paste: an import would make
  * `shadcn add icon-tile` drag Badge into a project that asked for a box with an
@@ -36,14 +36,21 @@ import { cn, tv } from "@/lib/utils"
  */
 export const iconTileIntents = {
   neutral: "border-transparent bg-quebi-raised text-quebi-fg",
-  brand: "border-transparent bg-quebi-raised text-quebi-fg",
-  accent: "border-transparent bg-quebi-raised text-quebi-fg",
+  brand: "border-transparent bg-quebi-signal/10 text-quebi-signal",
+  accent: "border-transparent bg-quebi-violet/10 text-quebi-violet-ink",
   success: "border-transparent bg-quebi-success/10 text-quebi-success",
   warning: "border-transparent bg-quebi-warn/10 text-quebi-warn",
   danger: "border-transparent bg-quebi-danger/10 text-quebi-danger",
-  info: "border-transparent bg-quebi-raised text-quebi-fg",
+  info: "border-transparent bg-quebi-blue/10 text-quebi-blue-ink",
   ai: "border-transparent bg-quebi-action text-quebi-on-action",
   outline: "border-quebi-hairline bg-transparent text-quebi-fg",
+  blue: "border-transparent bg-quebi-blue/10 text-quebi-blue-ink",
+  orange: "border-transparent bg-quebi-orange/10 text-quebi-orange-ink",
+  emerald: "border-transparent bg-quebi-emerald/10 text-quebi-emerald-ink",
+  amber: "border-transparent bg-quebi-amber/10 text-quebi-amber-ink",
+  pink: "border-transparent bg-quebi-pink/10 text-quebi-pink-ink",
+  violet: "border-transparent bg-quebi-violet/10 text-quebi-violet-ink",
+  rose: "border-transparent bg-quebi-rose/10 text-quebi-rose-ink",
 }
 
 export const iconTileStyles = tv({

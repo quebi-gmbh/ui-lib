@@ -125,10 +125,14 @@ describe("every lane colour is legible on both surfaces", () => {
   })
 })
 
-describe("the palette is ink, as everything in Ink & Paper is", () => {
-  test("no lane is a hue — lanes are told apart by ink depth and by position", () => {
-    for (const color of LANE_COLORS) {
-      expect(color).toMatch(/^var\(--q-fg(?:-muted|-subtle)?\)$/)
+describe("the trunk is ink and every other lane is a data hue", () => {
+  test("lane 0 is the foreground", () => {
+    expect(LANE_COLORS[0]).toBe("var(--q-fg)")
+  })
+
+  test("the rest are mark values — never an -ink, which is a text colour", () => {
+    for (const color of LANE_COLORS.slice(1)) {
+      expect(color).toMatch(/^var\(--q-(?:blue|orange|emerald|amber|pink|violet|rose)\)$/)
     }
   })
 })

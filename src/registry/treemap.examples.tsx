@@ -64,7 +64,7 @@ export const treemapExamples: ComponentExample[] = [
   {
     title: "Flat",
     description:
-      "A single level of leaves, each taking the next step of the ink palette. Area is the value.",
+      "A single level of leaves, each taking the next hue of the series palette. Area is the value.",
     render: () => (
       <Treemap config={emptyConfig} data={flat} dataKey="size" containerHeight={300} />
     ),

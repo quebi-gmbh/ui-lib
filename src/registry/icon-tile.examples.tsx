@@ -25,7 +25,7 @@ export const iconTileExamples: ComponentExample[] = [
   {
     title: "Intents",
     description:
-      "Badge's intents, in ink. Only the three states take a colour; ai is the slate action fill and outline a hairline frame.",
+      "Badge's intents. The states, brand, accent and info are tints; ai is the slate action fill and outline a hairline frame.",
     render: () => (
       <Row>
         <IconTile intent="neutral">

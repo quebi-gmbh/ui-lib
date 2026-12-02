@@ -17,6 +17,7 @@ export const noHardcodedDesignValuesRule: RuleMeta = {
   rationale: [
     "A token is a promise that one edit changes every site of a colour, radius, or elevation. A literal opts out of that promise silently: bg-[#0b0f14] looks identical to bg-quebi-bg today and stops matching the day the theme moves, and nothing fails when it does.",
     "Raw palette scales are the same defect wearing a nicer name. text-gray-500 is not a token — it is a hardcoded value with a Tailwind alias, it has no light/dark behaviour of its own, and it is why a page ends up with four almost-identical greys. quebi's tokens (quebi-fg-muted, quebi-fg-subtle, quebi-hairline) resolve per theme; the palette scales do not.",
+    "None of this means the answer is grey. Where things have to be told apart — calendars, categories, people, series — quebi has seven data hues, each as a mark and as an ink, stepped for both themes and ordered so neighbours stay apart for a colour-blind reader. Reaching for bg-emerald-500 because the category wants green is the same defect as any other literal; bg-quebi-emerald is the token that means it.",
     "This tier is where an escape hatch has to exist rather than be pretended away. Some values are mandated by something outside the design system — a regulator's colour scale, a partner's brand mark. Those stay literal, and the rule records where and why, so a real carve-out is not indistinguishable from sloppiness.",
   ],
   appliesTo: ["app/**/*.{tsx,jsx,css}", "src/**/*.{tsx,jsx,css}"],
@@ -24,6 +25,7 @@ export const noHardcodedDesignValuesRule: RuleMeta = {
     allowed: [
       "bg-quebi-*",
       "text-quebi-*",
+      "bg-quebi-{blue,orange,emerald,amber,pink,violet,rose} (a data hue as a mark), text-quebi-<hue>-ink on bg-quebi-<hue>/10 (as a label)",
       "border-quebi-hairline, border-quebi-rule",
       "rounded-quebi-{s,l}, rounded-full (square is the default)",
       "shadow-quebi-float",

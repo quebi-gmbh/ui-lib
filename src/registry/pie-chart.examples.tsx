@@ -23,7 +23,7 @@ const config: ChartConfig = {
 export const pieChartExamples: ComponentExample[] = [
   {
     title: "Pie",
-    description: "A pie chart with five segments shaded from the ink palette.",
+    description: "A pie chart with five segments in the first five hues of the series palette.",
     render: () => (
       <PieChart
         config={config}

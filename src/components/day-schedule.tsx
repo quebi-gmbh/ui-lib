@@ -238,7 +238,7 @@ export interface DaySpan {
   start: number
   /** Minutes from midnight, 0–1440. Always greater than `start`. */
   end: number
-  /** Tone — ink or grey. Defaults to alternating brand/cyan by lane order. */
+  /** Tone — ink (`brand`) or blue (`cyan`). Defaults to alternating the two by lane order. */
   tone?: DayScheduleTone
 }
 
@@ -257,9 +257,9 @@ const TONES: Record<DayScheduleTone, { bar: string; node: string; text: string }
     text: "text-quebi-fg",
   },
   cyan: {
-    bar: "bg-quebi-fg-subtle",
-    node: "border-quebi-fg-subtle",
-    text: "text-quebi-fg",
+    bar: "bg-quebi-blue",
+    node: "border-quebi-blue",
+    text: "text-quebi-blue-ink",
   },
 }
 

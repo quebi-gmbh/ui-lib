@@ -8,11 +8,34 @@ import { cn } from "@/lib/utils"
  * squarer mark via `isSquare`, at the mark radius (`--q-radius-mark`, square
  * under `.quebi-editorial`). The full size scale runs xs → 9xl, driven by a CSS
  * variable so the image and the initials SVG always track the same box. The
- * edge is a hairline, never a drop shadow.
+ * edge is a hairline, never a drop shadow. `color` tints the initials fallback
+ * with one of the seven data hues.
  */
+const avatarColors = {
+  blue: "bg-quebi-blue/10 text-quebi-blue-ink outline-transparent",
+  orange: "bg-quebi-orange/10 text-quebi-orange-ink outline-transparent",
+  emerald: "bg-quebi-emerald/10 text-quebi-emerald-ink outline-transparent",
+  amber: "bg-quebi-amber/10 text-quebi-amber-ink outline-transparent",
+  pink: "bg-quebi-pink/10 text-quebi-pink-ink outline-transparent",
+  violet: "bg-quebi-violet/10 text-quebi-violet-ink outline-transparent",
+  rose: "bg-quebi-rose/10 text-quebi-rose-ink outline-transparent",
+} as const
+
+/** A data hue for the initials fallback. */
+export type AvatarColor = keyof typeof avatarColors
+
+/** The hues in assignment order: `avatarColorNames[index % 7]`, or by a stable key. */
+export const avatarColorNames = Object.keys(avatarColors) as AvatarColor[]
+
 export interface AvatarProps {
   src?: string | null
   initials?: string
+  /**
+   * Tints the initials fallback with a data hue, so a row of people without
+   * photos can be told apart. Pick it from something stable about the person
+   * (their id), never from their position in the list. An image covers it.
+   */
+  color?: AvatarColor
   alt?: string
   className?: string
   isSquare?: boolean
@@ -37,6 +60,7 @@ export function Avatar({
   isSquare = false,
   size = "md",
   initials,
+  color,
   alt = "",
   className,
   ...props
@@ -49,6 +73,7 @@ export function Avatar({
         "inline-grid size-(--avatar-size) shrink-0 select-none align-middle",
         "bg-quebi-raised text-quebi-fg-muted",
         "outline outline-1 -outline-offset-1 outline-quebi-hairline",
+        color && avatarColors[color],
         "*:col-start-1 *:row-start-1 *:size-(--avatar-size)",
         size === "xs" && "[--avatar-size:--spacing(5)]",
         size === "sm" && "[--avatar-size:--spacing(6)]",

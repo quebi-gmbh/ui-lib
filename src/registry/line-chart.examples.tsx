@@ -61,14 +61,14 @@ export const lineChartExamples: ComponentExample[] = [
   {
     title: "Default",
     description:
-      "A config-driven line chart with two ink series, an interactive legend, and a tooltip.",
+      "A config-driven line chart with two series, an interactive legend, and a tooltip.",
     render: () => (
       <LineChart config={config} data={data} dataKey="month" containerHeight={280} />
     ),
   },
   {
     title: "Single series",
-    description: "One ink line driven entirely by the config.",
+    description: "One line driven entirely by the config.",
     render: () => (
       <LineChart config={singleConfig} data={data} dataKey="month" containerHeight={280} />
     ),

@@ -9,7 +9,7 @@ export const badgeExamples: ComponentExample[] = [
   {
     title: "Intents",
     description:
-      "Nine intents, one hue-free tag. Only the three states take a colour; ai is the slate fill, outline a hairline.",
+      "Nine intents. The three states, brand (the signal), accent (violet) and info (blue) are tints; ai is the slate fill, neutral and outline the plain tag.",
     render: () => (
       <Row>
         <Badge intent="neutral">neutral</Badge>
@@ -21,6 +21,22 @@ export const badgeExamples: ComponentExample[] = [
         <Badge intent="info">info</Badge>
         <Badge intent="ai">ai match</Badge>
         <Badge intent="outline">archived</Badge>
+      </Row>
+    ),
+  },
+  {
+    title: "Categories",
+    description:
+      "The seven data hues, for a label that names a kind rather than a state. Assign them in this order — it is the one that keeps neighbours apart for a colour-blind reader — and keep the word: the hue is never the only cue.",
+    render: () => (
+      <Row>
+        <Badge intent="blue">design</Badge>
+        <Badge intent="orange">sales</Badge>
+        <Badge intent="emerald">finance</Badge>
+        <Badge intent="amber">support</Badge>
+        <Badge intent="pink">marketing</Badge>
+        <Badge intent="violet">research</Badge>
+        <Badge intent="rose">legal</Badge>
       </Row>
     ),
   },
