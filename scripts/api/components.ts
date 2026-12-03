@@ -35,8 +35,16 @@ import {
  * it happens to import the same module normally as well, so nothing was wrong —
  * which is exactly the kind of thing that stops being true quietly.
  */
-function parseImports(source: string): string[] {
-  const re = /(?:import|export)\s+(?:type\s+)?(?:[^"'`]+\s+from\s+)?["'`]([^"'`]+)["'`]/g
+/*
+ * The statement has to open its line. Without that anchor the pattern also read
+ * prose: `lib/utils.ts` says, in a doc comment, "import `tv` from here, never
+ * from "tailwind-variants" directly", and the backtick after `import` was taken
+ * for a quote — so `tv`, an unrelated hapi plugin on npm, was published as a
+ * dependency of `lib-utils` and installed by every `shadcn add`. A comment line
+ * starts with `*` or `//`, a real import with the keyword.
+ */
+export function parseImports(source: string): string[] {
+  const re = /^[ \t]*(?:import|export)\s+(?:type\s+)?(?:[^"'`]+\s+from\s+)?["'`]([^"'`]+)["'`]/gm
   return [...new Set([...source.matchAll(re)].map((match) => match[1]))]
 }
 
@@ -187,6 +195,7 @@ export async function emitComponents(highlight: Highlight): Promise<{
       description: meta.description,
       dependencies,
       registryDependencies: [
+        `${BASE_URL}/r/${THEME_ITEM}.json`,
         ...componentDeps.map((slug) => `${BASE_URL}/r/${slug}.json`),
         ...libDeps.map((lib) => `${BASE_URL}/r/${libName(lib)}.json`),
       ],
@@ -274,5 +283,73 @@ export async function emitComponents(highlight: Highlight): Promise<{
     registryIndex.push({ name, title: lib, url: `${BASE_URL}/r/${name}.json` })
   }
 
+  const themeCss = await readFile(join(SRC_DIR, "quebi-theme.css"), "utf8")
+  await writeFile(
+    join(REGISTRY_OUT, `${THEME_ITEM}.json`),
+    JSON.stringify(themeRegistryItem(themeCss), null, 2),
+  )
+  registryIndex.push({
+    name: THEME_ITEM,
+    title: "quebi theme",
+    url: `${BASE_URL}/r/${THEME_ITEM}.json`,
+  })
+
   return { catalog, registryIndex, sources }
+}
+
+/** Registry name of the stylesheet every component's classes resolve against. */
+export const THEME_ITEM = "quebi-theme"
+
+/** Where `shadcn add` writes the stylesheet, relative to the consumer's project. */
+export const THEME_TARGET = "styles/quebi-theme.css"
+
+/**
+ * The theme as a registry item.
+ *
+ * Every class a component carries — `bg-quebi-raised`, `rounded-quebi-s`,
+ * `quebi-field`, `animate-in` — is defined in `src/quebi-theme.css` and nowhere
+ * else. Until this item existed the registry shipped components and libs only,
+ * so `npx shadcn add …/r/button.json` landed a button whose classes resolved to
+ * nothing. Every component item now lists this one first.
+ *
+ * Two things differ from the file the site imports, both because the copy
+ * lands in someone else's project:
+ *
+ * - The font URLs are absolute. `/fonts/*.woff2` exists on this site, not in
+ *   the consumer's `public/`; GitHub Pages serves the files with
+ *   `access-control-allow-origin: *`, so a cross-origin `@font-face` loads.
+ * - It carries `@plugin "tailwindcss-react-aria-components"`, which the site
+ *   declares in `main.css`. Without the plugin Tailwind drops every utility
+ *   that uses a react-aria state variant (`selected:`, `pressed:`, …) at build
+ *   time and says nothing (issue #15), so it belongs with the tokens rather
+ *   than in a step a consumer can skip.
+ */
+export function themeRegistryItem(css: string) {
+  const published = [
+    `/* quebi theme, from ${BASE_URL}/r/${THEME_ITEM}.json.`,
+    '   Import it after "tailwindcss" in your main stylesheet:',
+    '     @import "tailwindcss";',
+    `     @import "./${THEME_TARGET.split("/").pop()}";   (path relative to that stylesheet) */`,
+    "",
+    '@plugin "tailwindcss-react-aria-components";',
+    "",
+    css.replace(/url\("\/fonts\//g, `url("${BASE_URL}/fonts/`),
+  ].join("\n")
+  return {
+    $schema: "https://ui.shadcn.com/schema/registry-item.json",
+    name: THEME_ITEM,
+    type: "registry:item",
+    title: "quebi theme",
+    description: `The quebi design tokens, utilities and fonts every ui-lib component is styled with (Tailwind v4). Lands at ${THEME_TARGET}; import it after "tailwindcss" in your main stylesheet.`,
+    dependencies: ["tailwindcss-react-aria-components"],
+    registryDependencies: [],
+    files: [
+      {
+        path: THEME_TARGET,
+        content: published,
+        type: "registry:file",
+        target: THEME_TARGET,
+      },
+    ],
+  }
 }

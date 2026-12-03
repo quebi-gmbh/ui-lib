@@ -23,6 +23,15 @@ dependencies automatically:
 npx shadcn@latest add https://ui-lib.quebi.de/r/button.json
 ```
 
+Every component pulls in the `quebi-theme` item, which writes `styles/quebi-theme.css` — the tokens,
+utilities and fonts its classes resolve against. Import it once, after Tailwind, in your main
+stylesheet:
+
+```css
+@import "tailwindcss";
+@import "./styles/quebi-theme.css"; /* path relative to this file */
+```
+
 ### AI agents
 
 The library ships a static, fetchable API designed for coding agents — no scraping, no auth.
