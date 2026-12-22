@@ -172,6 +172,66 @@ describe("scroll-spy", () => {
     await nextFrame()
     expect(current()).toBeNull()
   })
+  test("a click wins through the scroll it starts, and past it for a heading that cannot reach the line", async () => {
+    // "Usage" is the last heading and too near the bottom of the page for the
+    // reading line: when the scroll settles, the spy reads "Using the CLI".
+    Object.assign(tops, { install: 400, cli: 800, usage: 1200 })
+    render(<Page />)
+    await nextFrame()
+    expect(current()).toBeNull()
+
+    fireEvent.click(screen.getByRole("link", { name: "Usage" }))
+    expect(current()).toHaveAccessibleName("Usage")
+
+    // The smooth scroll walks the spy through every heading on the way.
+    for (const step of [
+      { install: 50, cli: 450, usage: 850 },
+      { install: -350, cli: 50, usage: 450 },
+      { install: -500, cli: -100, usage: 300 },
+    ]) {
+      Object.assign(tops, step)
+      window.dispatchEvent(new Event("scroll"))
+      await nextFrame()
+      expect(current()).toHaveAccessibleName("Usage")
+    }
+
+    // The scroll settles with the spy on "Using the CLI": the click still wins.
+    window.dispatchEvent(new Event("scrollend"))
+    await nextFrame()
+    await nextFrame()
+    expect(current()).toHaveAccessibleName("Usage")
+
+    // The reader scrolls back up: the spy has moved off where it settled, so
+    // it is in charge again.
+    Object.assign(tops, { install: 50, cli: 450, usage: 850 })
+    window.dispatchEvent(new Event("scroll"))
+    await nextFrame()
+    expect(current()).toHaveAccessibleName("Installation")
+  })
+
+  test("without scrollend, a quiet scroll counts as settled", async () => {
+    Object.assign(tops, { install: 400, cli: 800, usage: 1200 })
+    render(<Page />)
+    await nextFrame()
+
+    fireEvent.click(screen.getByRole("link", { name: "Usage" }))
+    Object.assign(tops, { install: -500, cli: -100, usage: 300 })
+    window.dispatchEvent(new Event("scroll"))
+    await nextFrame()
+    expect(current()).toHaveAccessibleName("Usage")
+
+    // No scrollend arrives; the quiet period settles it, and the click holds.
+    await act(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 260))
+    })
+    await nextFrame()
+    expect(current()).toHaveAccessibleName("Usage")
+
+    Object.assign(tops, { install: 50, cli: 450, usage: 850 })
+    window.dispatchEvent(new Event("scroll"))
+    await nextFrame()
+    expect(current()).toHaveAccessibleName("Installation")
+  })
 })
 
 describe("TableOfContents collapsible", () => {
