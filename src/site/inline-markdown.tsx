@@ -35,9 +35,12 @@ const CODE_SPAN = /`([^`]+)`/g
 // `**strong**` before `*em*`, so a double asterisk is never read as two singles.
 // An opener sits at the start, after whitespace or after opening punctuation;
 // a closer before the end, whitespace or closing punctuation. That is what keeps
-// "brand-*, ink-*" literal: its first asterisk follows a hyphen.
+// "brand-*, ink-*" literal: its first asterisk follows a hyphen. A slash is
+// neither, and emphasis never starts or ends beside one, so a glob in prose
+// that forgot its backticks — "app/**/*.{tsx,jsx}, src/**/*.{tsx,jsx}" — stays
+// a glob instead of turning its middle bold.
 const EMPHASIS =
-  /(?<=^|[\s([{"'“‘—–/])(\*\*|\*)(?=[^\s*])(.+?)(?<=[^\s*])\1(?=$|[\s.,;:!?)\]}"'”’—–/])/gu
+  /(?<=^|[\s([{"'“‘—–])(\*\*|\*)(?=[^\s*/])(.+?)(?<=[^\s*/])\1(?=$|[\s.,;:!?)\]}"'”’—–])/gu
 
 /** The tree for one string, as an array of text and elements. */
 export function renderInlineMarkdown(text: string): ReactNode[] {

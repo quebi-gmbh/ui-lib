@@ -27,6 +27,7 @@ describe("InlineMarkdown", () => {
   test("asterisks that are not emphasis stay literal", () => {
     expect(html("brand-*, ink-* and 5 * 3")).toBe("brand-*, ink-* and 5 * 3")
     expect(html("a * b * c")).toBe("a * b * c")
+    expect(html("(app/**/*.{tsx,jsx}, src/**/*.{tsx,jsx})")).toBe("(app/**/*.{tsx,jsx}, src/**/*.{tsx,jsx})")
     expect(html("an unclosed `tick")).toBe("an unclosed `tick")
   })
 
@@ -40,9 +41,13 @@ describe("InlineMarkdown", () => {
       for (const e of r.exceptions) strings.push(e.reason)
       for (const e of r.examples) if (e.note) strings.push(e.note)
     }
+    const { ruleChecks } = await import("@/registry/rules/highlighted.generated")
+    for (const checks of Object.values(ruleChecks)) for (const c of checks) strings.push(c.description)
     for (const s of strings) {
       const text = renderToStaticMarkup(<InlineMarkdown>{s}</InlineMarkdown>).replace(/<code[^>]*>.*?<\/code>/g, "")
       expect(text).not.toMatch(/`[^`]+`/)
+      // A glob is never mistaken for emphasis.
+      if (/\*\*\//.test(s.replace(/`[^`]+`/g, ""))) expect(text).toContain("**/")
     }
   })
 })
