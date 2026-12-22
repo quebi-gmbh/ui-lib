@@ -7,6 +7,28 @@ const Col = ({ children }: { children: React.ReactNode }) => (
   <div className="flex w-full max-w-sm flex-col gap-6">{children}</div>
 )
 
+const LiveExample = () => {
+  const [value, setValue] = useState(30)
+  return (
+    <div className="flex w-full max-w-sm flex-col gap-3">
+      <Meter value={value} aria-label="Live usage">
+        <MeterHeader>
+          <span>Live usage</span>
+          <MeterValue />
+        </MeterHeader>
+        <MeterTrack />
+      </Meter>
+      <Slider
+        value={value}
+        onChange={(next) => setValue(next as number)}
+        aria-label="Adjust value"
+      >
+        <SliderTrack />
+      </Slider>
+    </div>
+  )
+}
+
 export const meterExamples: ComponentExample[] = [
   {
     title: "Default",
@@ -92,29 +114,6 @@ export const meterExamples: ComponentExample[] = [
   },
   {
     title: "Live",
-    render: () => {
-      const LiveExample = () => {
-        const [value, setValue] = useState(30)
-        return (
-          <div className="flex w-full max-w-sm flex-col gap-3">
-            <Meter value={value} aria-label="Live usage">
-              <MeterHeader>
-                <span>Live usage</span>
-                <MeterValue />
-              </MeterHeader>
-              <MeterTrack />
-            </Meter>
-            <Slider
-              value={value}
-              onChange={(next) => setValue(next as number)}
-              aria-label="Adjust value"
-            >
-              <SliderTrack />
-            </Slider>
-          </div>
-        )
-      }
-      return <LiveExample />
-    },
+    render: () => <LiveExample />,
   },
 ]

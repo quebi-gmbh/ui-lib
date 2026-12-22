@@ -197,7 +197,7 @@ import { Form } from "react-router"
   ],
   exceptions: [
     {
-      scope: "Your copy of the ui-lib component source (components/ui/**)",
+      scope: "The component layer: your components, copied from ui-lib or written alike (components/ui/**)",
       paths: ["components/ui/**", "src/components/**"],
       reason:
         "The conform-* variants are where the metadata is read off the field and put onto a control. That is the wrapping this rule asks you to use, not a violation of it.",

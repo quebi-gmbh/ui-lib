@@ -133,13 +133,18 @@ export function TableOfContents({
   const isControlled = activeIdProp !== undefined
 
   const tracked = useActiveHeading(isControlled ? [] : ids, { scrollRoot, offset })
-  const [clicked, setClicked] = useState<{ id: string; tracked: string | null } | null>(null)
-  // A click wins until the scroll it started moves the spy somewhere else, so
-  // the row you pressed is current at once rather than when the scroll settles
-  // — and a click on a heading too near the bottom to reach the reading line
-  // stays current at all.
-  const uncontrolled = clicked && clicked.tracked === tracked ? clicked.id : tracked
+  const [clicked, setClicked] = useState<ClickedHeading | null>(null)
+  // A click wins for the whole of the scroll it started, so the row you
+  // pressed is current at once rather than when the scroll settles — the spy
+  // walks through every heading the scroll passes, and none of them is the
+  // one you asked for. Once the scroll has settled, the click keeps winning
+  // until the spy moves off where it settled: that is the reader scrolling
+  // again. So a heading too near the bottom to reach the reading line stays
+  // current at all, instead of losing to the last heading above the line.
+  const uncontrolled =
+    clicked && (!clicked.settled || clicked.tracked === tracked) ? clicked.id : tracked
   const activeId = isControlled ? activeIdProp : uncontrolled
+  const settle = useScrollSettle(scrollRoot)
 
   const onActiveChangeRef = useRef(onActiveChange)
   onActiveChangeRef.current = onActiveChange
@@ -186,10 +191,24 @@ export function TableOfContents({
         heading.setAttribute("tabindex", "-1")
       }
       heading.focus({ preventScroll: true })
-      if (isControlled) onActiveChangeRef.current?.(id)
-      else setClicked({ id, tracked })
+      if (isControlled) {
+        onActiveChangeRef.current?.(id)
+        return
+      }
+      setClicked({ id, settled: false, tracked: null })
+      settle(() => {
+        // Read the spy's answer where the scroll came to rest, measured the
+        // same way it measures. One frame late, so a measurement the spy
+        // scheduled for the last scroll event lands in the same render as
+        // this one and the two agree — the settled answer never flickers.
+        requestAnimationFrame(() => {
+          const root = scrollRoot?.current ?? null
+          const rest = readActiveHeading(ids, root, offset)
+          setClicked((c) => (c?.id === id ? { id, settled: true, tracked: rest } : c))
+        })
+      })
     },
-    [isControlled, tracked],
+    [isControlled, settle, scrollRoot, ids, offset],
   )
 
   const labelId = useId()
@@ -343,6 +362,74 @@ function flattenIds(items: TableOfContentsItem[]): string[] {
   return items.flatMap((item) => [item.id, ...flattenIds(item.children ?? [])])
 }
 
+interface ClickedHeading {
+  id: string
+  /** Whether the scroll the click started has come to rest. */
+  settled: boolean
+  /** What the scroll-spy read where it came to rest; meaningful once settled. */
+  tracked: string | null
+}
+
+/** How long a scroll has to be quiet to count as settled where `scrollend` never fires. */
+const SCROLL_QUIET_MS = 200
+
+/**
+ * Call `onSettle` once the scroll that is about to start has come to rest:
+ * on `scrollend` where the browser fires it, and otherwise when no scroll
+ * event has arrived for `SCROLL_QUIET_MS` — which also covers a click whose
+ * target is already in place and starts no scroll at all. A second call
+ * replaces the first; unmounting cancels it.
+ */
+function useScrollSettle(scrollRoot?: React.RefObject<HTMLElement | null>) {
+  const cancel = useRef<(() => void) | null>(null)
+  useEffect(() => () => cancel.current?.(), [])
+  return useCallback(
+    (onSettle: () => void) => {
+      cancel.current?.()
+      const scroller: HTMLElement | Window = scrollRoot?.current ?? window
+      let timer = 0
+      const done = () => {
+        stop()
+        onSettle()
+      }
+      const quiet = () => {
+        window.clearTimeout(timer)
+        timer = window.setTimeout(done, SCROLL_QUIET_MS)
+      }
+      const stop = () => {
+        window.clearTimeout(timer)
+        scroller.removeEventListener("scroll", quiet)
+        scroller.removeEventListener("scrollend", done)
+        cancel.current = null
+      }
+      scroller.addEventListener("scroll", quiet, { passive: true })
+      scroller.addEventListener("scrollend", done)
+      cancel.current = stop
+      quiet()
+    },
+    [scrollRoot],
+  )
+}
+
+/**
+ * The scroll-spy's measurement, once: the last of `ids` whose top is at or
+ * above the reading line `offset` px below the top of `root` (the viewport
+ * when `null`).
+ */
+function readActiveHeading(ids: string[], root: HTMLElement | null, offset: number) {
+  const line = (root ? root.getBoundingClientRect().top : 0) + offset
+  let current: string | null = null
+  // Looked up on every pass, not once: a heading inside a Suspense
+  // boundary is a different element after the boundary resolves, and the
+  // one held from before reports a top of 0 from outside the document —
+  // "passed" — for as long as it is held.
+  for (const id of ids) {
+    const heading = document.getElementById(id)
+    if (heading && heading.getBoundingClientRect().top <= line + 1) current = id
+  }
+  return current
+}
+
 /**
  * Which of `ids` is being read: the last heading, in the order given, whose
  * top is at or above the reading line `offset` px below the top of the scroll
@@ -375,17 +462,7 @@ export function useActiveHeading(
     let frame = 0
     const measure = () => {
       frame = 0
-      const line = (root ? root.getBoundingClientRect().top : 0) + offset
-      let current: string | null = null
-      // Looked up on every pass, not once: a heading inside a Suspense
-      // boundary is a different element after the boundary resolves, and the
-      // one held from before reports a top of 0 from outside the document —
-      // "passed" — for as long as it is held.
-      for (const id of ids) {
-        const heading = document.getElementById(id)
-        if (heading && heading.getBoundingClientRect().top <= line + 1) current = id
-      }
-      setActive(current)
+      setActive(readActiveHeading(ids, root, offset))
     }
     const schedule = () => {
       if (!frame) frame = requestAnimationFrame(measure)

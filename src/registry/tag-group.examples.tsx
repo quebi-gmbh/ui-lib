@@ -3,6 +3,41 @@ import type { Selection } from "react-aria-components"
 import { Tag, TagGroup, TagList } from "@/components/tag-group"
 import type { ComponentExample } from "./types"
 
+const RemovableExample = () => {
+  const [items, setItems] = useState([
+    { id: "design", name: "design" },
+    { id: "eng", name: "engineering" },
+    { id: "product", name: "product" },
+  ])
+  return (
+    <TagGroup
+      aria-label="Teams"
+      onRemove={(keys) => setItems((prev) => prev.filter((i) => !keys.has(i.id)))}
+    >
+      <TagList items={items}>{(item) => <Tag>{item.name}</Tag>}</TagList>
+    </TagGroup>
+  )
+}
+
+const MultiExample = () => {
+  const [selected, setSelected] = useState<Selection>(new Set(["js"]))
+  return (
+    <TagGroup
+      aria-label="Languages"
+      selectionMode="multiple"
+      selectedKeys={selected}
+      onSelectionChange={setSelected}
+    >
+      <TagList>
+        <Tag id="js">JavaScript</Tag>
+        <Tag id="py">Python</Tag>
+        <Tag id="go">Go</Tag>
+        <Tag id="rs">Rust</Tag>
+      </TagList>
+    </TagGroup>
+  )
+}
+
 export const tagGroupExamples: ComponentExample[] = [
   {
     title: "Default",
@@ -66,49 +101,12 @@ export const tagGroupExamples: ComponentExample[] = [
   {
     title: "Removable",
     description: "Tags with a remove button, driven by controlled state.",
-    render: () => {
-      const RemovableExample = () => {
-        const [items, setItems] = useState([
-          { id: "design", name: "design" },
-          { id: "eng", name: "engineering" },
-          { id: "product", name: "product" },
-        ])
-        return (
-          <TagGroup
-            aria-label="Teams"
-            onRemove={(keys) => setItems((prev) => prev.filter((i) => !keys.has(i.id)))}
-          >
-            <TagList items={items}>{(item) => <Tag>{item.name}</Tag>}</TagList>
-          </TagGroup>
-        )
-      }
-      return <RemovableExample />
-    },
+    render: () => <RemovableExample />,
   },
   {
     title: "Multiple selection",
     description: "selectionMode=\"multiple\" with selectedKeys and onSelectionChange; any number of tags can be on.",
-    render: () => {
-      const MultiExample = () => {
-        const [selected, setSelected] = useState<Selection>(new Set(["js"]))
-        return (
-          <TagGroup
-            aria-label="Languages"
-            selectionMode="multiple"
-            selectedKeys={selected}
-            onSelectionChange={setSelected}
-          >
-            <TagList>
-              <Tag id="js">JavaScript</Tag>
-              <Tag id="py">Python</Tag>
-              <Tag id="go">Go</Tag>
-              <Tag id="rs">Rust</Tag>
-            </TagList>
-          </TagGroup>
-        )
-      }
-      return <MultiExample />
-    },
+    render: () => <MultiExample />,
   },
   {
     title: "Disabled",

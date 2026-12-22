@@ -45,6 +45,89 @@ const plans = [
   { id: 4, name: "Family Share 100", data: "100 GB shared", contract: "24 months", monthly: 69 },
 ]
 
+const Selectable = () => {
+  const [selected, setSelected] = useState<Selection>(new Set([2]))
+  return (
+    <Table
+      aria-label="Plans"
+      selectionMode="multiple"
+      selectedKeys={selected}
+      onSelectionChange={setSelected}
+    >
+      <TableHeader>
+        <TableColumn isRowHeader>Plan</TableColumn>
+        <TableColumn>Data</TableColumn>
+        <TableColumn>Contract</TableColumn>
+        <TableColumn className="text-end">Monthly</TableColumn>
+      </TableHeader>
+      <TableBody items={plans}>
+        {(p) => (
+          <TableRow>
+            <TableCell>{p.name}</TableCell>
+            <TableCell>{p.data}</TableCell>
+            <TableCell>{p.contract}</TableCell>
+            <TableCell className="text-end tabular-nums">
+              <FormattedCurrency value={p.monthly} locale="de-DE" />
+            </TableCell>
+          </TableRow>
+        )}
+      </TableBody>
+    </Table>
+  )
+}
+
+const Sortable = () => {
+  const [descriptor, setDescriptor] = useState<SortDescriptor>({
+    column: "name",
+    direction: "ascending",
+  })
+  const sorted = [...plans].sort((a, b) => {
+    const col = descriptor.column as "name" | "data" | "contract" | "monthly"
+    const av = a[col]
+    const bv = b[col]
+    // Money sorts as a number: the price is data, its spelling is the cell's.
+    const cmp =
+      typeof av === "number" && typeof bv === "number"
+        ? av - bv
+        : String(av).localeCompare(String(bv))
+    return descriptor.direction === "descending" ? -cmp : cmp
+  })
+  return (
+    <Table
+      aria-label="Plans"
+      sortDescriptor={descriptor}
+      onSortChange={setDescriptor}
+    >
+      <TableHeader>
+        <TableColumn id="name" isRowHeader allowsSorting>
+          Plan
+        </TableColumn>
+        <TableColumn id="data" allowsSorting>
+          Data
+        </TableColumn>
+        <TableColumn id="contract" allowsSorting>
+          Contract
+        </TableColumn>
+        <TableColumn id="monthly" allowsSorting className="text-end">
+          Monthly
+        </TableColumn>
+      </TableHeader>
+      <TableBody items={sorted}>
+        {(p) => (
+          <TableRow>
+            <TableCell>{p.name}</TableCell>
+            <TableCell>{p.data}</TableCell>
+            <TableCell>{p.contract}</TableCell>
+            <TableCell className="text-end tabular-nums">
+              <FormattedCurrency value={p.monthly} locale="de-DE" />
+            </TableCell>
+          </TableRow>
+        )}
+      </TableBody>
+    </Table>
+  )
+}
+
 export const tableExamples: ComponentExample[] = [
   {
     title: "Default",
@@ -122,98 +205,13 @@ export const tableExamples: ComponentExample[] = [
     title: "Selectable",
     frame: "none",
     description: "Multiple selection adds a checkbox column in the header and each row.",
-    render: () => {
-      const Selectable = () => {
-        const [selected, setSelected] = useState<Selection>(new Set([2]))
-        return (
-          <Table
-            aria-label="Plans"
-            selectionMode="multiple"
-            selectedKeys={selected}
-            onSelectionChange={setSelected}
-          >
-            <TableHeader>
-              <TableColumn isRowHeader>Plan</TableColumn>
-              <TableColumn>Data</TableColumn>
-              <TableColumn>Contract</TableColumn>
-              <TableColumn className="text-end">Monthly</TableColumn>
-            </TableHeader>
-            <TableBody items={plans}>
-              {(p) => (
-                <TableRow>
-                  <TableCell>{p.name}</TableCell>
-                  <TableCell>{p.data}</TableCell>
-                  <TableCell>{p.contract}</TableCell>
-                  <TableCell className="text-end tabular-nums">
-                    <FormattedCurrency value={p.monthly} locale="de-DE" />
-                  </TableCell>
-                </TableRow>
-              )}
-            </TableBody>
-          </Table>
-        )
-      }
-      return <Selectable />
-    },
+    render: () => <Selectable />,
   },
   {
     title: "Sortable",
     frame: "none",
     description: "Sortable columns show a chevron and reorder rows on click.",
-    render: () => {
-      const Sortable = () => {
-        const [descriptor, setDescriptor] = useState<SortDescriptor>({
-          column: "name",
-          direction: "ascending",
-        })
-        const sorted = [...plans].sort((a, b) => {
-          const col = descriptor.column as "name" | "data" | "contract" | "monthly"
-          const av = a[col]
-          const bv = b[col]
-          // Money sorts as a number: the price is data, its spelling is the cell's.
-          const cmp =
-            typeof av === "number" && typeof bv === "number"
-              ? av - bv
-              : String(av).localeCompare(String(bv))
-          return descriptor.direction === "descending" ? -cmp : cmp
-        })
-        return (
-          <Table
-            aria-label="Plans"
-            sortDescriptor={descriptor}
-            onSortChange={setDescriptor}
-          >
-            <TableHeader>
-              <TableColumn id="name" isRowHeader allowsSorting>
-                Plan
-              </TableColumn>
-              <TableColumn id="data" allowsSorting>
-                Data
-              </TableColumn>
-              <TableColumn id="contract" allowsSorting>
-                Contract
-              </TableColumn>
-              <TableColumn id="monthly" allowsSorting className="text-end">
-                Monthly
-              </TableColumn>
-            </TableHeader>
-            <TableBody items={sorted}>
-              {(p) => (
-                <TableRow>
-                  <TableCell>{p.name}</TableCell>
-                  <TableCell>{p.data}</TableCell>
-                  <TableCell>{p.contract}</TableCell>
-                  <TableCell className="text-end tabular-nums">
-                    <FormattedCurrency value={p.monthly} locale="de-DE" />
-                  </TableCell>
-                </TableRow>
-              )}
-            </TableBody>
-          </Table>
-        )
-      }
-      return <Sortable />
-    },
+    render: () => <Sortable />,
   },
   {
     title: "Striped & grid",

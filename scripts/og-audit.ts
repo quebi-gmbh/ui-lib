@@ -19,6 +19,16 @@
  *    does not fit; "Desi…" next to "Foc…" is grey mush at thumbnail size. The
  *    fix is shorter fixture data, never a wider box.
  *
+ * And one that is not about legibility at all, because the other three cannot
+ * see it: **the scene drew nothing.** A scene that renders 0×0 has no edge to
+ * clip, no type to be small and nothing to elide, so before task #232 it passed
+ * all three and published an image that was only the frame's logo and title.
+ * The first horizontal Timeline scene was exactly that — an `overflow-x-auto`
+ * scroll area with `min-w-0`, shrunk to nothing by the stage's centring flex —
+ * and anything else that scrolls or has no intrinsic width can fall the same
+ * way. So a scene with no size fails, and so does a scene with no text, unless
+ * {@link TEXTLESS} says why its picture is all shape.
+ *
  * ## Why 18px, and why measured after `scale`
  *
  * 18px is the observed cliff: below it, in a 400px-wide unfurl, glyphs stop
@@ -125,6 +135,35 @@ export const FLOOR_EXCEPTIONS: Record<string, { px: number; reason: string }> = 
     px: 14,
     reason: "full-bleed: the panel is a bottom Drawer, for the same reason as drawer",
   },
+}
+
+/**
+ * Scenes whose picture is legitimately all shape, with the reason each one is.
+ *
+ * The component's name is always in the frame's band below the stage, so a
+ * scene without words is not unlabelled — but a scene that is *added* without
+ * any is far more likely to have rendered nothing than to be a picture of pure
+ * colour, so the default is to fail it and make the exception argue. Each
+ * entry here is a component whose whole subject is a shape, a colour or an
+ * icon: putting a word in its scene would be fixture text the component does
+ * not draw.
+ */
+export const TEXTLESS: Record<string, string> = {
+  "color-area": "a two-axis colour field and its thumb; the component draws no text",
+  "color-swatch": "a swatch is a square of colour, and the colour is the whole subject",
+  "color-swatch-picker": "a row of swatches with one taken; the picker draws no labels",
+  "color-thumb": "the draggable ring on a colour track, and the track is all colour",
+  "color-wheel": "a hue ring and its thumb; the component draws no text",
+  gallery: "a grid of images; the captions are alt text, which is not in the picture",
+  "icon-tile": "a tile is an icon in a tinted square, and the icons are the content",
+  loader: "two spinner glyphs; a loader has no words, that is what makes it a loader",
+  "pie-chart": "the slices are the subject, and a pie with no legend draws no text",
+  "progress-circle": "three rings at three fill levels, drawn without a value label",
+  skeleton: "a placeholder for text that has not arrived, so by definition it has none",
+  sparkline: "three word-free trend lines; a sparkline is a chart with no axes or labels",
+  toolbar: "a row of icon buttons whose names are aria-labels, not drawn text",
+  tracker: "forty uptime blocks whose meaning is colour; the labels are hover tooltips",
+  logo: "the wordmark and the mark are drawn as SVG paths, not as text runs",
 }
 
 /** One run of text the measurement found, with enough of it to recognise. */
@@ -257,14 +296,42 @@ export function measureOgScene(options: {
     return scale
   }
 
-  /** Only the text this element owns — a parent does not re-count its child's. */
-  const ownText = (element: Element) =>
-    Array.from(element.childNodes)
-      .filter((node) => node.nodeType === 3)
-      .map((node) => node.textContent ?? "")
-      .join("")
-      .replace(/\s+/g, " ")
-      .trim()
+  // The inputs whose value (or placeholder) is drawn as text in the field.
+  const TEXT_INPUTS = new Set(["text", "search", "email", "url", "tel", "number", "password"])
+
+  /**
+   * Only the text this element owns — a parent does not re-count its child's.
+   *
+   * A field's value is text in the picture too, though it is no text node: an
+   * Input scene is a label, a value and a hint, and without this the value was
+   * never held to the floor — and a scene of one bare field read as drawing no
+   * text at all.
+   */
+  const ownText = (element: Element) => {
+    const field =
+      (element.tagName === "INPUT" && TEXT_INPUTS.has((element as HTMLInputElement).type)) ||
+      element.tagName === "TEXTAREA"
+    const raw = field
+      ? (element as HTMLInputElement).value || (element as HTMLInputElement).placeholder
+      : Array.from(element.childNodes)
+          .filter((node) => node.nodeType === 3)
+          .map((node) => node.textContent ?? "")
+          .join("")
+    return raw.replace(/\s+/g, " ").trim()
+  }
+
+  /**
+   * The element's box — or, for a `display: contents` element, which has none,
+   * the box its contents are laid out in. react-aria wraps an item's label in
+   * one (every GridList row, every Tag), and measuring the empty box said those
+   * scenes drew no text: their labels were never held to the floor either.
+   */
+  const boxOf = (element: Element, style: CSSStyleDeclaration) => {
+    if (style.display !== "contents") return element.getBoundingClientRect()
+    const range = document.createRange()
+    range.selectNodeContents(element)
+    return range.getBoundingClientRect()
+  }
 
   /**
    * Whether the browser had to cut this element's text off.
@@ -300,8 +367,9 @@ export function measureOgScene(options: {
   if (wrapper) candidates.push(wrapper)
 
   for (const element of candidates) {
-    const rect = drawnRect(element, element.getBoundingClientRect())
     const style = getComputedStyle(element)
+    const box = boxOf(element, style)
+    const rect = drawnRect(element, box)
     if (!painted(element, rect, style)) continue
     if (!onCanvas(rect)) continue
 
@@ -320,7 +388,7 @@ export function measureOgScene(options: {
       px: Math.round(Number.parseFloat(style.fontSize) * renderedScale(element) * 10) / 10,
       text: text.length > 32 ? `${text.slice(0, 32)}…` : text,
     })
-    if (elided(element, element.getBoundingClientRect(), style)) truncated.push(text.length > 32 ? `${text.slice(0, 32)}…` : text)
+    if (elided(element, box, style)) truncated.push(text.length > 32 ? `${text.slice(0, 32)}…` : text)
   }
 
   const empty = Number.isNaN(bounds.top)
@@ -362,6 +430,15 @@ export function measureOgScene(options: {
  */
 export function auditFindings(slug: string, measurement: OgMeasurement): string[] {
   const findings: string[] = []
+  const { width, height } = measurement.size
+  // Nothing measured to compare against the stage: every finding below would
+  // be about an absence, so this one is the whole answer.
+  if (!(width > 0 && height > 0)) {
+    return [`draws nothing: the scene measures ${width}×${height}`]
+  }
+  if (measurement.runs === 0 && !TEXTLESS[slug]) {
+    findings.push("draws no text: a scene with none is usually one that did not render")
+  }
   const floor = FLOOR_EXCEPTIONS[slug]?.px ?? TEXT_FLOOR_PX
   const { overflow } = measurement
   const clipped = (["top", "right", "bottom", "left"] as const)

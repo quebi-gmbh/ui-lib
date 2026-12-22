@@ -387,6 +387,22 @@ describe("the bar", () => {
   })
 })
 
+/** A picker toolbar whose chevrons step a day it owns, placed in the popover. */
+const DayStepperInPopover = () => {
+  const [date, setDate] = useState(SEPTEMBER)
+  return (
+    <CalendarToolbar
+      label="A day"
+      labelVariant="picker"
+      date={date}
+      onDateChange={setDate}
+      onPrevious={() => setDate(date.subtract({ days: 1 }))}
+      onNext={() => setDate(date.add({ days: 1 }))}
+      navigationPlacement="popover"
+    />
+  )
+}
+
 describe("a control placed in the popover", () => {
   test("leaves the bar and turns up under the grid", async () => {
     const user = userEvent.setup()
@@ -436,21 +452,7 @@ describe("a control placed in the popover", () => {
 
   test("leaves the surface open when it is a chevron, and the grid follows", async () => {
     const user = userEvent.setup()
-    const Controlled = () => {
-      const [date, setDate] = useState(SEPTEMBER)
-      return (
-        <CalendarToolbar
-          label="A day"
-          labelVariant="picker"
-          date={date}
-          onDateChange={setDate}
-          onPrevious={() => setDate(date.subtract({ days: 1 }))}
-          onNext={() => setDate(date.add({ days: 1 }))}
-          navigationPlacement="popover"
-        />
-      )
-    }
-    render(<Controlled />)
+    render(<DayStepperInPopover />)
 
     // Nothing but the heading is left in the toolbar, so there is no bar.
     expect(screen.queryByRole("group", { name: "Calendar navigation" })).toBeNull()

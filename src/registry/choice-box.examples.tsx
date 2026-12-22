@@ -9,6 +9,22 @@ import {
 import { FormattedCurrency, FormattedPercentage } from "@/components/formatted-number"
 import type { ComponentExample } from "./types"
 
+const ControlledExample = () => {
+  const [selected, setSelected] = useState<Selection>(new Set(["balanced"]))
+  return (
+    <ChoiceBox
+      aria-label="Mode"
+      selectedKeys={selected}
+      onSelectionChange={setSelected}
+      className="w-full max-w-sm"
+    >
+      <ChoiceBoxItem id="eco" label="Eco" description="Lower cost, slower." />
+      <ChoiceBoxItem id="balanced" label="Balanced" description="A sensible default." />
+      <ChoiceBoxItem id="turbo" label="Turbo" description="Fastest, higher cost." />
+    </ChoiceBox>
+  )
+}
+
 export const choiceBoxExamples: ComponentExample[] = [
   {
     title: "Single selection",
@@ -92,23 +108,6 @@ export const choiceBoxExamples: ComponentExample[] = [
   },
   {
     title: "Controlled",
-    render: () => {
-      const ControlledExample = () => {
-        const [selected, setSelected] = useState<Selection>(new Set(["balanced"]))
-        return (
-          <ChoiceBox
-            aria-label="Mode"
-            selectedKeys={selected}
-            onSelectionChange={setSelected}
-            className="w-full max-w-sm"
-          >
-            <ChoiceBoxItem id="eco" label="Eco" description="Lower cost, slower." />
-            <ChoiceBoxItem id="balanced" label="Balanced" description="A sensible default." />
-            <ChoiceBoxItem id="turbo" label="Turbo" description="Fastest, higher cost." />
-          </ChoiceBox>
-        )
-      }
-      return <ControlledExample />
-    },
+    render: () => <ControlledExample />,
   },
 ]

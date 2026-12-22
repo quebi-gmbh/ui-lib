@@ -146,29 +146,29 @@ describe("TimeField", () => {
   })
 })
 
-describe("ConformDateField", () => {
-  const BoundField = ({ forceZeros }: { forceZeros?: boolean }) => {
-    const [, fields] = useForm({
-      defaultValue: { startDate: "2026-06-30" },
-      // No route action behind this fixture, so there is no lastResult to gate.
-    })
-    return (
-      <ConformDateField
-        field={fields.startDate}
-        label="Start date"
-        shouldForceLeadingZeros={forceZeros}
-      />
-    )
-  }
+const BoundDateField = ({ forceZeros }: { forceZeros?: boolean }) => {
+  const [, fields] = useForm({
+    defaultValue: { startDate: "2026-06-30" },
+    // No route action behind this fixture, so there is no lastResult to gate.
+  })
+  return (
+    <ConformDateField
+      field={fields.startDate}
+      label="Start date"
+      shouldForceLeadingZeros={forceZeros}
+    />
+  )
+}
 
+describe("ConformDateField", () => {
   test("passes the prop through its Omit list to the DateField underneath", () => {
-    inLocale("de-DE", <BoundField forceZeros />)
+    inLocale("de-DE", <BoundDateField forceZeros />)
 
     expect(segments()).toBe("30.06.2026")
   })
 
   test("and still follows the locale when it is not asked for", () => {
-    inLocale("de-DE", <BoundField />)
+    inLocale("de-DE", <BoundDateField />)
 
     expect(segments()).toBe("30.6.2026")
   })

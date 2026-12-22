@@ -140,7 +140,7 @@ export const noAppearanceClassesOnLayoutElementsRule: RuleMeta = {
   ],
   exceptions: [
     {
-      scope: "The ui-lib component source itself, wherever you pasted it (components/ui/**)",
+      scope: "The component layer: your components, copied from ui-lib or written alike (components/ui/**)",
       paths: ["src/components/**", "components/ui/**"],
       reason:
         "Components are made of appearance-styled divs — that is what a component is. The rule is about app code reimplementing a surface the library already ships.",

@@ -38,6 +38,24 @@ const columns: DataTableColumn<Order>[] = [
   { id: "amount", header: "Amount", accessorKey: "amount", align: "end" },
 ]
 
+/** A server table whose total nobody counted: it pages, but cannot number pages. */
+function ServerTableWithoutTotal() {
+  const [query, setQuery] = useState<DataTableQuery>({ ...emptyQuery, pageSize: 5 })
+  return (
+    <ServerTable<Order>
+      aria-label="Orders"
+      columns={columns}
+      rows={ORDERS.slice(query.page * 5, query.page * 5 + 5)}
+      getRowId={(order) => String(order.id)}
+      query={query}
+      onQueryChange={setQuery}
+      // No `total`: a COUNT(*) nobody ran. There is nothing to number, and
+      // a guessed page count is worse than none.
+      hasMore
+    />
+  )
+}
+
 describe("table chrome", () => {
   /**
    * The height each control resolves to, read off the classes that set it —
@@ -221,23 +239,7 @@ describe("table chrome", () => {
   })
 
   test("a page count nobody knows is not numbered, and still pages", async () => {
-    function Unknown() {
-      const [query, setQuery] = useState<DataTableQuery>({ ...emptyQuery, pageSize: 5 })
-      return (
-        <ServerTable<Order>
-          aria-label="Orders"
-          columns={columns}
-          rows={ORDERS.slice(query.page * 5, query.page * 5 + 5)}
-          getRowId={(order) => String(order.id)}
-          query={query}
-          onQueryChange={setQuery}
-          // No `total`: a COUNT(*) nobody ran. There is nothing to number, and
-          // a guessed page count is worse than none.
-          hasMore
-        />
-      )
-    }
-    render(<Unknown />)
+    render(<ServerTableWithoutTotal />)
 
     const pager = screen.getByRole("navigation", { name: "Pagination" })
     expect(

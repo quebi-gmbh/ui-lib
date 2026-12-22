@@ -76,6 +76,16 @@ describe("the ColorField gallery", () => {
   })
 })
 
+/** A real `useForm` around the Conform variant, because FieldMetadata is not worth hand-faking. */
+function ConformColorFieldForm() {
+  const [form, fields] = useForm<{ brand: string }>({})
+  return (
+    <form id={form.id} onSubmit={form.onSubmit} noValidate>
+      <ConformColorField field={fields.brand} label="Brand color" />
+    </form>
+  )
+}
+
 /**
  * The fallback name, and what it may not do (task #147).
  *
@@ -132,15 +142,7 @@ describe("the ColorField accessible name", () => {
     // twice on its own. A real `useForm` because FieldMetadata is not worth
     // hand-faking; `tests/**/*.tsx` is scoped for the raw <form> and for a
     // `useForm` with no `lastResult` (there is no route action here).
-    function App() {
-      const [form, fields] = useForm<{ brand: string }>({})
-      return (
-        <form id={form.id} onSubmit={form.onSubmit} noValidate>
-          <ConformColorField field={fields.brand} label="Brand color" />
-        </form>
-      )
-    }
-    render(<App />)
+    render(<ConformColorFieldForm />)
 
     expect(screen.getByRole("textbox", { name: "Brand color" })).toBeInTheDocument()
   })

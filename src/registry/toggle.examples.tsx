@@ -22,6 +22,15 @@ const BoldIcon = () => (
   </svg>
 )
 
+const ControlledExample = () => {
+  const [selected, setSelected] = useState(false)
+  return (
+    <Toggle intent="outline" isSelected={selected} onChange={setSelected}>
+      {selected ? "on" : "off"}
+    </Toggle>
+  )
+}
+
 export const toggleExamples: ComponentExample[] = [
   {
     title: "Intents",
@@ -79,16 +88,6 @@ export const toggleExamples: ComponentExample[] = [
   },
   {
     title: "Controlled",
-    render: () => {
-      const ControlledExample = () => {
-        const [selected, setSelected] = useState(false)
-        return (
-          <Toggle intent="outline" isSelected={selected} onChange={setSelected}>
-            {selected ? "on" : "off"}
-          </Toggle>
-        )
-      }
-      return <ControlledExample />
-    },
+    render: () => <ControlledExample />,
   },
 ]

@@ -21,6 +21,38 @@ import type { ComponentExample } from "./types"
  */
 const DISPLAY_TIME_ZONE = "Europe/Berlin"
 
+const ControlledExample = () => {
+  const [value, setValue] = useState<RangeValue<DateValue> | null>({
+    start: parseDate("2026-06-30"),
+    end: parseDate("2026-07-07"),
+  })
+  return (
+    <DateRangePicker className="max-w-sm" value={value} onChange={setValue}>
+      <Label>Pick a range</Label>
+      <DateRangePickerTrigger />
+      <Description>
+        {value ? (
+          <>
+            <FormattedDate
+              date={toZoned(value.start, DISPLAY_TIME_ZONE).toDate()}
+              timeZone={DISPLAY_TIME_ZONE}
+              dateStyle="medium"
+            />
+            {" → "}
+            <FormattedDate
+              date={toZoned(value.end, DISPLAY_TIME_ZONE).toDate()}
+              timeZone={DISPLAY_TIME_ZONE}
+              dateStyle="medium"
+            />
+          </>
+        ) : (
+          "No range selected"
+        )}
+      </Description>
+    </DateRangePicker>
+  )
+}
+
 export const dateRangePickerExamples: ComponentExample[] = [
   {
     title: "Default",
@@ -106,39 +138,6 @@ export const dateRangePickerExamples: ComponentExample[] = [
   },
   {
     title: "Controlled",
-    render: () => {
-      const ControlledExample = () => {
-        const [value, setValue] = useState<RangeValue<DateValue> | null>({
-          start: parseDate("2026-06-30"),
-          end: parseDate("2026-07-07"),
-        })
-        return (
-          <DateRangePicker className="max-w-sm" value={value} onChange={setValue}>
-            <Label>Pick a range</Label>
-            <DateRangePickerTrigger />
-            <Description>
-              {value ? (
-                <>
-                  <FormattedDate
-                    date={toZoned(value.start, DISPLAY_TIME_ZONE).toDate()}
-                    timeZone={DISPLAY_TIME_ZONE}
-                    dateStyle="medium"
-                  />
-                  {" → "}
-                  <FormattedDate
-                    date={toZoned(value.end, DISPLAY_TIME_ZONE).toDate()}
-                    timeZone={DISPLAY_TIME_ZONE}
-                    dateStyle="medium"
-                  />
-                </>
-              ) : (
-                "No range selected"
-              )}
-            </Description>
-          </DateRangePicker>
-        )
-      }
-      return <ControlledExample />
-    },
+    render: () => <ControlledExample />,
   },
 ]

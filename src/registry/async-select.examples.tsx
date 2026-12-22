@@ -49,6 +49,22 @@ async function loadUsers({ search, cursor, signal }: AsyncSelectLoadParams) {
   }
 }
 
+function Demo() {
+  const [selected, setSelected] = useState<User | null>(ALL_USERS[1])
+  return (
+    <div className="w-full max-w-80 space-y-3">
+      <AsyncSelect<User>
+        aria-label="Owner"
+        placeholder="Select an owner"
+        load={loadUsers}
+        value={selected}
+        onChange={setSelected}
+      />
+      <p className="text-quebi-fg-muted text-sm">Selected: {selected?.name ?? "none"}</p>
+    </div>
+  )
+}
+
 export const asyncSelectExamples: ComponentExample[] = [
   {
     title: "Default",
@@ -79,24 +95,7 @@ export const asyncSelectExamples: ComponentExample[] = [
   {
     title: "Controlled",
     description: "Drive selection from state; the live selection is shown below.",
-    render: () => {
-      function Demo() {
-        const [selected, setSelected] = useState<User | null>(ALL_USERS[1])
-        return (
-          <div className="w-full max-w-80 space-y-3">
-            <AsyncSelect<User>
-              aria-label="Owner"
-              placeholder="Select an owner"
-              load={loadUsers}
-              value={selected}
-              onChange={setSelected}
-            />
-            <p className="text-quebi-fg-muted text-sm">Selected: {selected?.name ?? "none"}</p>
-          </div>
-        )
-      }
-      return <Demo />
-    },
+    render: () => <Demo />,
   },
   {
     title: "Disabled",

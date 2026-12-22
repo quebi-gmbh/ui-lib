@@ -8,6 +8,21 @@ import {
 } from "@/components/color-slider"
 import type { ComponentExample } from "./types"
 
+const ControlledExample = () => {
+  const [color, setColor] = useState(parseColor("hsl(200, 100%, 50%)"))
+  return (
+    <div className="w-64 space-y-2">
+      <ColorSlider
+        label="Saturation"
+        channel="saturation"
+        value={color}
+        onChange={setColor}
+      />
+      <p className="font-mono text-quebi-caption text-quebi-fg-subtle">{color.toString("hsl")}</p>
+    </div>
+  )
+}
+
 export const colorSliderExamples: ComponentExample[] = [
   {
     title: "Hue",
@@ -51,22 +66,6 @@ export const colorSliderExamples: ComponentExample[] = [
   {
     title: "Controlled",
     description: "value and onChange with a parsed Color; the line below prints it back as HSL.",
-    render: () => {
-      const ControlledExample = () => {
-        const [color, setColor] = useState(parseColor("hsl(200, 100%, 50%)"))
-        return (
-          <div className="w-64 space-y-2">
-            <ColorSlider
-              label="Saturation"
-              channel="saturation"
-              value={color}
-              onChange={setColor}
-            />
-            <p className="font-mono text-quebi-caption text-quebi-fg-subtle">{color.toString("hsl")}</p>
-          </div>
-        )
-      }
-      return <ControlledExample />
-    },
+    render: () => <ControlledExample />,
   },
 ]

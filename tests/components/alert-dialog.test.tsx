@@ -22,6 +22,35 @@ import {
 } from "../../src/components/alert-dialog"
 import { Button } from "../../src/components/button"
 
+/** Asks two questions in a row and reports each answer as it lands. */
+function TwoQuestions({ onAnswer }: { onAnswer: (answer: boolean) => void }) {
+  const confirm = useConfirm()
+  return (
+    <Button
+      onPress={async () => {
+        onAnswer(await confirm("Publish?"))
+        onAnswer(await confirm("Notify subscribers?"))
+      }}
+    >
+      Publish
+    </Button>
+  )
+}
+
+/** Asks one question and reports the answer, for a provider that unmounts. */
+function AsksAndRecords({ onResolved }: { onResolved: (answer: boolean) => void }) {
+  const confirm = useConfirm()
+  return (
+    <Button
+      onPress={async () => {
+        onResolved(await confirm("Delete this project?"))
+      }}
+    >
+      Delete
+    </Button>
+  )
+}
+
 /** Asks one question and renders the answer, so the promise is observable. */
 function Asker({
   question = "Delete this project?",
@@ -105,23 +134,9 @@ describe("useConfirm", () => {
     const user = userEvent.setup()
     const answers: boolean[] = []
 
-    function TwoQuestions() {
-      const confirm = useConfirm()
-      return (
-        <Button
-          onPress={async () => {
-            answers.push(await confirm("Publish?"))
-            answers.push(await confirm("Notify subscribers?"))
-          }}
-        >
-          Publish
-        </Button>
-      )
-    }
-
     render(
       <ConfirmProvider>
-        <TwoQuestions />
+        <TwoQuestions onAnswer={(answer) => answers.push(answer)} />
       </ConfirmProvider>,
     )
 
@@ -140,22 +155,13 @@ describe("useConfirm", () => {
   test("unmounting the provider settles the questions still in the air", async () => {
     const user = userEvent.setup()
     let resolved: boolean | undefined
-    function Asks() {
-      const confirm = useConfirm()
-      return (
-        <Button
-          onPress={async () => {
-            resolved = await confirm("Delete this project?")
-          }}
-        >
-          Delete
-        </Button>
-      )
-    }
-
     const { unmount } = render(
       <ConfirmProvider>
-        <Asks />
+        <AsksAndRecords
+          onResolved={(answer) => {
+            resolved = answer
+          }}
+        />
       </ConfirmProvider>,
     )
     await user.click(screen.getByRole("button", { name: "Delete" }))

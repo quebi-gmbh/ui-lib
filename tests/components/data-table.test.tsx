@@ -448,32 +448,32 @@ describe("DataTable", () => {
   })
 })
 
-describe("ServerTable", () => {
-  /** Records every query the table asks for; never sorts the rows it is given. */
-  function Harness({ onQuery }: { onQuery: (query: DataTableQuery) => void }) {
-    const [query, setQuery] = useState<DataTableQuery>({ ...emptyQuery, pageSize: 5 })
-    const page = ORDERS.slice(query.page * query.pageSize, (query.page + 1) * query.pageSize)
-    return (
-      <ServerTable<Order>
-        aria-label="Server orders"
-        columns={columns}
-        rows={page}
-        getRowId={(order) => String(order.id)}
-        query={query}
-        onQueryChange={(next) => {
-          onQuery(next)
-          setQuery(next)
-        }}
-        total={ORDERS.length}
-        tiebreakColumn="reference"
-        selectionMode="multiple"
-      />
-    )
-  }
+/** Records every query the table asks for; never sorts the rows it is given. */
+function ServerTableHarness({ onQuery }: { onQuery: (query: DataTableQuery) => void }) {
+  const [query, setQuery] = useState<DataTableQuery>({ ...emptyQuery, pageSize: 5 })
+  const page = ORDERS.slice(query.page * query.pageSize, (query.page + 1) * query.pageSize)
+  return (
+    <ServerTable<Order>
+      aria-label="Server orders"
+      columns={columns}
+      rows={page}
+      getRowId={(order) => String(order.id)}
+      query={query}
+      onQueryChange={(next) => {
+        onQuery(next)
+        setQuery(next)
+      }}
+      total={ORDERS.length}
+      tiebreakColumn="reference"
+      selectionMode="multiple"
+    />
+  )
+}
 
+describe("ServerTable", () => {
   test("a sort is reported as a query, with the tiebreaker attached", async () => {
     const queries: DataTableQuery[] = []
-    render(<Harness onQuery={(query) => queries.push(query)} />)
+    render(<ServerTableHarness onQuery={(query) => queries.push(query)} />)
     const user = userEvent.setup()
     const before = references()
 
@@ -493,7 +493,7 @@ describe("ServerTable", () => {
 
   test("paging is one query, and the pager says where it is", async () => {
     const queries: DataTableQuery[] = []
-    render(<Harness onQuery={(query) => queries.push(query)} />)
+    render(<ServerTableHarness onQuery={(query) => queries.push(query)} />)
     const user = userEvent.setup()
     await user.click(screen.getByRole("button", { name: "Next page" }))
     expect(queries).toHaveLength(1)
@@ -503,7 +503,7 @@ describe("ServerTable", () => {
   })
 
   test("select-all means every row matching the query, not every row on screen", async () => {
-    render(<Harness onQuery={() => undefined} />)
+    render(<ServerTableHarness onQuery={() => undefined} />)
     const user = userEvent.setup()
     const header = screen.getAllByRole("row")[0]
     await user.click(within(header).getByRole("checkbox"))

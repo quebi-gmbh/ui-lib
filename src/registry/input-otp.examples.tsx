@@ -7,6 +7,32 @@ import {
 } from "@/components/input-otp"
 import type { ComponentExample } from "./types"
 
+const ControlledExample = () => {
+  const [value, setValue] = useState("")
+  return (
+    <div className="flex flex-col items-start gap-3">
+      <InputOTP
+        maxLength={6}
+        value={value}
+        onChange={setValue}
+        aria-label="One-time password"
+      >
+        <InputOTPGroup>
+          <InputOTPSlot index={0} />
+          <InputOTPSlot index={1} />
+          <InputOTPSlot index={2} />
+          <InputOTPSlot index={3} />
+          <InputOTPSlot index={4} />
+          <InputOTPSlot index={5} />
+        </InputOTPGroup>
+      </InputOTP>
+      <p className="text-sm text-quebi-fg-muted">
+        {value === "" ? "Enter your code" : `Code: ${value}`}
+      </p>
+    </div>
+  )
+}
+
 export const inputOtpExamples: ComponentExample[] = [
   {
     title: "Default",
@@ -85,33 +111,6 @@ export const inputOtpExamples: ComponentExample[] = [
   {
     title: "Controlled",
     description: "Reads the current value as you type.",
-    render: () => {
-      const ControlledExample = () => {
-        const [value, setValue] = useState("")
-        return (
-          <div className="flex flex-col items-start gap-3">
-            <InputOTP
-              maxLength={6}
-              value={value}
-              onChange={setValue}
-              aria-label="One-time password"
-            >
-              <InputOTPGroup>
-                <InputOTPSlot index={0} />
-                <InputOTPSlot index={1} />
-                <InputOTPSlot index={2} />
-                <InputOTPSlot index={3} />
-                <InputOTPSlot index={4} />
-                <InputOTPSlot index={5} />
-              </InputOTPGroup>
-            </InputOTP>
-            <p className="text-sm text-quebi-fg-muted">
-              {value === "" ? "Enter your code" : `Code: ${value}`}
-            </p>
-          </div>
-        )
-      }
-      return <ControlledExample />
-    },
+    render: () => <ControlledExample />,
   },
 ]

@@ -64,6 +64,24 @@ function lint(args: string[]): Diagnostic[] {
   }
 }
 
+/**
+ * Run Biome with its human reporter and return what a reader sees.
+ *
+ * For the assertions about what a message *says*. Since Biome 2.6 the JSON
+ * reporter carries only a rule's headline ("The button element is restricted
+ * in this project.") and an empty `advices`, while the configured message —
+ * the part that names the replacement — is printed as an advice in the
+ * terminal. The terminal is where a reader meets it, so that is what is read.
+ */
+function lintText(args: string[]): string {
+  const run = Bun.spawnSync([BIOME, "lint", "--colors=off", "--max-diagnostics=none", ...args], {
+    cwd: ROOT,
+    stdout: "pipe",
+    stderr: "pipe",
+  })
+  return `${run.stdout.toString()}\n${run.stderr.toString()}`
+}
+
 function describeDiagnostic(d: Diagnostic): string {
   const path = typeof d.location?.path === "string" ? d.location.path : d.location?.path?.file
   return `${path ?? "?"} — ${d.category ?? "?"}: ${textOf(d).slice(0, 160)}`
@@ -190,18 +208,19 @@ describe("the repo obeys the rules it publishes", () => {
     // because the whole question is whether a file at this path is linted.
     const probe = "src/routes/__lint_probe__.tsx"
     let diagnostics: Diagnostic[]
+    let printed: string
     try {
       writeFileSync(join(ROOT, probe), 'export const Probe = () => <button type="button">Save</button>\n')
       diagnostics = lint([probe])
+      printed = lintText([probe])
     } finally {
       rmSync(join(ROOT, probe), { force: true })
     }
-    const messages = diagnostics.map(textOf)
     expect(diagnostics.map((d) => d.category)).toContain("lint/correctness/noRestrictedElements")
     // The message has to name the replacement — a rule that only says "no" makes
     // the reader go looking for the answer, which is the failure this whole set
     // was written to avoid.
-    expect(messages.join("\n")).toContain("@/components/button")
+    expect(printed).toContain("@/components/button")
   })
 
   test("a raw <button> in src/components is reported, and a raw <input> is not", () => {
@@ -215,19 +234,21 @@ describe("the repo obeys the rules it publishes", () => {
     // still excepted.
     const probe = "src/components/__lint_probe__.tsx"
     let diagnostics: Diagnostic[]
+    let printed: string
     try {
       writeFileSync(
         join(ROOT, probe),
         'export const Probe = () => (\n  <>\n    <button type="button">Save</button>\n    <input type="text" />\n  </>\n)\n',
       )
       diagnostics = lint([probe])
+      printed = lintText([probe])
     } finally {
       rmSync(join(ROOT, probe), { force: true })
     }
     const restricted = diagnostics.filter(
       (d) => d.category === "lint/correctness/noRestrictedElements",
     )
-    expect(restricted.map(textOf).join("\n")).toContain("@/components/button")
+    expect(printed).toContain("@/components/button")
     // One diagnostic, not two: <input> is the exception the records grant this
     // directory, and an assertion that only counted <button> would pass just as
     // well if the exception had quietly been dropped.
@@ -244,19 +265,21 @@ describe("the repo obeys the rules it publishes", () => {
     // and this is the assertion that tells the two apart.
     const probe = "tests/__lint_probe__.test.tsx"
     let diagnostics: Diagnostic[]
+    let printed: string
     try {
       writeFileSync(
         join(ROOT, probe),
         'export const Probe = () => (\n  <form>\n    <button type="submit">Save</button>\n  </form>\n)\n',
       )
       diagnostics = lint([probe])
+      printed = lintText([probe])
     } finally {
       rmSync(join(ROOT, probe), { force: true })
     }
     const restricted = diagnostics.filter(
       (d) => d.category === "lint/correctness/noRestrictedElements",
     )
-    expect(restricted.map(textOf).join("\n")).toContain("@/components/button")
+    expect(printed).toContain("@/components/button")
     expect(restricted.map(describeDiagnostic)).toHaveLength(1)
   })
 

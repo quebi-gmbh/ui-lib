@@ -5,6 +5,22 @@ import { ColorSwatch } from "@/components/color-swatch"
 import { Description, FieldError, Label } from "@/components/field"
 import type { ComponentExample } from "./types"
 
+const ControlledExample = () => {
+  const [value, setValue] = useState(parseColor("#10B981"))
+  return (
+    <div className="flex max-w-xs flex-col gap-3">
+      <ColorField value={value} onChange={(c) => c && setValue(c)}>
+        <Label>Color</Label>
+        <ColorFieldGroup />
+      </ColorField>
+      <div className="flex items-center gap-2 text-sm text-quebi-fg-muted">
+        <ColorSwatch color={value} className="size-5" />
+        {value.toString("hex")}
+      </div>
+    </div>
+  )
+}
+
 export const colorFieldExamples: ComponentExample[] = [
   {
     title: "Default",
@@ -59,23 +75,6 @@ export const colorFieldExamples: ComponentExample[] = [
   {
     title: "Controlled",
     description: "The field owns the chip; a standalone ColorSwatch reads the same value.",
-    render: () => {
-      const ControlledExample = () => {
-        const [value, setValue] = useState(parseColor("#10B981"))
-        return (
-          <div className="flex max-w-xs flex-col gap-3">
-            <ColorField value={value} onChange={(c) => c && setValue(c)}>
-              <Label>Color</Label>
-              <ColorFieldGroup />
-            </ColorField>
-            <div className="flex items-center gap-2 text-sm text-quebi-fg-muted">
-              <ColorSwatch color={value} className="size-5" />
-              {value.toString("hex")}
-            </div>
-          </div>
-        )
-      }
-      return <ControlledExample />
-    },
+    render: () => <ControlledExample />,
   },
 ]

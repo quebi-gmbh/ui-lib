@@ -327,6 +327,31 @@ describe("what editing does not take away", () => {
   })
 })
 
+/** A caller that applies every reported change to its own events. */
+function ControlledTimeline() {
+  const [events, setEvents] = React.useState<CalendarEvent[]>([PLANNING])
+  return (
+    <CalendarTimeline
+      calendars={ROOMS}
+      events={events}
+      defaultDate={MONDAY}
+      timeZone={ZONE}
+      locale={LOCALE}
+      now={null}
+      isEventEditable
+      onEventChange={(event, next) =>
+        setEvents((current) =>
+          current.map((entry) =>
+            entry.id === event.id
+              ? { ...entry, start: next.start, end: next.end, calendarId: next.calendarId }
+              : entry,
+          ),
+        )
+      }
+    />
+  )
+}
+
 describe("the events stay the caller's", () => {
   test("a reported change is not applied: the bar is where it was until events change", async () => {
     const { container, changes } = setup()
@@ -337,31 +362,7 @@ describe("the events stay the caller's", () => {
   })
 
   test("an applied change moves the bar and keeps the focus on it", async () => {
-    function Controlled() {
-      const [events, setEvents] = React.useState<CalendarEvent[]>([PLANNING])
-      return (
-        <CalendarTimeline
-          calendars={ROOMS}
-          events={events}
-          defaultDate={MONDAY}
-          timeZone={ZONE}
-          locale={LOCALE}
-          now={null}
-          isEventEditable
-          onEventChange={(event, next) =>
-            setEvents((current) =>
-              current.map((entry) =>
-                entry.id === event.id
-                  ? { ...entry, start: next.start, end: next.end, calendarId: next.calendarId }
-                  : entry,
-              ),
-            )
-          }
-        />
-      )
-    }
-
-    const { container } = render(<Controlled />)
+    const { container } = render(<ControlledTimeline />)
     await press(part(container, "body"), "{ArrowRight}")
 
     const body = part(container, "body")

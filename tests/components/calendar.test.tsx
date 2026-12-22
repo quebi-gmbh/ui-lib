@@ -216,6 +216,24 @@ describe("the month picker in the header", () => {
  * pinned is that they still resolve their own state and still filter to the
  * reachable entries; the arguments behind both are in `calendar.tsx`.
  */
+const DeprecatedDropdowns = ({
+  minValue,
+  maxValue,
+}: {
+  minValue?: CalendarDate
+  maxValue?: CalendarDate
+}) => (
+  <CalendarPrimitive
+    aria-label="Booking date"
+    defaultValue={JUNE}
+    minValue={minValue}
+    maxValue={maxValue}
+  >
+    <SelectMonth />
+    <SelectYear />
+  </CalendarPrimitive>
+)
+
 describe("the deprecated month and year dropdowns", () => {
   const dropdown = (label: string) => {
     const element = document.querySelector<HTMLElement>(`button[aria-label="${label}"]`)
@@ -228,21 +246,9 @@ describe("the deprecated month and year dropdowns", () => {
     return screen.getAllByRole("option").map((option) => option.textContent)
   }
 
-  const Dropdowns = ({ minValue, maxValue }: { minValue?: CalendarDate; maxValue?: CalendarDate }) => (
-    <CalendarPrimitive
-      aria-label="Booking date"
-      defaultValue={JUNE}
-      minValue={minValue}
-      maxValue={maxValue}
-    >
-      <SelectMonth />
-      <SelectYear />
-    </CalendarPrimitive>
-  )
-
   test("the year dropdown keeps its ±20 window when nothing bounds it", async () => {
     const user = userEvent.setup()
-    render(<Dropdowns />)
+    render(<DeprecatedDropdowns />)
 
     const years = await openAndRead(user, "Year")
     expect(years).toHaveLength(41)
@@ -252,7 +258,7 @@ describe("the deprecated month and year dropdowns", () => {
 
   test("both drop the entries the bounds cannot reach", async () => {
     const user = userEvent.setup()
-    render(<Dropdowns minValue={JUNE} maxValue={new CalendarDate(2026, 8, 20)} />)
+    render(<DeprecatedDropdowns minValue={JUNE} maxValue={new CalendarDate(2026, 8, 20)} />)
 
     expect(await openAndRead(user, "Month")).toEqual(["Jun", "Jul", "Aug"])
     await user.keyboard("{Escape}")

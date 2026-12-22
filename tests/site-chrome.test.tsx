@@ -149,6 +149,11 @@ describe("section layout's mobile disclosure", () => {
   })
 })
 
+/** Prints the router's current path, so a navigation is observable. */
+function CurrentPath() {
+  return <p data-testid="where">{useLocation().pathname}</p>
+}
+
 describe("component search", () => {
   test("ranks name matches ahead of description matches", () => {
     const groups = groupSearchResults("date", filterComponents("date", metaRegistry))
@@ -172,9 +177,6 @@ describe("component search", () => {
   })
 
   function renderSidebar() {
-    function Where() {
-      return <p data-testid="where">{useLocation().pathname}</p>
-    }
     const router = createMemoryRouter(
       [
         {
@@ -182,7 +184,7 @@ describe("component search", () => {
           element: (
             <>
               <ComponentSidebar />
-              <Where />
+              <CurrentPath />
             </>
           ),
         },
@@ -216,6 +218,12 @@ describe("component search", () => {
   })
 })
 
+/** The rule route's page, handed its loader answer the way the framework does. */
+function RulePageWithLoaderData() {
+  const Page = ruleRoute.default
+  return <Page loaderData={useLoaderData()} />
+}
+
 describe("on this page, below xl", () => {
   test("is collapsed, hidden from xl up, and holds every link in its markup", async () => {
     render(
@@ -246,13 +254,12 @@ describe("on this page, below xl", () => {
   })
 
   test("a rule page draws it with the same links as its rail", async () => {
-    const Page = ruleRoute.default
     const router = createMemoryRouter(
       [
         {
           path: "/rules/:slug",
           loader: ruleRoute.loader,
-          Component: () => <Page loaderData={useLoaderData()} />,
+          Component: RulePageWithLoaderData,
           HydrateFallback: () => null,
         },
       ],

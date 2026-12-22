@@ -83,10 +83,10 @@ export const noHardcodedDesignValuesRule: RuleMeta = {
   ],
   exceptions: [
     {
-      scope: "The ui-lib component source itself, wherever you pasted it (components/ui/**)",
+      scope: "The component layer: your components, copied from ui-lib or written alike (components/ui/**)",
       paths: ["components/ui/**", "src/components/**"],
       reason:
-        "The components resolve palette scales deliberately — a danger state on red-500, a Badge intent on emerald-500 — and they are not yours to re-token. Lint the code you write; the vendored source is the library's problem, and it is where a value like this has already been argued about.",
+        "This is the component layer, where design values are decided rather than consumed — a danger state on red-500, a Badge intent on emerald-500 is a component choosing its palette, on purpose. Restyling your copy to your own tokens and colours is the intended use: change the values there, once, and every use of the component follows. The rule is about the code that uses the components, which should not be choosing them again.",
     },
     {
       scope: "energy-class-badge.tsx — the seven A-G band colours",

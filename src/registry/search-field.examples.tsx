@@ -6,6 +6,18 @@ const Col = ({ children }: { children: React.ReactNode }) => (
   <div className="flex w-full max-w-xs flex-col items-stretch gap-3">{children}</div>
 )
 
+const ControlledExample = () => {
+  const [value, setValue] = useState("")
+  return (
+    <Col>
+      <SearchField aria-label="Controlled" value={value} onChange={setValue}>
+        <SearchInput placeholder="Type to search" />
+      </SearchField>
+      <p className="text-sm text-quebi-fg-muted">You searched: {value || "nothing yet"}</p>
+    </Col>
+  )
+}
+
 export const searchFieldExamples: ComponentExample[] = [
   {
     title: "Default",
@@ -36,19 +48,6 @@ export const searchFieldExamples: ComponentExample[] = [
   {
     title: "Controlled",
     description: "value and onChange; the line below reads the query back as you type or clear it.",
-    render: () => {
-      const ControlledExample = () => {
-        const [value, setValue] = useState("")
-        return (
-          <Col>
-            <SearchField aria-label="Controlled" value={value} onChange={setValue}>
-              <SearchInput placeholder="Type to search" />
-            </SearchField>
-            <p className="text-sm text-quebi-fg-muted">You searched: {value || "nothing yet"}</p>
-          </Col>
-        )
-      }
-      return <ControlledExample />
-    },
+    render: () => <ControlledExample />,
   },
 ]

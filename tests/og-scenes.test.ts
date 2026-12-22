@@ -26,7 +26,14 @@ import { readdirSync, readFileSync } from "node:fs"
 import { dirname, join } from "node:path"
 import { fileURLToPath } from "node:url"
 import { describe, expect, test } from "bun:test"
-import { FLOOR_EXCEPTIONS, OFF_STAGE, TEXT_FLOOR_PX } from "../scripts/og-audit"
+import {
+  auditFindings,
+  FLOOR_EXCEPTIONS,
+  OFF_STAGE,
+  type OgMeasurement,
+  TEXT_FLOOR_PX,
+  TEXTLESS,
+} from "../scripts/og-audit"
 import { metaRegistry } from "../src/registry/meta"
 import { ogScenes } from "../src/registry/og"
 
@@ -105,7 +112,11 @@ describe("a scene is the same picture twice", () => {
 })
 
 describe("the audit's exemptions are about scenes that exist", () => {
-  const exempted = [...Object.keys(OFF_STAGE), ...Object.keys(FLOOR_EXCEPTIONS)]
+  const exempted = [
+    ...Object.keys(OFF_STAGE),
+    ...Object.keys(FLOOR_EXCEPTIONS),
+    ...Object.keys(TEXTLESS),
+  ]
 
   test("every exempted slug is a scene", () => {
     // A renamed or deleted scene leaves its excuse behind, and an excuse with
@@ -119,6 +130,9 @@ describe("the audit's exemptions are about scenes that exist", () => {
     }
     for (const [slug, exception] of Object.entries(FLOOR_EXCEPTIONS)) {
       expect(`${slug}: ${exception.reason}`.length).toBeGreaterThan(50)
+    }
+    for (const [slug, reason] of Object.entries(TEXTLESS)) {
+      expect(`${slug}: ${reason}`.length).toBeGreaterThan(50)
     }
   })
 
@@ -152,5 +166,48 @@ describe("the frame keeps the hooks the measurement reaches for", () => {
     // so every scene that opens an overlay depends on this call happening —
     // and the difference is invisible in the source of the scene itself.
     expect(route).toContain("magnifyOverlays(scale)")
+  })
+})
+
+describe("a scene that draws nothing does not pass", () => {
+  // What `measureOgScene` returns for a scene that rendered a well-formed
+  // picture, and for one that rendered nothing: no rect to union, so the
+  // bounds stay NaN and every number derived from them comes back 0.
+  const drawn: OgMeasurement = {
+    overflow: { top: 0, right: 0, bottom: 0, left: 0 },
+    size: { width: 480, height: 220 },
+    smallest: { px: 20.8, text: "Ship it" },
+    belowFloor: [],
+    truncated: [],
+    runs: 6,
+  }
+  const blank: OgMeasurement = {
+    overflow: { top: 0, right: 0, bottom: 0, left: 0 },
+    size: { width: 0, height: 0 },
+    smallest: null,
+    belowFloor: [],
+    truncated: [],
+    runs: 0,
+  }
+
+  test("a drawn scene has no findings", () => {
+    expect(auditFindings("button", drawn)).toEqual([])
+  })
+
+  test("a 0×0 scene is a finding, not a clean result", () => {
+    expect(auditFindings("timeline", blank)).toEqual(["draws nothing: the scene measures 0×0"])
+  })
+
+  test("a scene that collapsed on one axis is as empty as one that collapsed on both", () => {
+    // The horizontal Timeline that found this: a scroll area with `min-w-0`
+    // in the stage's centring flex keeps its height and loses its width.
+    const flat = { ...blank, size: { width: 0, height: 96 } }
+    expect(auditFindings("timeline", flat)).toEqual(["draws nothing: the scene measures 0×96"])
+  })
+
+  test("a scene with a size but no text fails unless it is written down as textless", () => {
+    const shapes = { ...drawn, smallest: null, runs: 0 }
+    expect(auditFindings("button", shapes)).toHaveLength(1)
+    expect(auditFindings("button", shapes)[0]).toStartWith("draws no text")
   })
 })

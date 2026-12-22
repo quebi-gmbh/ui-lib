@@ -59,6 +59,32 @@ function heldSource(items: typeof ΠΟΛΕΙΣ) {
   }
 }
 
+/** The Conform colour, storage and file variants in one form, none given a label. */
+function UnlabelledConformVariantsForm() {
+  const [form, fields] = useForm<{
+    χρώμα: string
+    επιλογή: string
+    παλέτα: string[]
+    χώρος: string[]
+    αρχεία: File[]
+  }>({ defaultValue: { χώρος: ["128GB", "1TB"] } })
+  return (
+    <form id={form.id} onSubmit={form.onSubmit} noValidate>
+      <ConformColorField field={fields.χρώμα} />
+      <ConformColorPicker field={fields.επιλογή} />
+      <ConformColorSwatchPicker
+        field={fields.παλέτα}
+        colors={[
+          { key: "μαύρο", hex: "#1a1a1a" },
+          { key: "κόκκινο", hex: "#ef4444" },
+        ]}
+      />
+      <ConformStoragePicker field={fields.χώρος} />
+      <ConformFileTrigger field={fields.αρχεία} hasDropZone />
+    </form>
+  )
+}
+
 describe("UiMessages: no English left in the pickers and form variants", () => {
   test("AsyncSelect — placeholder, its own name, loading, no results, clear", async () => {
     const user = userEvent.setup()
@@ -181,33 +207,9 @@ describe("UiMessages: no English left in the pickers and form variants", () => {
 
   test("the Conform colour, storage and file variants, with no label of their own", async () => {
     const user = userEvent.setup()
-    function Form() {
-      const [form, fields] = useForm<{
-        χρώμα: string
-        επιλογή: string
-        παλέτα: string[]
-        χώρος: string[]
-        αρχεία: File[]
-      }>({ defaultValue: { χώρος: ["128GB", "1TB"] } })
-      return (
-        <form id={form.id} onSubmit={form.onSubmit} noValidate>
-          <ConformColorField field={fields.χρώμα} />
-          <ConformColorPicker field={fields.επιλογή} />
-          <ConformColorSwatchPicker
-            field={fields.παλέτα}
-            colors={[
-              { key: "μαύρο", hex: "#1a1a1a" },
-              { key: "κόκκινο", hex: "#ef4444" },
-            ]}
-          />
-          <ConformStoragePicker field={fields.χώρος} />
-          <ConformFileTrigger field={fields.αρχεία} hasDropZone />
-        </form>
-      )
-    }
     render(
       <Localized>
-        <Form />
+        <UnlabelledConformVariantsForm />
       </Localized>,
     )
     expect(screen.getByText(byKey("colorPicker.selectColor"))).toBeTruthy()

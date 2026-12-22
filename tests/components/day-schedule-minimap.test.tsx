@@ -197,23 +197,25 @@ const CROWDED: DaySpan[] = Array.from({ length: 12 }, (_, i) => ({
 const linesOf = (container: HTMLElement) =>
   Array.from(container.querySelectorAll<HTMLElement>(".rounded-full"))
 
-function renderMinimap(spans: DaySpan[], scale: number) {
-  const Harness = () => {
-    const viewportRef = useRef<HTMLDivElement>(null)
-    return (
-      <div>
-        <div ref={viewportRef} style={{ height: 200, overflowY: "auto" }}>
-          <div style={{ height: 200 * scale }} />
-        </div>
-        <DayScheduleMinimap
-          spans={spans.map((span) => ({ id: span.id, start: span.start, end: span.end }))}
-          viewportRef={viewportRef}
-          scale={scale}
-        />
+/** A scroll box `scale` viewports tall with the minimap reading it. */
+const MinimapHarness = ({ spans, scale }: { spans: DaySpan[]; scale: number }) => {
+  const viewportRef = useRef<HTMLDivElement>(null)
+  return (
+    <div>
+      <div ref={viewportRef} style={{ height: 200, overflowY: "auto" }}>
+        <div style={{ height: 200 * scale }} />
       </div>
-    )
-  }
-  return render(<Harness />)
+      <DayScheduleMinimap
+        spans={spans.map((span) => ({ id: span.id, start: span.start, end: span.end }))}
+        viewportRef={viewportRef}
+        scale={scale}
+      />
+    </div>
+  )
+}
+
+function renderMinimap(spans: DaySpan[], scale: number) {
+  return render(<MinimapHarness spans={spans} scale={scale} />)
 }
 
 describe("the strip", () => {

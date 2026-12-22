@@ -21,6 +21,27 @@ import type { ComponentExample } from "./types"
  */
 const DISPLAY_TIME_ZONE = "Europe/Berlin"
 
+const ControlledExample = () => {
+  const [value, setValue] = useState<DateValue | null>(parseDate("2026-06-30"))
+  return (
+    <DatePicker className="max-w-xs" value={value} onChange={setValue}>
+      <Label>Pick a date</Label>
+      <DatePickerTrigger />
+      <Description>
+        {value ? (
+          <FormattedDate
+            date={toZoned(value, DISPLAY_TIME_ZONE).toDate()}
+            timeZone={DISPLAY_TIME_ZONE}
+            dateStyle="medium"
+          />
+        ) : (
+          "No date selected"
+        )}
+      </Description>
+    </DatePicker>
+  )
+}
+
 export const datePickerExamples: ComponentExample[] = [
   {
     title: "Default",
@@ -81,28 +102,6 @@ export const datePickerExamples: ComponentExample[] = [
   },
   {
     title: "Controlled",
-    render: () => {
-      const ControlledExample = () => {
-        const [value, setValue] = useState<DateValue | null>(parseDate("2026-06-30"))
-        return (
-          <DatePicker className="max-w-xs" value={value} onChange={setValue}>
-            <Label>Pick a date</Label>
-            <DatePickerTrigger />
-            <Description>
-              {value ? (
-                <FormattedDate
-                  date={toZoned(value, DISPLAY_TIME_ZONE).toDate()}
-                  timeZone={DISPLAY_TIME_ZONE}
-                  dateStyle="medium"
-                />
-              ) : (
-                "No date selected"
-              )}
-            </Description>
-          </DatePicker>
-        )
-      }
-      return <ControlledExample />
-    },
+    render: () => <ControlledExample />,
   },
 ]

@@ -21,6 +21,27 @@ import type { ComponentExample } from "./types"
  */
 const DISPLAY_TIME_ZONE = "Europe/Berlin"
 
+const ControlledExample = () => {
+  const [value, setValue] = useState<DateValue | null>(parseDate("2026-06-30"))
+  return (
+    <DateField value={value} onChange={setValue}>
+      <Label>Pick a date</Label>
+      <DateInput />
+      <Description>
+        {value ? (
+          <FormattedDate
+            date={toZoned(value, DISPLAY_TIME_ZONE).toDate()}
+            timeZone={DISPLAY_TIME_ZONE}
+            dateStyle="short"
+          />
+        ) : (
+          "No date selected"
+        )}
+      </Description>
+    </DateField>
+  )
+}
+
 export const dateFieldExamples: ComponentExample[] = [
   {
     title: "Default",
@@ -80,28 +101,6 @@ export const dateFieldExamples: ComponentExample[] = [
     title: "Controlled",
     description:
       "value and onChange hold the date in your state. The hint reads it back through FormattedDate in the short date style, which is the same day, month and year the segments show.",
-    render: () => {
-      const ControlledExample = () => {
-        const [value, setValue] = useState<DateValue | null>(parseDate("2026-06-30"))
-        return (
-          <DateField value={value} onChange={setValue}>
-            <Label>Pick a date</Label>
-            <DateInput />
-            <Description>
-              {value ? (
-                <FormattedDate
-                  date={toZoned(value, DISPLAY_TIME_ZONE).toDate()}
-                  timeZone={DISPLAY_TIME_ZONE}
-                  dateStyle="short"
-                />
-              ) : (
-                "No date selected"
-              )}
-            </Description>
-          </DateField>
-        )
-      }
-      return <ControlledExample />
-    },
+    render: () => <ControlledExample />,
   },
 ]

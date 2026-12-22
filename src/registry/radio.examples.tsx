@@ -8,6 +8,23 @@ const controlledOptions = [
   { value: "b", label: "Option B" },
 ]
 
+const ControlledExample = () => {
+  const [value, setValue] = useState<string | null>("a")
+  const selected = controlledOptions.find((option) => option.value === value)
+  return (
+    <div className="flex flex-col items-start gap-3">
+      <RadioGroup value={value} onChange={setValue} aria-label="Controlled">
+        {controlledOptions.map((option) => (
+          <Radio key={option.value} value={option.value}>
+            {option.label}
+          </Radio>
+        ))}
+      </RadioGroup>
+      <p className="text-sm text-quebi-fg-muted">Selected: {selected?.label ?? "none"}</p>
+    </div>
+  )
+}
+
 export const radioExamples: ComponentExample[] = [
   {
     title: "Default",
@@ -80,24 +97,6 @@ export const radioExamples: ComponentExample[] = [
     title: "Controlled",
     description:
       "value and onChange hand you the selected option's value; show the person its label, not the key.",
-    render: () => {
-      const ControlledExample = () => {
-        const [value, setValue] = useState<string | null>("a")
-        const selected = controlledOptions.find((option) => option.value === value)
-        return (
-          <div className="flex flex-col items-start gap-3">
-            <RadioGroup value={value} onChange={setValue} aria-label="Controlled">
-              {controlledOptions.map((option) => (
-                <Radio key={option.value} value={option.value}>
-                  {option.label}
-                </Radio>
-              ))}
-            </RadioGroup>
-            <p className="text-sm text-quebi-fg-muted">Selected: {selected?.label ?? "none"}</p>
-          </div>
-        )
-      }
-      return <ControlledExample />
-    },
+    render: () => <ControlledExample />,
   },
 ]

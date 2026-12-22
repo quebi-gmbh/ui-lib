@@ -41,14 +41,18 @@ type RouteModule = {
   default: React.ComponentType<any>
 }
 
+/** Hands the route's loader answer to its page, the way the framework does. */
+function WithLoaderData({ page: Page }: { page: RouteModule["default"] }) {
+  return <Page loaderData={useLoaderData()} />
+}
+
 async function renderPage(module: RouteModule, pattern: string, path: string) {
-  const Page = module.default
   const router = createMemoryRouter(
     [
       {
         path: pattern,
         loader: module.loader,
-        Component: () => <Page loaderData={useLoaderData()} />,
+        element: <WithLoaderData page={module.default} />,
         // The real site prerenders the loader's answer; here it runs first.
         HydrateFallback: () => null,
       },

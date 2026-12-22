@@ -10,6 +10,7 @@
 import { writeFile } from "node:fs/promises"
 import { join } from "node:path"
 import { metaRegistry } from "../../src/registry/meta"
+import { ownershipMarkdown } from "../../src/registry/ownership"
 import { rulesRegistry } from "../../src/registry/rules"
 import { API, BASE_URL, PUBLIC } from "./context"
 import type { RegistryIndexEntry } from "./components"
@@ -109,6 +110,7 @@ export async function emitDiscoveryFiles({
     "- Conform-bound form variants are the `conform-*` components; they wrap a base component and bind it to the Conform form library.",
     "- Prefer fetching `.json` over scraping the HTML pages at `/components/<name>`.",
     "",
+    ownershipMarkdown(2),
     ...rulesLlmsSection(),
     ...usageLlmsSection(),
     "## Components",

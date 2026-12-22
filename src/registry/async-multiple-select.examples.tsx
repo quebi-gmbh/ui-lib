@@ -49,6 +49,24 @@ async function loadUsers({ search, cursor, signal }: AsyncMultipleSelectLoadPara
   }
 }
 
+function Demo() {
+  const [selected, setSelected] = useState<User[]>([ALL_USERS[1]])
+  return (
+    <div className="w-full max-w-80 space-y-3">
+      <AsyncMultipleSelect<User>
+        aria-label="Users"
+        placeholder="Select users"
+        load={loadUsers}
+        value={selected}
+        onChange={setSelected}
+      />
+      <p className="text-quebi-fg-muted text-sm">
+        Selected: {selected.length ? selected.map((u) => u.name).join(", ") : "none"}
+      </p>
+    </div>
+  )
+}
+
 export const asyncMultipleSelectExamples: ComponentExample[] = [
   {
     title: "Default",
@@ -85,26 +103,7 @@ export const asyncMultipleSelectExamples: ComponentExample[] = [
   {
     title: "Controlled",
     description: "Drive selection from state; the live selection is shown below.",
-    render: () => {
-      function Demo() {
-        const [selected, setSelected] = useState<User[]>([ALL_USERS[1]])
-        return (
-          <div className="w-full max-w-80 space-y-3">
-            <AsyncMultipleSelect<User>
-              aria-label="Users"
-              placeholder="Select users"
-              load={loadUsers}
-              value={selected}
-              onChange={setSelected}
-            />
-            <p className="text-quebi-fg-muted text-sm">
-              Selected: {selected.length ? selected.map((u) => u.name).join(", ") : "none"}
-            </p>
-          </div>
-        )
-      }
-      return <Demo />
-    },
+    render: () => <Demo />,
   },
   {
     title: "Disabled",

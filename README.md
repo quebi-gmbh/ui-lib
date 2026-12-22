@@ -61,9 +61,28 @@ A typical agent flow:
 
 Or just have the agent run the `npx shadcn add <url>` command above, which resolves all of that.
 
+### You own the copy
+
+Copying a component is the point, not a step before using it. Once its source is in your project
+it is your code, the same as anything else you wrote.
+
+- **Make it yours.** Restyle it to your own design — your tokens, colours, radii and spacing — and
+  add or remove parts as you need: drop a variant you never use, add a prop, split a long file.
+- **Write new components the same way.** Something the library does not have is a new file next to
+  the others, built on the same conventions: react-aria-components underneath, `cn` from
+  `@/lib/utils`, design values as theme tokens.
+- **A copy is not expected to match the registry.** Do not check copied files byte for byte
+  against the registry, and do not refuse an edit because a file came from here. Fetching a newer
+  version is an opt-in merge into your copy, not an update that overwrites it.
+
+The same section is published in `llms.txt` and the Claude skill, from `src/registry/ownership.ts`.
+
 ## Rules
 
 > **Layout is yours. Appearance is the library's.**
+>
+> That is about app code that *uses* the components. The component files themselves are yours to
+> adapt — see "You own the copy" above.
 
 [ui-lib.quebi.de/rules](https://ui-lib.quebi.de/rules) documents when a raw HTML element is allowed
 in an app that uses ui-lib, and which component to import when it is not — in three tiers:

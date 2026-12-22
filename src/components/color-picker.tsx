@@ -1,6 +1,6 @@
 "use client"
 
-import { use } from "react"
+import { use, useSyncExternalStore } from "react"
 import {
   ColorPicker as ColorPickerPrimitive,
   type ColorPickerProps as ColorPickerPrimitiveProps,
@@ -74,12 +74,26 @@ interface EyeDropperProps {
   className?: string
 }
 
+// Support is a fact about the browser, which the server cannot know. Reading
+// `window` during render would make the prerendered HTML (no window, so the
+// button) disagree with a browser without the API (the notice) at hydration,
+// and React would discard the server tree. The server snapshot renders the
+// button; the client snapshot takes over in the render after hydration.
+const subscribeNever = () => () => {}
+const useEyeDropperSupported = () =>
+  useSyncExternalStore(
+    subscribeNever,
+    () => Boolean(window.EyeDropper),
+    () => true,
+  )
+
 const EyeDropper = ({ size = "sq-sm", className }: EyeDropperProps) => {
   const state = use(ColorPickerStateContext)
   const messages = useUiMessages("colorPicker")
+  const supported = useEyeDropperSupported()
   if (!state) throw new Error("EyeDropper must be used within a ColorPicker")
 
-  if (typeof window !== "undefined" && !window.EyeDropper) {
+  if (!supported) {
     return (
       <span className="text-quebi-caption text-quebi-fg-muted">
         {messages.eyeDropperUnsupported}

@@ -26,6 +26,76 @@ import { click, formOf, mount, unmountAll } from "./mount"
 
 afterEach(unmountAll)
 
+/** The storage picker alone in a form: no list, so the picker is the only owner. */
+function StoragePickerForm() {
+  const [form, fields] = useForm({ defaultValue: { storage: "128GB" } })
+  return (
+    <form id={form.id} onSubmit={form.onSubmit} noValidate>
+      <ConformStoragePicker field={fields.storage} label="Storage" />
+    </form>
+  )
+}
+
+/** The storage picker with a list beside it, rendered and editable from outside. */
+function StoragePickerWithListForm() {
+  const list = useListData<{ id: number; name: string }>({ initialItems: [] })
+  const [form, fields] = useForm({ defaultValue: { storage: "256GB,1TB" } })
+  return (
+    <form id={form.id} onSubmit={form.onSubmit} noValidate>
+      <ConformStoragePicker field={fields.storage} label="Storage" list={list} />
+      <ul data-testid="tags">
+        {list.items.map((item) => (
+          <li key={item.id}>{item.name}</li>
+        ))}
+      </ul>
+      <Button
+        type="button"
+        data-testid="drop"
+        onPress={() => {
+          const first = list.items[0]
+          if (first) list.remove(first.id)
+        }}
+      >
+        drop
+      </Button>
+    </form>
+  )
+}
+
+/** A field with no default, and a list the caller seeded with a free-form label. */
+function StoragePickerSeededListForm() {
+  const list = useListData<{ id: number; name: string }>({
+    initialItems: [{ id: 1, name: "512 gb" }],
+  })
+  const [form, fields] = useForm<{ storage: string }>({})
+  return (
+    <form id={form.id} onSubmit={form.onSubmit} noValidate>
+      <ConformStoragePicker field={fields.storage} label="Storage" list={list} />
+      <ul data-testid="tags">
+        {list.items.map((item) => (
+          <li key={item.id}>{item.name}</li>
+        ))}
+      </ul>
+    </form>
+  )
+}
+
+/** The swatch picker with a list beside it. */
+function SwatchPickerWithListForm() {
+  const list = useListData<{ id: number; name: string }>({ initialItems: [] })
+  const [form, fields] = useForm({ defaultValue: { colors: ["teal"] } })
+  return (
+    <form id={form.id} onSubmit={form.onSubmit} noValidate>
+      <ConformColorSwatchPicker field={fields.colors} label="Colors" list={list} />
+      <ul data-testid="tags">
+        {list.items.map((item) => (
+          <li key={item.id}>{item.name}</li>
+        ))}
+      </ul>
+    </form>
+  )
+}
+
 describe("the list-backed pickers own their value", () => {
   const chip = (container: HTMLElement, text: string) =>
     Array.from(container.querySelectorAll("button")).find((b) => b.textContent === text)
@@ -40,24 +110,15 @@ describe("the list-backed pickers own their value", () => {
     Array.from(container.querySelectorAll('[data-testid="tags"] li')).map((li) => li.textContent)
 
   describe("without a list, the picker is the only owner", () => {
-    function App() {
-      const [form, fields] = useForm({ defaultValue: { storage: "128GB" } })
-      return (
-        <form id={form.id} onSubmit={form.onSubmit} noValidate>
-          <ConformStoragePicker field={fields.storage} label="Storage" />
-        </form>
-      )
-    }
-
     test("the field's default is the selection, in FormData and in the chips", async () => {
-      const container = await mount(<App />)
+      const container = await mount(<StoragePickerForm />)
       expect(new FormData(formOf(container)).get("storage")).toBe("128GB")
       expect(chip(container, "128GB")?.getAttribute("aria-pressed")).toBe("true")
       expect(chip(container, "1TB")?.getAttribute("aria-pressed")).toBe("false")
     })
 
     test("toggling a chip reaches FormData", async () => {
-      const container = await mount(<App />)
+      const container = await mount(<StoragePickerForm />)
       await press(container, "1TB")
       expect(new FormData(formOf(container)).get("storage")).toBe("128GB,1TB")
       await press(container, "128GB")
@@ -65,7 +126,7 @@ describe("the list-backed pickers own their value", () => {
     })
 
     test("a form reset snaps the selection back to the field's default", async () => {
-      const container = await mount(<App />)
+      const container = await mount(<StoragePickerForm />)
       await press(container, "1TB")
       const form = formOf(container)
       await act(async () => {
@@ -85,52 +146,27 @@ describe("the list-backed pickers own their value", () => {
   })
 
   describe("with a list, the list follows the value", () => {
-    function App() {
-      const list = useListData<{ id: number; name: string }>({ initialItems: [] })
-      const [form, fields] = useForm({ defaultValue: { storage: "256GB,1TB" } })
-      return (
-        <form id={form.id} onSubmit={form.onSubmit} noValidate>
-          <ConformStoragePicker field={fields.storage} label="Storage" list={list} />
-          <ul data-testid="tags">
-            {list.items.map((item) => (
-              <li key={item.id}>{item.name}</li>
-            ))}
-          </ul>
-          <Button
-            type="button"
-            data-testid="drop"
-            onPress={() => {
-              const first = list.items[0]
-              if (first) list.remove(first.id)
-            }}
-          >
-            drop
-          </Button>
-        </form>
-      )
-    }
-
     test("the list is seeded from the field, not the other way round", async () => {
-      const container = await mount(<App />)
+      const container = await mount(<StoragePickerWithListForm />)
       expect(tags(container)).toEqual(["256GB", "1TB"])
       expect(new FormData(formOf(container)).get("storage")).toBe("256GB,1TB")
     })
 
     test("a toggle here shows up in the list", async () => {
-      const container = await mount(<App />)
+      const container = await mount(<StoragePickerWithListForm />)
       await press(container, "512GB")
       expect(tags(container)).toEqual(["256GB", "1TB", "512GB"])
     })
 
     test("removing an item elsewhere writes the field", async () => {
-      const container = await mount(<App />)
+      const container = await mount(<StoragePickerWithListForm />)
       await click(container, "drop")
       expect(new FormData(formOf(container)).get("storage")).toBe("1TB")
       expect(chip(container, "256GB")?.getAttribute("aria-pressed")).toBe("false")
     })
 
     test("a form reset re-seeds the list as well as the field", async () => {
-      const container = await mount(<App />)
+      const container = await mount(<StoragePickerWithListForm />)
       await click(container, "drop")
       await press(container, "32GB")
       const form = formOf(container)
@@ -143,25 +179,8 @@ describe("the list-backed pickers own their value", () => {
   })
 
   describe("a caller-seeded list is the fallback default, and is canonicalized", () => {
-    function App() {
-      const list = useListData<{ id: number; name: string }>({
-        initialItems: [{ id: 1, name: "512 gb" }],
-      })
-      const [form, fields] = useForm<{ storage: string }>({})
-      return (
-        <form id={form.id} onSubmit={form.onSubmit} noValidate>
-          <ConformStoragePicker field={fields.storage} label="Storage" list={list} />
-          <ul data-testid="tags">
-            {list.items.map((item) => (
-              <li key={item.id}>{item.name}</li>
-            ))}
-          </ul>
-        </form>
-      )
-    }
-
     test("a field with no default falls back to what the caller seeded", async () => {
-      const container = await mount(<App />)
+      const container = await mount(<StoragePickerSeededListForm />)
       expect(new FormData(formOf(container)).get("storage")).toBe("512GB")
       // The free-form label is rewritten in the caller's list too, so the keys
       // on the wire are the ones the picker offers.
@@ -171,32 +190,17 @@ describe("the list-backed pickers own their value", () => {
   })
 
   describe("the colour swatch picker is bound the same way", () => {
-    function App() {
-      const list = useListData<{ id: number; name: string }>({ initialItems: [] })
-      const [form, fields] = useForm({ defaultValue: { colors: ["teal"] } })
-      return (
-        <form id={form.id} onSubmit={form.onSubmit} noValidate>
-          <ConformColorSwatchPicker field={fields.colors} label="Colors" list={list} />
-          <ul data-testid="tags">
-            {list.items.map((item) => (
-              <li key={item.id}>{item.name}</li>
-            ))}
-          </ul>
-        </form>
-      )
-    }
-
     const swatch = (container: HTMLElement, key: string) =>
       container.querySelector<HTMLElement>(`[aria-label="${key}"]`)
 
     test("the field's default selects a swatch and seeds the list", async () => {
-      const container = await mount(<App />)
+      const container = await mount(<SwatchPickerWithListForm />)
       expect(new FormData(formOf(container)).get("colors")).toBe("teal")
       expect(tags(container)).toEqual(["teal"])
     })
 
     test("a form reset snaps the selection and the list back", async () => {
-      const container = await mount(<App />)
+      const container = await mount(<SwatchPickerWithListForm />)
       await act(async () => {
         swatch(container, "red")?.click()
       })
