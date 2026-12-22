@@ -11,7 +11,9 @@ import {
 import { Button } from "@/components/button"
 import { ButtonGroup } from "@/components/button-group"
 import { FieldError, Label } from "@/components/field"
+import { useFormatNumber } from "@/components/formatted-number"
 import { NumberField, NumberInput } from "@/components/number-field"
+import { useUiMessages } from "@/lib/messages"
 import { cn } from "@/lib/utils"
 
 /**
@@ -136,17 +138,20 @@ interface PaginationProps extends Omit<React.ComponentProps<"nav">, "children"> 
   children?: React.ReactNode
 }
 
-const Pagination = ({ className, size, ref, children, ...props }: PaginationProps) => (
-  <nav
-    data-slot="pagination"
-    aria-label="Pagination"
-    className={cn("mx-auto flex w-full flex-wrap items-center justify-center gap-2", className)}
-    ref={ref}
-    {...props}
-  >
-    <PaginationSizeContext value={size ?? "sm"}>{children}</PaginationSizeContext>
-  </nav>
-)
+const Pagination = ({ className, size, ref, children, ...props }: PaginationProps) => {
+  const messages = useUiMessages("pagination")
+  return (
+    <nav
+      data-slot="pagination"
+      aria-label={messages.label}
+      className={cn("mx-auto flex w-full flex-wrap items-center justify-center gap-2", className)}
+      ref={ref}
+      {...props}
+    >
+      <PaginationSizeContext value={size ?? "sm"}>{children}</PaginationSizeContext>
+    </nav>
+  )
+}
 
 /**
  * The blessed arrangement: the range summary, then the pager, then whatever
@@ -236,7 +241,8 @@ const NavLink = ({
   children,
   label,
   ...props
-}: PaginationNavProps & { label: string }) => {
+}: PaginationNavProps & { label: "first" | "previous" | "next" | "last" }) => {
+  const messages = useUiMessages("pagination")
   // Nothing to navigate to and nothing to call is what disabled means here, and
   // that is still what the link examples rely on — `<PaginationFirst />` with no
   // props renders as the disabled edge. Stated as a fallback rather than as the
@@ -247,7 +253,7 @@ const NavLink = ({
     <li>
       <Target
         data-slot="pagination-item"
-        aria-label={label}
+        aria-label={messages[label]}
         // react-aria's own disabled state: it removes the href, blocks the press,
         // and sets aria-disabled, which the hand-written version only did in ARIA.
         isDisabled={disabled}
@@ -332,25 +338,25 @@ const LastIcon = () => (
 )
 
 const PaginationFirst = (props: PaginationNavProps) => (
-  <NavLink label="First page" {...props}>
+  <NavLink label="first" {...props}>
     <FirstIcon />
   </NavLink>
 )
 
 const PaginationPrevious = (props: PaginationNavProps) => (
-  <NavLink label="Previous page" {...props}>
+  <NavLink label="previous" {...props}>
     <PrevIcon />
   </NavLink>
 )
 
 const PaginationNext = (props: PaginationNavProps) => (
-  <NavLink label="Next page" {...props}>
+  <NavLink label="next" {...props}>
     <NextIcon />
   </NavLink>
 )
 
 const PaginationLast = (props: PaginationNavProps) => (
-  <NavLink label="Last page" {...props}>
+  <NavLink label="last" {...props}>
     <LastIcon />
   </NavLink>
 )
@@ -427,10 +433,12 @@ const PaginationJump = ({
   page,
   pageCount,
   onJump,
-  label = "Go to page",
+  label,
   size,
   className,
 }: PaginationJumpProps) => {
+  const messages = useUiMessages("pagination")
+  const formatNumber = useFormatNumber()
   const resolved = usePaginationSize(size)
   const [value, setValue] = useState(page ?? 1)
   const [error, setError] = useState<string>()
@@ -456,7 +464,9 @@ const PaginationJump = ({
         event.preventDefault()
         if (!Number.isFinite(value) || value < 1 || (pageCount != null && value > pageCount)) {
           setError(
-            pageCount == null ? "Enter a page number" : `Enter a page between 1 and ${pageCount}`,
+            pageCount == null
+              ? messages.enterPage
+              : messages.enterPageBetween({ last: formatNumber(pageCount) }),
           )
           return
         }
@@ -491,7 +501,7 @@ const PaginationJump = ({
             "[&>[data-slot=control]]:w-16",
           )}
         >
-          <Label>{label}</Label>
+          <Label>{label ?? messages.goToPage}</Label>
           {/*
             No steppers. They cost ~74px of the field's width, which leaves
             nothing for the digits, and they are the wrong affordance anyway:
@@ -502,7 +512,7 @@ const PaginationJump = ({
           {error !== undefined && <FieldError>{error}</FieldError>}
         </NumberField>
         <Button type="submit" intent="outline" size={resolved}>
-          go
+          {messages.go}
         </Button>
       </ButtonGroup>
     </Form>

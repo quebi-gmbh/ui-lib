@@ -19,4 +19,5 @@ export const serverTableMeta: ComponentMeta = {
     "editing",
     "interactive",
   ],
+  messages: ["table", "filter", "pagination"],
 }

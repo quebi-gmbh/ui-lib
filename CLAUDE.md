@@ -167,6 +167,14 @@ if they drift from the records.
 See the [`add-component`](.claude/skills/add-component/SKILL.md) skill — source → meta → examples →
 register, plus the quebi styling and self-contained-dependency conventions.
 
+A component's own words — "Next page", "No rows match your filters.", an `aria-label` — are not
+string literals: they are keys in `UiMessages` (`src/lib/messages.ts`), read through
+`useUiMessages`, so an app with a German UI sets them once in a `UiMessagesProvider` instead of
+editing copied files. `tests/ui-messages.test.tsx` renders the components under a pseudo-locale and
+fails on any Latin letter that is not a fixture's — it is how the last hard-coded default in
+`FilterBuilder` was found. The table, filter and pagination families, `Dialog`, `FileTrigger`,
+`NumberField` and `SearchField` are covered today; the rest of the library is not yet.
+
 ## Adding a route: the frame is synchronous, every chunk is its own boundary
 
 A page on this site is two different things arriving at two different times, and the split is the

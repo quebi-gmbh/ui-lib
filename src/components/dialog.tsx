@@ -7,6 +7,7 @@ import {
   Button as PrimitiveButton,
   Dialog as PrimitiveDialog,
 } from "react-aria-components"
+import { useUiMessages } from "@/lib/messages"
 import { cn } from "@/lib/utils"
 import { Button, type ButtonProps } from "@/components/button"
 
@@ -138,9 +139,10 @@ interface CloseButtonIndicatorProps extends Omit<ButtonProps, "children"> {
 }
 
 const DialogCloseIcon = ({ className, ...props }: CloseButtonIndicatorProps) => {
+  const messages = useUiMessages("dialog")
   return props.isDismissable ? (
     <PrimitiveButton
-      aria-label="Close"
+      aria-label={messages.close}
       slot="close"
       className={cn(
         "close absolute end-1 top-1 z-50 grid size-8 place-content-center rounded-(--q-radius-control) text-quebi-fg-muted transition-colors duration-150 hover:bg-quebi-raised hover:text-quebi-fg focus:bg-quebi-raised focus:outline-none focus-visible:ring-2 focus-visible:ring-quebi-focus focus-visible:ring-inset sm:end-2 sm:top-2 sm:size-7",

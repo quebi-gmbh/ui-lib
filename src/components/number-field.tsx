@@ -17,6 +17,7 @@ import {
   NumberField as NumberFieldPrimitive,
 } from "react-aria-components"
 import { useFieldSizing } from "@/lib/field-size"
+import { useUiMessages } from "@/lib/messages"
 import { cn } from "@/lib/utils"
 import { fieldStyles } from "@/components/field"
 
@@ -161,6 +162,7 @@ function NumberInput({
 }: NumberInputProps) {
   const { size, hideStepper } = useFieldSizing({ size: sizeProp, hideStepper: hideStepperProp })
   const [DecrementIcon, IncrementIcon] = numberInputStepperIcons[stepper]
+  const messages = useUiMessages("numberField")
   return (
     <Group
       data-slot="control"
@@ -202,14 +204,14 @@ function NumberInput({
         <div className="flex items-stretch">
           <Button
             slot="decrement"
-            aria-label="Decrease"
+            aria-label={messages.decrease}
             className={stepperStyles}
           >
             <DecrementIcon className="size-4" />
           </Button>
           <Button
             slot="increment"
-            aria-label="Increase"
+            aria-label={messages.increase}
             // The last edge is the field's: its inline padding (0 on an underline).
             className={cn(stepperStyles, "pe-(--q-field-px)")}
           >

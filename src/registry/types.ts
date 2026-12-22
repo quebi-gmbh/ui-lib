@@ -1,4 +1,5 @@
 import type { ReactNode } from "react"
+import type { UiMessages } from "../lib/messages"
 import type { ComponentCategory } from "./categories"
 
 /** Human-curated metadata for a component. Plain data — fully serializable. */
@@ -32,6 +33,16 @@ export interface ComponentMeta {
    * usage section of llms.txt, which is where an agent actually reads it.
    */
   usage?: ComponentUsage
+  /**
+   * The namespaces of `UiMessages` this component reads its own texts from.
+   *
+   * The page prints every key in them with its English, under "messages", and
+   * `/api/components/<slug>.json` carries the same rows as `messageDocs` — so an
+   * app translating the library can see, per component, what there is to
+   * translate. `tests/ui-messages.test.tsx` fails on a component that reads a
+   * namespace without declaring it here.
+   */
+  messages?: (keyof UiMessages)[]
 }
 
 /** See {@link ComponentMeta.usage}. */
