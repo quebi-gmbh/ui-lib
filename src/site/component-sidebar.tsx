@@ -1,5 +1,5 @@
-import { useMemo, useState } from "react"
-import { NavLink, useMatch } from "react-router"
+import { useEffect, useMemo, useRef, useState } from "react"
+import { NavLink, useMatch, useNavigate } from "react-router"
 import {
   Disclosure,
   DisclosureGroup,
@@ -9,7 +9,7 @@ import {
 import { SearchField, SearchInput } from "@/components/search-field"
 import { cn } from "@/lib/utils"
 import { metaRegistry } from "@/registry/meta"
-import { filterComponents, groupByCategory } from "@/registry/grouping"
+import { filterComponents, groupSearchResults } from "@/registry/grouping"
 import { NAV_PENDING } from "@/site/navigation-status"
 import { ScrollSurface } from "@/site/scroll-surface"
 
@@ -41,6 +41,17 @@ const pageLinkClasses = ({ isActive, isPending }: { isActive: boolean; isPending
 const linkClasses = ({ isActive, isPending }: { isActive: boolean; isPending: boolean }) =>
   cn(LINK, isActive ? CURRENT : isPending ? cn("border-transparent", NAV_PENDING) : RESTING)
 
+/** What the arrow keys walk through in the grouped nav: its triggers and its links. */
+const RESULT_STOPS = "a[href], button"
+
+/** The nav's visible stops, in document order — a collapsed panel's links are not among them. */
+function resultStops(nav: Element | null | undefined): HTMLElement[] {
+  if (!nav) return []
+  return Array.from(nav.querySelectorAll<HTMLElement>(RESULT_STOPS)).filter(
+    (el) => !el.closest("[hidden]"),
+  )
+}
+
 /**
  * Nav for the component catalog: a search box, a home link, and one collapsible
  * group per category.
@@ -66,7 +77,53 @@ export function ComponentSidebar({ onNavigate }: { onNavigate?: () => void }) {
   const [query, setQuery] = useState("")
 
   const matches = useMemo(() => filterComponents(query, metaRegistry), [query])
-  const groups = useMemo(() => groupByCategory(matches), [matches])
+  // Name matches first: "date" leads with Date Field, not Color Field.
+  const groups = useMemo(() => groupSearchResults(query, matches), [query, matches])
+  const navigate = useNavigate()
+  const rootRef = useRef<HTMLDivElement>(null)
+  const resultsNav = () => rootRef.current?.querySelector("nav")
+
+  /**
+   * The search box leads into its results. ArrowDown moves to the first
+   * component link (or, with nothing typed and every group shut, to the first
+   * group); Enter opens the first result — the best match, since `groups` is
+   * ranked. Without these the only way in was Tab, past the two written pages.
+   */
+  const onSearchKeyDown = (event: React.KeyboardEvent<HTMLInputElement>) => {
+    if (event.key !== "ArrowDown") return
+    const stops = resultStops(resultsNav())
+    const target = stops.find((el) => el.tagName === "A") ?? stops[0]
+    if (!target) return
+    event.preventDefault()
+    target.focus()
+  }
+  const openFirstResult = () => {
+    const first = query.trim() ? groups[0]?.components[0] : undefined
+    if (!first) return
+    navigate(`/components/${first.slug}`)
+    onNavigate?.()
+  }
+
+  // Inside the results the arrows step through the visible triggers and links,
+  // and ArrowUp off the first one returns to the search box. A native listener
+  // on the nav rather than an `onKeyDown` prop: the nav is not a widget, and
+  // this is a shortcut on top of Tab, not a replacement for it. No state.
+  useEffect(() => {
+    const nav = rootRef.current?.querySelector("nav")
+    if (!nav) return
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== "ArrowDown" && event.key !== "ArrowUp") return
+      const stops = resultStops(nav)
+      const index = stops.indexOf(event.target as HTMLElement)
+      if (index < 0) return
+      event.preventDefault()
+      const next = event.key === "ArrowDown" ? stops[index + 1] : stops[index - 1]
+      if (next) next.focus()
+      else if (event.key === "ArrowUp") rootRef.current?.querySelector("input")?.focus()
+    }
+    nav.addEventListener("keydown", onKeyDown)
+    return () => nav.removeEventListener("keydown", onKeyDown)
+  }, [])
 
   const slug = useMatch("/components/:slug")?.params.slug
   const activeCategory = slug ? metaRegistry.find((c) => c.slug === slug)?.category : undefined
@@ -82,7 +139,7 @@ export function ComponentSidebar({ onNavigate }: { onNavigate?: () => void }) {
     if (seen.query !== query) {
       // A search opens what it found; clearing it returns to the current page.
       next = query.trim()
-        ? new Set(groups.map((g) => g.category))
+        ? new Set(groups.map((g) => g.key))
         : new Set(activeCategory ? [activeCategory] : [])
     } else {
       next = new Set(expandedKeys)
@@ -93,10 +150,15 @@ export function ComponentSidebar({ onNavigate }: { onNavigate?: () => void }) {
   }
 
   return (
-    <div className="flex h-full flex-col">
+    <div ref={rootRef} className="flex h-full flex-col">
       {/* Search */}
-      <SearchField aria-label="Search components" value={query} onChange={setQuery}>
-        <SearchInput placeholder="Search components" />
+      <SearchField
+        aria-label="Search components"
+        value={query}
+        onChange={setQuery}
+        onSubmit={openFirstResult}
+      >
+        <SearchInput placeholder="Search components" onKeyDown={onSearchKeyDown} />
       </SearchField>
 
       {/* All components — home base for the catalog — then the written pages
@@ -112,8 +174,14 @@ export function ComponentSidebar({ onNavigate }: { onNavigate?: () => void }) {
         </NavLink>
       </div>
 
-      {/* Grouped nav */}
-      <ScrollSurface element="nav" className="mt-6 flex-1 pb-6">
+      {/* Grouped nav. From `lg` up it is a bounded scroller, and the row the
+          bound fell on used to be cut in half with nothing to say there was
+          more: the bottom of the surface now fades out instead, and the list
+          ends in enough padding to scroll its last row clear of the fade.
+          Below `lg` the sidebar is not bounded, nothing scrolls, and nothing
+          fades. While a search runs, the groups are ranked — name matches
+          first, then "other matches" — see `groupSearchResults`. */}
+      <ScrollSurface element="nav" className="mt-6 flex-1 lg:mask-b-from-92%">
         {groups.length === 0 ? (
           <p className="px-3 text-quebi-body-s text-quebi-fg-muted">No components match “{query}”.</p>
         ) : (
@@ -121,13 +189,13 @@ export function ComponentSidebar({ onNavigate }: { onNavigate?: () => void }) {
             allowsMultipleExpanded
             expandedKeys={expandedKeys}
             onExpandedChange={(keys) => setExpandedKeys(new Set([...keys].map(String)))}
-            className="gap-1"
+            className="gap-1 pb-6 lg:pb-12"
           >
             {groups.map((group) => (
-              <Disclosure key={group.category} id={group.category} variant="plain">
+              <Disclosure key={group.key} id={group.key} variant="plain">
                 <DisclosureTrigger>
                   <span className="flex min-w-0 items-baseline gap-2">
-                    <span className="truncate">{group.category}</span>
+                    <span className="truncate">{group.label}</span>
                     <span className="tabular-nums">
                       {group.components.length}
                     </span>

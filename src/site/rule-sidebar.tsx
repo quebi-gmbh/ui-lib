@@ -43,27 +43,34 @@ export function RuleSidebar({ onNavigate }: { onNavigate?: () => void }) {
         all rules
       </NavLink>
 
-      <ScrollSurface element="nav" className="mt-6 flex-1 space-y-7 pb-6">
-        {groups.map(({ group, rules }) => (
-          <div key={group.id}>
-            <h3 className="quebi-eyebrow mb-2 px-3">{group.title}</h3>
-            <ul className="ms-3 border-quebi-hairline border-s">
-              {rules.map((rule) => (
-                <li key={rule.id}>
-                  <NavLink to={`/rules/${rule.id}`} onClick={onNavigate} className={itemClasses}>
-                    {rule.navTitle ?? rule.title}
-                  </NavLink>
-                </li>
-              ))}
-            </ul>
-          </div>
-        ))}
+      {/* The groups' rhythm is on a wrapper of their own, not on the surface:
+          ScrollSurface puts its children inside one `contents` element, so a
+          `space-y-*` on the surface spaced that one child and nothing else —
+          the first heading had the surface's `mt-6` above it and every later
+          one sat on the last link of the group before. */}
+      <ScrollSurface element="nav" className="mt-6 flex-1 pb-6">
+        <div className="flex flex-col gap-7">
+          {groups.map(({ group, rules }) => (
+            <div key={group.id}>
+              <h3 className="quebi-eyebrow mb-2 px-3">{group.title}</h3>
+              <ul className="ms-3 border-quebi-hairline border-s">
+                {rules.map((rule) => (
+                  <li key={rule.id}>
+                    <NavLink to={`/rules/${rule.id}`} onClick={onNavigate} className={itemClasses}>
+                      {rule.navTitle ?? rule.title}
+                    </NavLink>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
 
-        <div>
-          <h3 className="quebi-eyebrow mb-2 px-3">enforcing them</h3>
-          <NavLink to="/rules/enforcement" onClick={onNavigate} className={rootClasses}>
-            biome config
-          </NavLink>
+          <div>
+            <h3 className="quebi-eyebrow mb-2 px-3">enforcing them</h3>
+            <NavLink to="/rules/enforcement" onClick={onNavigate} className={rootClasses}>
+              biome config
+            </NavLink>
+          </div>
         </div>
       </ScrollSurface>
 

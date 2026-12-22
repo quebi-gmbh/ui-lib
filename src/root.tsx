@@ -5,6 +5,7 @@ import { Header } from "@/site/site-header"
 import { Footer } from "@/site/site-footer"
 import { NavigationStatus } from "@/site/navigation-status"
 import { restoreCustomTheme } from "@/site/custom-theme"
+import { MAIN_ID, SkipLink } from "@/site/skip-link"
 import "./main.css"
 
 export function Layout({ children }: { children: React.ReactNode }) {
@@ -142,6 +143,9 @@ export default function App() {
             is the operative word, and a live region is by nature one place for
             the whole document. */}
         <NavigationStatus />
+        {/* The first thing Tab reaches: past the header and a sidebar of ~180
+            links, straight to the page. */}
+        <SkipLink />
         <Header />
         {/* <main> is deliberately full-width: it is the flow slot, not the
             shell. A route decides where its own background stops — the home
@@ -150,7 +154,10 @@ export default function App() {
             the container that holds its *content*. That one utility (see
             quebi-theme.css) is where the app's width is decided; the header and
             footer use the same one, so all three line up. */}
-        <main className="flex-1">
+        {/* `tabIndex={-1}` so the skip link can hand it focus and the next Tab
+            continues from the page. Focus here is a jump, not a control, so it
+            draws no ring. */}
+        <main id={MAIN_ID} tabIndex={-1} className="flex-1 outline-hidden">
           <Outlet />
         </main>
         <Footer />
