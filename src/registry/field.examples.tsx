@@ -25,7 +25,7 @@ export const fieldExamples: ComponentExample[] = [
     description:
       "The label → control → hint stack. Field spaces the parts by what they are, so a field with no description and a field with no error still agree: 6px from the label to the control, 6px from the control to the hint, 4px where a description sits directly under the label. A react-aria field — TextField, Select, NumberField — already wears this stack, so its parts go straight inside it; wrap a control in Field only when it is not one.",
     render: () => (
-      <TextField className="w-72">
+      <TextField className="w-full max-w-72">
         <Label>Workspace name</Label>
         <Description>This is how your team will see it.</Description>
         <Input placeholder="Acme Inc." />
@@ -36,7 +36,7 @@ export const fieldExamples: ComponentExample[] = [
     title: "Validation error",
     description: "FieldError renders the message in red when the field is invalid.",
     render: () => (
-      <TextField className="w-72" isInvalid defaultValue="not-an-email">
+      <TextField className="w-full max-w-72" isInvalid defaultValue="not-an-email">
         <Label>Email</Label>
         <Input type="email" />
         <FieldError>Please enter a valid email address.</FieldError>
@@ -111,7 +111,7 @@ export const fieldExamples: ComponentExample[] = [
     title: "Fieldset and legend",
     description: "Group related fields under a Legend with Fieldset.",
     render: () => (
-      <Fieldset className="w-72">
+      <Fieldset className="w-full max-w-72">
         <Legend>Contact details</Legend>
         <Description data-slot="text">We'll only use these to reach you.</Description>
         <FieldGroup>
@@ -131,7 +131,7 @@ export const fieldExamples: ComponentExample[] = [
     title: "Disabled",
     description: "The whole field dims when the control is disabled.",
     render: () => (
-      <TextField className="w-72" isDisabled defaultValue="acct_8f31a2">
+      <TextField className="w-full max-w-72" isDisabled defaultValue="acct_8f31a2">
         <Label>Account ID</Label>
         <Description>Assigned automatically and cannot be changed.</Description>
         <Input />

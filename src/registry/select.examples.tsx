@@ -17,7 +17,7 @@ export const selectExamples: ComponentExample[] = [
     title: "Default",
     description: "A basic single select with a placeholder and a list of options.",
     render: () => (
-      <Select aria-label="Favorite fruit" placeholder="Pick a fruit" className="w-64">
+      <Select aria-label="Favorite fruit" placeholder="Pick a fruit" className="w-full max-w-64">
         <SelectTrigger />
         <SelectContent>
           <SelectItem id="apple">Apple</SelectItem>
@@ -62,7 +62,7 @@ export const selectExamples: ComponentExample[] = [
     title: "With label & description",
     description: "Compose with the field Label and Description primitives.",
     render: () => (
-      <Select placeholder="Select a plan" defaultSelectedKey="pro" className="w-64">
+      <Select placeholder="Select a plan" defaultSelectedKey="pro" className="w-full max-w-64">
         <Label>Plan</Label>
         <Description>Choose the tier for your workspace.</Description>
         <SelectTrigger />
@@ -78,7 +78,7 @@ export const selectExamples: ComponentExample[] = [
     title: "Items with icons",
     description: "Options can carry a leading icon alongside the label.",
     render: () => (
-      <Select aria-label="Account action" placeholder="Choose action" className="w-64">
+      <Select aria-label="Account action" placeholder="Choose action" className="w-full max-w-64">
         <SelectTrigger />
         <SelectContent>
           <SelectItem id="profile" textValue="Profile">
@@ -97,7 +97,7 @@ export const selectExamples: ComponentExample[] = [
     title: "Descriptions",
     description: "Each option can show a secondary line of context.",
     render: () => (
-      <Select aria-label="Billing plan" defaultSelectedKey="pro" className="w-64">
+      <Select aria-label="Billing plan" defaultSelectedKey="pro" className="w-full max-w-64">
         <SelectTrigger />
         <SelectContent>
           <SelectItem id="free" textValue="Free">
@@ -116,7 +116,7 @@ export const selectExamples: ComponentExample[] = [
     title: "Sections, separator & intent",
     description: "Group options under a titled section, divide them, and flag destructive items.",
     render: () => (
-      <Select aria-label="Workspace" placeholder="Manage workspace" className="w-64">
+      <Select aria-label="Workspace" placeholder="Manage workspace" className="w-full max-w-64">
         <SelectTrigger />
         <SelectContent>
           <SelectSection title="Workspace">
@@ -142,7 +142,7 @@ export const selectExamples: ComponentExample[] = [
     title: "Disabled",
     description: "The whole control dims and blocks interaction.",
     render: () => (
-      <Select aria-label="Region" placeholder="Select region" isDisabled className="w-64">
+      <Select aria-label="Region" placeholder="Select region" isDisabled className="w-full max-w-64">
         <SelectTrigger />
         <SelectContent>
           <SelectItem id="us">United States</SelectItem>

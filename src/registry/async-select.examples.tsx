@@ -55,7 +55,7 @@ export const asyncSelectExamples: ComponentExample[] = [
     description:
       "Focus the control to open the list; the first page loads from the source. Type to re-query live and scroll to load more.",
     render: () => (
-      <div className="w-80">
+      <div className="w-full max-w-80">
         <AsyncSelect<User> aria-label="Owner" placeholder="Select an owner" load={loadUsers} />
       </div>
     ),
@@ -64,7 +64,7 @@ export const asyncSelectExamples: ComponentExample[] = [
     title: "With label & description",
     description: "Pair the control with field primitives and seed an initial selection.",
     render: () => (
-      <div className="w-80 space-y-1.5">
+      <div className="w-full max-w-md space-y-1.5">
         <Label>Owner</Label>
         <AsyncSelect<User>
           aria-label="Owner"
@@ -83,7 +83,7 @@ export const asyncSelectExamples: ComponentExample[] = [
       function Demo() {
         const [selected, setSelected] = useState<User | null>(ALL_USERS[1])
         return (
-          <div className="w-80 space-y-3">
+          <div className="w-full max-w-80 space-y-3">
             <AsyncSelect<User>
               aria-label="Owner"
               placeholder="Select an owner"
@@ -102,7 +102,7 @@ export const asyncSelectExamples: ComponentExample[] = [
     title: "Disabled",
     description: "The whole control can be disabled.",
     render: () => (
-      <div className="w-80">
+      <div className="w-full max-w-80">
         <AsyncSelect<User>
           aria-label="Owner"
           placeholder="Select an owner"

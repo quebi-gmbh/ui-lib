@@ -29,7 +29,7 @@ export const multipleSelectExamples: ComponentExample[] = [
     description:
       "A tokenizer combobox: type to filter, Enter or a click chooses, and each choice becomes a removable chip inline with the input. Clicking anywhere in the box — the padding or a chip's label — puts focus in the input and opens the list; Backspace on an empty input removes the last chip.",
     render: () => (
-      <div className="w-80">
+      <div className="w-full max-w-80">
         <MultipleSelect aria-label="Frameworks" placeholder="Select frameworks">
           <MultipleSelectContent items={frameworks}>
             {(item) => <MultipleSelectItem id={item.id}>{item.name}</MultipleSelectItem>}
@@ -64,7 +64,7 @@ export const multipleSelectExamples: ComponentExample[] = [
     description:
       "Pair the control with field primitives. This is a hand-built combobox rather than a react-aria field, so the ids are yours: point the label at the input with `htmlFor` and the input at the hint with `aria-describedby`.",
     render: () => (
-      <div className="w-80 space-y-1.5">
+      <div className="w-full max-w-md space-y-1.5">
         <Label htmlFor="frameworks">Frameworks</Label>
         <MultipleSelect
           id="frameworks"
@@ -88,7 +88,7 @@ export const multipleSelectExamples: ComponentExample[] = [
         const [selected, setSelected] = useState<Key[]>(["react"])
         const labels = frameworks.filter((f) => selected.includes(f.id)).map((f) => f.name)
         return (
-          <div className="w-80 space-y-3">
+          <div className="w-full max-w-80 space-y-3">
             <MultipleSelect
               aria-label="Frameworks"
               placeholder="Select frameworks"
@@ -112,7 +112,7 @@ export const multipleSelectExamples: ComponentExample[] = [
     title: "Disabled",
     description: "The whole control can be disabled; chips lose their ✕ with it.",
     render: () => (
-      <div className="w-80">
+      <div className="w-full max-w-80">
         <MultipleSelect
           aria-label="Frameworks"
           placeholder="Select frameworks"
