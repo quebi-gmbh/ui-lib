@@ -28,12 +28,13 @@ export const switchExamples: ComponentExample[] = [
   },
   {
     title: "Controlled",
+    description: "isSelected and onChange; the label follows the state.",
     render: () => {
       const ControlledExample = () => {
         const [selected, setSelected] = useState(true)
         return (
           <Switch isSelected={selected} onChange={setSelected}>
-            {selected ? "Enabled" : "Disabled"}
+            {selected ? "Notifications on" : "Notifications off"}
           </Switch>
         )
       }
