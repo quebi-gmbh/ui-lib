@@ -83,7 +83,11 @@ export function ConformColorPicker({
   const isEmpty = hexValue === ""
   const color =
     tryParseColor(hexValue) ?? tryParseColor(placeholder ?? "") ?? parseColor("#000000")
-  const displayColor = isEmpty ? (placeholder ?? "#000000") : hexValue
+  // Empty is drawn as no colour — the swatch's transparent checkerboard — not
+  // as the placeholder's colour: a filled swatch beside placeholder text said a
+  // colour was chosen when the field would submit nothing. The placeholder
+  // still seeds where the picker opens.
+  const displayColor = isEmpty ? "rgba(0, 0, 0, 0)" : hexValue
 
   const handleColorChange = (newColor: Color) => {
     const next = newColor.toString("hex").toUpperCase()

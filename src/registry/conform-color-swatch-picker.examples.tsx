@@ -39,7 +39,7 @@ const ColorsForm = () => {
     <form
       id={form.id}
       onSubmit={form.onSubmit}
-      className="flex w-full max-w-sm flex-col gap-4"
+      className="flex w-full max-w-md flex-col gap-4"
       noValidate
     >
       <ConformColorSwatchPicker
@@ -71,13 +71,15 @@ const EmptyForm = () => {
     <form
       id={form.id}
       onSubmit={form.onSubmit}
-      className="flex w-full max-w-sm flex-col gap-4"
+      className="flex w-full max-w-md flex-col gap-4"
       noValidate
     >
       <ConformColorSwatchPicker field={fields.colors} label="Device colors" />
-      <Button type="submit" size="sm">
-        submit
-      </Button>
+      <div className="flex gap-2">
+        <Button type="submit" size="sm">
+          submit
+        </Button>
+      </div>
     </form>
   )
 }
@@ -100,7 +102,7 @@ const MirroredColorsForm = () => {
     <form
       id={form.id}
       onSubmit={form.onSubmit}
-      className="flex w-full max-w-sm flex-col gap-4"
+      className="flex w-full max-w-md flex-col gap-4"
       noValidate
     >
       <ConformColorSwatchPicker field={fields.colors} list={colorList} label="Device colors" />
