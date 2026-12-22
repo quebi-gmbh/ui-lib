@@ -284,7 +284,7 @@ export const dataTableFilteringExamples: ComponentExample[] = [
   {
     title: "Saved filter presets",
     description:
-      "Lift the filters with columnFilters / onColumnFiltersChange and a preset is just a named list. Apply one from the Presets menu, or save the current filters as a new one.",
+      "Lift the filters with columnFilters / onColumnFiltersChange and a preset is just a named list. The Presets chip above the table opens a menu of them; once a filter is set, Save as preset adds the current filters as a new one.",
     render: () => <PresetShowcase />,
   },
   {

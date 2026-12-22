@@ -795,18 +795,33 @@ function DataTableCards<T extends RowData>({
     <ul className="flex flex-col gap-2">
       {rows.map((row) => (
         <li key={getRowKey(row.original)}>
-          <Card>
-            <CardContent className="flex flex-col gap-1.5 p-3">
-              {columns.map((column) => (
-                <div key={column.id} className="flex items-baseline justify-between gap-3 text-sm">
-                  <span className="quebi-eyebrow">
-                    {column.columnDef.meta?.label ?? column.id}
-                  </span>
-                  <span className="text-end text-quebi-fg">
-                    {String(row.getValue(column.id) ?? column.columnDef.meta?.emptyValue ?? "—")}
-                  </span>
-                </div>
-              ))}
+          {/* The card's own padding is the inset; CardContent's top margin
+              and a second padding inside it left a blank band above every
+              row's first field. */}
+          <Card className="p-0">
+            <CardContent className="mt-0 flex flex-col gap-1.5 p-4">
+              {columns.map((column) => {
+                // The column's own cell template, exactly as the table draws
+                // it — a card that printed the raw value showed "50" and
+                // "Paid" beside a table showing "50,00 €" and a badge.
+                const cell = row.getAllCells().find((c) => c.column.id === column.id)
+                const value = row.getValue(column.id)
+                const template = column.columnDef.cell
+                const content =
+                  typeof template === "function"
+                    ? (template as (ctx: unknown) => ReactNode)(cell)
+                    : value == null || value === ""
+                      ? (column.columnDef.meta?.emptyValue ?? "—")
+                      : String(value)
+                return (
+                  <div key={column.id} className="flex items-center justify-between gap-3 text-sm">
+                    <span className="quebi-eyebrow">
+                      {column.columnDef.meta?.label ?? column.id}
+                    </span>
+                    <span className="min-w-0 text-end text-quebi-fg">{content}</span>
+                  </div>
+                )
+              })}
               {rowActions && <div className="pt-1">{rowActions(row.original)}</div>}
             </CardContent>
           </Card>

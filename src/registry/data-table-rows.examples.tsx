@@ -201,7 +201,7 @@ const ActionsShowcase = () => {
             </MenuContent>
           </Menu>
         )}
-        caption="Drag the grip to reorder. The action menu gets a column of its own at the end of the row, which is where an action on the whole row belongs — in the first cell it read as belonging to the first column. Narrow the window past sm and the rows become cards."
+        caption="Drag the grip to reorder. The action menu gets a column of its own at the end of the row, which is where an action on the whole row belongs — in the first cell it read as belonging to the first column. Narrow the window past sm and the rows become cards — each field drawn by its column's own cell, the action menu at the foot; a card list has no row order to drag, so the grip is the wide layout's alone."
       />
       <Note intent="info">
         Whole-row navigation is <code>getRowHref</code>, which puts a real link
