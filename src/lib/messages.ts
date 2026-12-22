@@ -387,7 +387,6 @@ export interface TimelineMessages {
   empty: string
 }
 
-// @merge-anchor interfaces calendar
 export interface CommandMenuMessages {
   /** The dialog's accessible name when the menu is given no `aria-label`. */
   label: string
@@ -487,7 +486,6 @@ export interface AlertDialogMessages {
   cancel: string
 }
 
-// @merge-anchor interfaces chrome
 /**
  * The searchable pickers: `async-select`, `async-multiple-select`,
  * `multiple-select`, and the Conform variants built on them.
@@ -560,7 +558,6 @@ export interface CommitGraphMessages {
   loading: string
 }
 
-// @merge-anchor interfaces picker
 /**
  * The pinboard family: `pinboard`, `pinboard-sidebar`, `pinboard-directory`.
  * `PinboardProvider`'s `labels` prop is laid over this namespace, so a prop
@@ -634,7 +631,6 @@ export interface PinboardMessages {
   }
 }
 
-// @merge-anchor interfaces pinboard
 
 export interface UiMessages {
   table: TableMessages
@@ -647,7 +643,6 @@ export interface UiMessages {
   calendar: CalendarMessages
   calendarViews: CalendarViewsMessages
   timeline: TimelineMessages
-  // @merge-anchor catalogue calendar
   commandMenu: CommandMenuMessages
   toast: ToastMessages
   carousel: CarouselMessages
@@ -662,15 +657,12 @@ export interface UiMessages {
   snippet: SnippetMessages
   statusDot: StatusDotMessages
   alertDialog: AlertDialogMessages
-  // @merge-anchor catalogue chrome
   select: SelectMessages
   tagField: TagFieldMessages
   colorPicker: ColorPickerMessages
   storagePicker: StoragePickerMessages
   commitGraph: CommitGraphMessages
-  // @merge-anchor catalogue picker
   pinboard: PinboardMessages
-  // @merge-anchor catalogue pinboard
 }
 
 /** What a provider accepts: any subset, at any depth. */
@@ -922,7 +914,6 @@ export const defaultUiMessages: UiMessages = {
     details: "Details",
     empty: "Nothing has happened yet.",
   },
-  // @merge-anchor defaults calendar
   commandMenu: {
     label: "Command Menu",
     searchLabel: "Quick search",
@@ -985,7 +976,6 @@ export const defaultUiMessages: UiMessages = {
     confirm: "Confirm",
     cancel: "Cancel",
   },
-  // @merge-anchor defaults chrome
   select: {
     placeholder: "Select…",
     selectAnItem: "Select an item",
@@ -1020,7 +1010,6 @@ export const defaultUiMessages: UiMessages = {
     loadOlder: "Load older commits",
     loading: "Loading…",
   },
-  // @merge-anchor defaults picker
   pinboard: {
     label: "main",
     allAreas: "all areas",
@@ -1070,7 +1059,6 @@ export const defaultUiMessages: UiMessages = {
       rose: "rose",
     },
   },
-  // @merge-anchor defaults pinboard
 }
 
 const isPlainObject = (value: unknown): value is Record<string, unknown> =>

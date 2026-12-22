@@ -172,8 +172,10 @@ string literals: they are keys in `UiMessages` (`src/lib/messages.ts`), read thr
 `useUiMessages`, so an app with a German UI sets them once in a `UiMessagesProvider` instead of
 editing copied files. `tests/ui-messages.test.tsx` renders the components under a pseudo-locale and
 fails on any Latin letter that is not a fixture's — it is how the last hard-coded default in
-`FilterBuilder` was found. The table, filter and pagination families, `Dialog`, `FileTrigger`,
-`NumberField` and `SearchField` are covered today; the rest of the library is not yet.
+`FilterBuilder` was found. Since task #257 the whole library is on it, each family with a scenario of
+its own in `tests/ui-messages-*.test.tsx` (sharing `tests/ui-messages-harness.tsx`). What is left in
+English is react-aria's or `Intl`'s, which an `I18nProvider` translates, and values that are data
+rather than words (the swatch picker's default colour keys).
 
 ## Adding a route: the frame is synchronous, every chunk is its own boundary
 

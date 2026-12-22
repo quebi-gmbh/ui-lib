@@ -98,7 +98,6 @@ const samples: Samples = {
     week: { week: "{week}", year: "{year}" },
     showMore: count(),
   },
-  // @merge-anchor samples calendar
   commandMenu: {},
   toast: {},
   carousel: {},
@@ -115,7 +114,6 @@ const samples: Samples = {
   snippet: {},
   statusDot: {},
   alertDialog: {},
-  // @merge-anchor samples chrome
   select: {
     removeItem: { name: "{name}" },
   },
@@ -128,7 +126,6 @@ const samples: Samples = {
     terabytes: count("size"),
   },
   commitGraph: {},
-  // @merge-anchor samples picker
   pinboard: {
     openElsewhere: count(),
     pin: { name: "{name}" },
@@ -142,7 +139,6 @@ const samples: Samples = {
     enterOpens: count(),
     backTo: { name: "{name}" },
   },
-  // @merge-anchor samples pinboard
 }
 
 export interface MessageDoc {
