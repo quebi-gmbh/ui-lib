@@ -10,6 +10,7 @@
 import { type CalendarDate, startOfWeek, today } from "@internationalized/date"
 import { Download, PanelLeft, Plus, Printer } from "lucide-react"
 import { useState } from "react"
+import { useLocale } from "react-aria-components"
 import { Button } from "@/components/button"
 import type { CalendarSource } from "@/components/calendar-shell"
 import {
@@ -26,21 +27,25 @@ import type { ComponentExample } from "./types"
 export const TIME_ZONE = "Europe/Berlin"
 
 /**
- * The locale the labels below are spelled in. A real app passes the one it is
- * already using — the views read it from the nearest I18nProvider instead.
+ * Every example reads its locale from the nearest I18nProvider — `useLocale()`
+ * — and hands it to the label helpers, which is what a real app does: the
+ * heading is spelled in the same locale the grid beneath it is drawn in. The
+ * toolbar's own words default to English, and so does this site, so the bar
+ * and its heading are one language without passing a single label.
  */
-export const LOCALE = "de-DE"
 
 /**
- * Every word the toolbar draws, in the language the labels are already in.
+ * The one example that translates on purpose ("A subset, translated") spells
+ * its heading in this locale and passes every word the toolbar draws, once.
  *
- * The toolbar's own defaults are English, and a bar reading `Dienstag, 22.
- * September 2026` next to `Today` and `Week` is half-translated — which is
- * exactly the shortcut these files must not teach, because an agent copies
- * them verbatim through `/api/components/calendar-toolbar.json`. Every prop
- * that carries a string is here, once, so the examples below stay one language
- * (task #210).
+ * A bar reading `Dienstag, 22. September 2026` next to `Today` and `Week` is
+ * half-translated — which is exactly the shortcut these files must not teach,
+ * because an agent copies them verbatim through
+ * `/api/components/calendar-toolbar.json`. Every prop that carries a string is
+ * here, so a translated toolbar stays one language (task #210).
  */
+export const DE_LOCALE = "de-DE"
+
 export const DE = {
   todayLabel: "Heute",
   previousLabel: "Zurück",
@@ -59,12 +64,12 @@ export const DE = {
 } as const
 
 export const CALENDARS: CalendarSource[] = [
-  { id: "me", name: "Mein Kalender", color: "blue" },
+  { id: "me", name: "My calendar", color: "blue" },
   { id: "team", name: "Team", color: "orange" },
 ]
 
-export const week = (anchor: CalendarDate) => {
-  const start = startOfWeek(anchor, LOCALE)
+export const week = (anchor: CalendarDate, locale: string) => {
+  const start = startOfWeek(anchor, locale)
   return Array.from({ length: 7 }, (_, index) => start.add({ days: index }))
 }
 
@@ -82,44 +87,44 @@ export const Bar = ({ children }: { children: React.ReactNode }) => (
 )
 
 const AYearHeading = () => {
+  const { locale } = useLocale()
   const [view, setView] = useState<CalendarViewName>("year")
   const [anchor, setAnchor] = useState<CalendarDate>(() => today(TIME_ZONE))
 
   return (
     <Bar>
       <CalendarToolbar
-        {...DE}
-        label={calendarYearLabel(anchor, { locale: LOCALE, timeZone: TIME_ZONE })}
+        label={calendarYearLabel(anchor, { locale, timeZone: TIME_ZONE })}
         labelVariant="picker"
         pickerGranularity="year"
         date={anchor}
         onDateChange={setAnchor}
         view={view}
         // Two names the library has a word for, and one it cannot: a view's
-        // own key with its own label is how a calendar says "4 Tage".
-        views={["month", "agenda", "year", { id: "four-day", label: "4 Tage" }]}
+        // own key with its own label is how a calendar says "4 days".
+        views={["month", "agenda", "year", { id: "four-day", label: "4 days" }]}
         onViewChange={setView}
         onPrevious={() => setAnchor(anchor.subtract({ years: 1 }))}
         onNext={() => setAnchor(anchor.add({ years: 1 }))}
         onToday={() => setAnchor(today(TIME_ZONE))}
       />
-      <p className="text-quebi-fg-muted text-sm">Aktive Ansicht: {view}</p>
+      <p className="text-quebi-fg-muted text-sm">Active view: {view}</p>
     </Bar>
   )
 }
 
 const TheSlots = () => {
+  const { locale } = useLocale()
   const [view, setView] = useState<CalendarViewName>("week")
   const [anchor, setAnchor] = useState<CalendarDate>(() => today(TIME_ZONE))
 
   return (
     <Bar>
       <CalendarToolbar
-        {...DE}
-        label={calendarRangeLabel(week(anchor), { locale: LOCALE, timeZone: TIME_ZONE })}
+        label={calendarRangeLabel(week(anchor, locale), { locale, timeZone: TIME_ZONE })}
         labelVariant="picker"
         pickerGranularity="week"
-        locale={LOCALE}
+        locale={locale}
         date={anchor}
         onDateChange={setAnchor}
         view={view}
@@ -129,31 +134,31 @@ const TheSlots = () => {
         onNext={() => setAnchor(anchor.add({ weeks: 1 }))}
         onToday={() => setAnchor(today(TIME_ZONE))}
         startContent={
-          <Button intent="outline" size="sq-sm" aria-label="Seitenleiste umschalten">
+          <Button intent="outline" size="sq-sm" aria-label="Toggle sidebar">
             <PanelLeft data-slot="icon" aria-hidden="true" />
           </Button>
         }
         action={
           <Button size="sm">
             <Plus data-slot="icon" aria-hidden="true" />
-            Termin
+            Event
           </Button>
         }
         menu={
           <>
             <MenuItem id="print">
               <Printer data-slot="icon" aria-hidden="true" />
-              Drucken
+              Print
             </MenuItem>
             <MenuItem id="export">
               <Download data-slot="icon" aria-hidden="true" />
-              Exportieren
+              Export
             </MenuItem>
           </>
         }
       >
-        <SearchField aria-label="Termine durchsuchen" className="w-44">
-          <SearchInput size="sm" placeholder="Suchen" />
+        <SearchField aria-label="Search events" className="w-44">
+          <SearchInput size="sm" placeholder="Search" />
         </SearchField>
       </CalendarToolbar>
     </Bar>
@@ -166,14 +171,14 @@ const TheSlots = () => {
  * June and in December.
  */
 const WithinBounds = () => {
+  const { locale } = useLocale()
   const start = today(TIME_ZONE)
   const [anchor, setAnchor] = useState<CalendarDate>(() => start.add({ days: 2 }))
 
   return (
     <Bar>
       <CalendarToolbar
-        {...DE}
-        label={calendarRangeLabel([anchor], { locale: LOCALE, timeZone: TIME_ZONE })}
+        label={calendarRangeLabel([anchor], { locale, timeZone: TIME_ZONE })}
         labelVariant="picker"
         date={anchor}
         onDateChange={setAnchor}
@@ -188,14 +193,15 @@ const WithinBounds = () => {
         onToday={() => setAnchor(start)}
       />
       <p className="text-quebi-fg-muted text-sm">
-        Buchbar bis vier Wochen im Voraus. Am Rand des Fensters wird der Pfeil deaktiviert — nicht
-        nur das Raster darunter.
+        Bookable up to four weeks ahead. At the edge of the window the chevron is disabled — not
+        only the grid beneath it.
       </p>
     </Bar>
   )
 }
 
 const WhileLoading = () => {
+  const { locale } = useLocale()
   const [anchor, setAnchor] = useState<CalendarDate>(() => today(TIME_ZONE))
   const [isPending, setIsPending] = useState(false)
 
@@ -209,11 +215,10 @@ const WhileLoading = () => {
   return (
     <Bar>
       <CalendarToolbar
-        {...DE}
-        label={calendarRangeLabel(week(anchor), { locale: LOCALE, timeZone: TIME_ZONE })}
+        label={calendarRangeLabel(week(anchor, locale), { locale, timeZone: TIME_ZONE })}
         labelVariant="picker"
         pickerGranularity="week"
-        locale={LOCALE}
+        locale={locale}
         date={anchor}
         onDateChange={load}
         isPending={isPending}
@@ -233,16 +238,16 @@ const WhileLoading = () => {
 }
 
 const PairedChevrons = () => {
+  const { locale } = useLocale()
   const [anchor, setAnchor] = useState<CalendarDate>(() => today(TIME_ZONE))
 
   return (
     <Bar>
       <CalendarToolbar
-        {...DE}
-        label={calendarRangeLabel(week(anchor), { locale: LOCALE, timeZone: TIME_ZONE })}
+        label={calendarRangeLabel(week(anchor, locale), { locale, timeZone: TIME_ZONE })}
         labelVariant="picker"
         pickerGranularity="week"
-        locale={LOCALE}
+        locale={locale}
         date={anchor}
         onDateChange={setAnchor}
         navigationLayout="paired"
@@ -255,6 +260,7 @@ const PairedChevrons = () => {
 }
 
 const OnAPhone = () => {
+  const { locale } = useLocale()
   const [view, setView] = useState<CalendarViewName>("week")
   const [anchor, setAnchor] = useState<CalendarDate>(() => today(TIME_ZONE))
 
@@ -262,11 +268,10 @@ const OnAPhone = () => {
     <div className="flex w-full flex-col items-center gap-3">
       <div className="w-full max-w-88 border border-quebi-hairline p-3">
         <CalendarToolbar
-          {...DE}
-          label={calendarRangeLabel(week(anchor), { locale: LOCALE, timeZone: TIME_ZONE })}
+            label={calendarRangeLabel(week(anchor, locale), { locale, timeZone: TIME_ZONE })}
           labelVariant="picker"
           pickerGranularity="week"
-          locale={LOCALE}
+          locale={locale}
           date={anchor}
           onDateChange={setAnchor}
           todayVariant="icon"
@@ -290,13 +295,13 @@ export const calendarToolbarChromeExamples: ComponentExample[] = [
   {
     title: "A year, an agenda, and a view the library has never heard of",
     description:
-      "`pickerGranularity=\"year\"` opens the Year Picker, for a heading that reads `2026`. `views` takes a name the library has a word for (`agenda`, `year`) or an `{ id, label }` for one it cannot — “4 Tage”, “Work week”, “Q3” are what a real calendar's fifth view is called, and no closed union anticipates them. The identifier is what `onViewChange` reports back.",
+      "`pickerGranularity=\"year\"` opens the Year Picker, for a heading that reads `2026`. `views` takes a name the library has a word for (`agenda`, `year`) or an `{ id, label }` for one it cannot — “4 days”, “Work week”, “Q3” are what a real calendar's fifth view is called, and no closed union anticipates them. The identifier is what `onViewChange` reports back.",
     render: () => <AYearHeading />,
   },
   {
     title: "The four slots",
     description:
-      "`startContent` sits before the date, which is where a sidebar toggle belongs and the far side of the bar from `children`. `children` is chrome after the switcher — a search field, a legend, a time zone. `action` is the primary button behind a rule of its own, so “Neuer Termin” does not read as one more segment of the switcher. `menu` takes the `MenuItem`s for the trailing `⋯`, and the toolbar draws the trigger: the placement is the part every consumer would otherwise answer differently.",
+      "`startContent` sits before the date, which is where a sidebar toggle belongs and the far side of the bar from `children`. `children` is chrome after the switcher — a search field, a legend, a time zone. `action` is the primary button behind a rule of its own, so “New event” does not read as one more segment of the switcher. `menu` takes the `MenuItem`s for the trailing `⋯`, and the toolbar draws the trigger: the placement is the part every consumer would otherwise answer differently.",
     render: () => <TheSlots />,
   },
   {
@@ -320,7 +325,7 @@ export const calendarToolbarChromeExamples: ComponentExample[] = [
   {
     title: "In a phone-width column",
     description:
-      "The toolbar used to break out of any container narrower than about 400px, with the chevrons clipped off both edges. Three things keep it inside one now: the heading truncates rather than pushing the group past its container, the view switcher collapses to a `Woche ⬇` menu below `sm`, and `calendarRangeLabel(days, { length: \"short\" })` is the caller's lever if even that is too wide.",
+      "The toolbar used to break out of any container narrower than about 400px, with the chevrons clipped off both edges. Three things keep it inside one now: the heading truncates rather than pushing the group past its container, the view switcher collapses to a `Week ⬇` menu below `sm`, and `calendarRangeLabel(days, { length: \"short\" })` is the caller's lever if even that is too wide.",
     render: () => <OnAPhone />,
   },
 ]

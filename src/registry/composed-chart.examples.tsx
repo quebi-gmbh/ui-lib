@@ -1,7 +1,7 @@
 import { ReferenceLine } from "recharts"
 import type { ChartConfig } from "@/components/chart"
 import { ComposedChart, type ComposedSeries } from "@/components/composed-chart"
-import { formatNumber } from "@/components/formatted-number"
+import { useFormatNumber } from "@/components/formatted-number"
 import type { ComponentExample } from "./types"
 
 // NOTE: these examples require the `recharts` npm package to be installed.
@@ -16,7 +16,7 @@ const data = [
 ]
 
 const config: ChartConfig = {
-  revenue: { label: "Revenue", color: "chart-1" },
+  revenue: { label: "Revenue (€)", color: "chart-1" },
   orders: { label: "Orders", color: "chart-2" },
   refunds: { label: "Refunds", color: "chart-5" },
   conversion: { label: "Conversion %", color: "chart-4" },
@@ -44,13 +44,72 @@ const stackedWithTotal: ComposedSeries[] = [
   { key: "revenue", type: "line", yAxisId: "right" },
 ]
 
-const euros = (value: number) => `€${formatNumber(value, "de-DE")}`
-const percent = (value: number) => `${formatNumber(value, "de-DE")}%`
+// The units are in the series labels — "Revenue (€)", "Conversion %" — so the
+// ticks are plain numbers, grouped the way every other number on the page is.
+// A tick spelled `€${n}` by hand puts the sign where English puts it beside a
+// figure grouped the German way.
 
 // `formatNumber` rounds to whole numbers, so the rate axis is given whole-number
 // ticks to format rather than whatever nice-looking fractions recharts would
 // otherwise pick and this formatter would then flatten.
 const rateAxis = { width: 48, domain: [0, 6] as [number, number], ticks: [0, 2, 4, 6] }
+
+const DualYAxis = () => {
+  const format = useFormatNumber()
+  return (
+    <ComposedChart
+      config={config}
+      data={data}
+      dataKey="month"
+      series={dualAxis}
+      valueFormatter={format}
+      rightValueFormatter={format}
+      rightYAxisProps={rateAxis}
+      containerHeight={280}
+    />
+  )
+}
+
+const AreaBarAndLine = () => {
+  const format = useFormatNumber()
+  return (
+    <ComposedChart
+      config={config}
+      data={data}
+      dataKey="month"
+      series={allThree}
+      valueFormatter={format}
+      rightValueFormatter={format}
+      rightYAxisProps={rateAxis}
+      containerHeight={280}
+    />
+  )
+}
+
+const StackedWithTarget = () => {
+  const format = useFormatNumber()
+  return (
+    <ComposedChart
+      config={config}
+      data={data}
+      dataKey="month"
+      series={stackedWithTotal}
+      valueFormatter={format}
+      rightValueFormatter={format}
+      rightYAxisProps={{ width: 64 }}
+      overlays={
+        <ReferenceLine
+          y={250}
+          yAxisId="left"
+          stroke="var(--color-quebi-fg-muted)"
+          strokeDasharray="4 4"
+          label={{ value: "Target", position: "insideTopLeft", fill: "var(--color-quebi-fg-muted)" }}
+        />
+      }
+      containerHeight={280}
+    />
+  )
+}
 
 export const composedChartExamples: ComponentExample[] = [
   {
@@ -71,59 +130,17 @@ export const composedChartExamples: ComponentExample[] = [
     title: "Dual Y axis",
     description:
       "A series measured against its own right-hand axis. The second axis is rendered only because a series asked for it, and each axis formats its own ticks.",
-    render: () => (
-      <ComposedChart
-        config={config}
-        data={data}
-        dataKey="month"
-        series={dualAxis}
-        valueFormatter={euros}
-        rightValueFormatter={percent}
-        rightYAxisProps={rateAxis}
-        containerHeight={280}
-      />
-    ),
+    render: () => <DualYAxis />,
   },
   {
     title: "Area, bar and line",
     description: "All three marks together, with the rate series on the right-hand axis.",
-    render: () => (
-      <ComposedChart
-        config={config}
-        data={data}
-        dataKey="month"
-        series={allThree}
-        valueFormatter={(value) => formatNumber(value, "de-DE")}
-        rightValueFormatter={percent}
-        rightYAxisProps={rateAxis}
-        containerHeight={280}
-      />
-    ),
+    render: () => <AreaBarAndLine />,
   },
   {
     title: "Stacked bars with a target line",
     description:
       "Bars sharing a `stackId` stack together — orders and refunds are one column — while the line reads against the right-hand axis. `overlays` adds the reference line beside the generated series instead of replacing them.",
-    render: () => (
-      <ComposedChart
-        config={config}
-        data={data}
-        dataKey="month"
-        series={stackedWithTotal}
-        valueFormatter={(value) => formatNumber(value, "de-DE")}
-        rightValueFormatter={euros}
-        rightYAxisProps={{ width: 64 }}
-        overlays={
-          <ReferenceLine
-            y={250}
-            yAxisId="left"
-            stroke="var(--color-quebi-fg-muted)"
-            strokeDasharray="4 4"
-            label={{ value: "Target", position: "insideTopLeft", fill: "var(--color-quebi-fg-muted)" }}
-          />
-        }
-        containerHeight={280}
-      />
-    ),
+    render: () => <StackedWithTarget />,
   },
 ]

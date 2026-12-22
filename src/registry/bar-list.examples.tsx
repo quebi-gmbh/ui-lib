@@ -1,5 +1,5 @@
 import { BarList } from "@/components/bar-list"
-import { formatNumber } from "@/components/formatted-number"
+import { useFormatNumber } from "@/components/formatted-number"
 import type { ComponentExample } from "./types"
 
 const pages = [
@@ -10,22 +10,34 @@ const pages = [
   { name: "/changelog", value: 980 },
 ]
 
+/**
+ * `valueFormatter` is a string context, so the number goes through the library's
+ * formatter in the locale the page already uses — `useFormatNumber` reads it
+ * from the nearest I18nProvider, the same one the default column reads.
+ */
+const Views = () => {
+  const format = useFormatNumber()
+  return (
+    <BarList
+      data={pages}
+      valueFormatter={(value) => `${format(value)} views`}
+      className="w-full max-w-md"
+    />
+  )
+}
+
 export const barListExamples: ComponentExample[] = [
   {
     title: "Default",
-    description: "Each bar's width is scaled to the largest value.",
+    description:
+      "Each bar's width is scaled to the largest value. The value column is grouped in the nearest I18nProvider's locale.",
     render: () => <BarList data={pages} className="w-full max-w-md" />,
   },
   {
     title: "Formatted values",
-    description: "Pass valueFormatter to render the value column however you like.",
-    render: () => (
-      <BarList
-        data={pages}
-        valueFormatter={(value) => formatNumber(value, "de-DE")}
-        className="w-full max-w-md"
-      />
-    ),
+    description:
+      "Pass valueFormatter to render the value column however you like. It returns a string, so the number goes through `useFormatNumber()` rather than `toLocaleString()`.",
+    render: () => <Views />,
   },
   {
     title: "Clickable rows",
@@ -33,7 +45,6 @@ export const barListExamples: ComponentExample[] = [
     render: () => (
       <BarList
         data={pages.slice(0, 4)}
-        valueFormatter={(value) => formatNumber(value, "de-DE")}
         onValueChange={() => {}}
         className="w-full max-w-md"
       />
@@ -49,7 +60,6 @@ export const barListExamples: ComponentExample[] = [
           { name: "tailwind-variants", href: "https://www.tailwind-variants.org", value: 860 },
           { name: "tailwind-merge", href: "https://github.com/dcastil/tailwind-merge", value: 540 },
         ]}
-        valueFormatter={(value) => formatNumber(value, "de-DE")}
         className="w-full max-w-md"
       />
     ),
@@ -60,7 +70,6 @@ export const barListExamples: ComponentExample[] = [
       <BarList
         data={pages}
         sortOrder="ascending"
-        valueFormatter={(value) => formatNumber(value, "de-DE")}
         className="w-full max-w-md"
       />
     ),

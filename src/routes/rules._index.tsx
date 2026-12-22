@@ -15,6 +15,7 @@ import {
   rulesRegistry,
   whyLintNotInstructions,
 } from "@/registry/rules"
+import { InlineMarkdown } from "@/site/inline-markdown"
 
 export function meta() {
   return seo({
@@ -30,7 +31,7 @@ const pad = (n: number) => String(n).padStart(2, "0")
 /** The section head the design repeats: a display-s heading, a mono count on the right. */
 function SectionHead({ title, count }: { title: string; count: string }) {
   return (
-    <div className="mb-5 flex items-end justify-between gap-4">
+    <div className="mb-5 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
       <h2 className="font-display text-quebi-display-s text-quebi-fg">{title}</h2>
       <span className="quebi-eyebrow">{count}</span>
     </div>
@@ -107,10 +108,10 @@ export default function Rules() {
             count={`${pad(rules.length)} rule${rules.length === 1 ? "" : "s"}`}
           />
           <p className="max-w-[60ch] font-display text-quebi-fg text-quebi-title">
-            {group.principle}
+            <InlineMarkdown>{group.principle}</InlineMarkdown>
           </p>
           <p className="mt-3 max-w-[60ch] text-quebi-body-s text-quebi-fg-muted">
-            {group.description}
+            <InlineMarkdown>{group.description}</InlineMarkdown>
           </p>
           <IndexLinkList
             className="mt-6"
@@ -118,7 +119,7 @@ export default function Rules() {
               to: `/rules/${rule.id}`,
               number: numberOf(rule.id),
               title: rule.title,
-              description: rule.summary,
+              description: <InlineMarkdown>{rule.summary}</InlineMarkdown>,
               meta: [rule.tier ? `tier ${rule.tier}` : null, rule.severity, rule.enforcement.kind]
                 .filter(Boolean)
                 .join(" · "),

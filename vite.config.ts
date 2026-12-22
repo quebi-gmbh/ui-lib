@@ -15,6 +15,33 @@ export default defineConfig({
     // would do.
     host: "127.0.0.1",
   },
+  optimizeDeps: {
+    // Every module that can import a dependency, scanned when the dev server
+    // starts rather than when a page first asks for it.
+    //
+    // The React Router plugin hands Vite no entries of its own (only behind
+    // `future.unstable_optimizeDeps`), so the scan found nothing up front and
+    // every dependency was discovered on the first request that reached it —
+    // and the galleries reach most of them lazily, through `React.lazy` example
+    // modules: recharts, motion, embla, input-otp, @tanstack/react-table,
+    // react-aria/react-stately subpaths, conform. Each discovery re-optimises
+    // the dependency bundle and invalidates the chunks already served, so a page
+    // loaded mid-discovery held React from two different optimised bundles and
+    // rendered "Application Error!" with "Invalid hook call" until reloaded
+    // (task #242). With the whole source tree as entries, one scan at startup
+    // finds every bare import and the bundle never changes under a page.
+    //
+    // Dev-only: `optimizeDeps` has no effect on `react-router build`.
+    entries: [
+      "src/entry.client.tsx",
+      "src/root.tsx",
+      "src/routes/**/*.tsx",
+      "src/site/**/*.{ts,tsx}",
+      "src/components/**/*.tsx",
+      "src/lib/**/*.{ts,tsx}",
+      "src/registry/**/*.tsx",
+    ],
+  },
   resolve: {
     alias: {
       "@": fileURLToPath(new URL("./src", import.meta.url)),

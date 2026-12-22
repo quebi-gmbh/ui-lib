@@ -1,4 +1,5 @@
 import { Card, CardContent, CardFooter, CardHeader } from "@/components/card"
+import { FormattedNumber } from "@/components/formatted-number"
 import type { OgScene } from "./types"
 
 /** The surface itself: header, body, footer, and the hairline round it. */
@@ -12,7 +13,12 @@ export const cardOgScene: OgScene = {
       </CardContent>
       <CardFooter>
         <span className="font-display font-extralight text-4xl text-quebi-fg tabular-nums">
-          €9<span className="font-sans text-quebi-body-s text-quebi-fg-subtle">/mo</span>
+          <FormattedNumber
+            value={9}
+            locale="de-DE"
+            options={{ style: "currency", currency: "EUR", maximumFractionDigits: 0 }}
+          />
+          <span className="font-sans text-quebi-body-s text-quebi-fg-subtle">/mo</span>
         </span>
       </CardFooter>
     </Card>

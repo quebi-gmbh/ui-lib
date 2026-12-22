@@ -1,5 +1,5 @@
 import type { ChartConfig } from "@/components/chart"
-import { formatNumber } from "@/components/formatted-number"
+import { useFormatNumber } from "@/components/formatted-number"
 import { Treemap, type TreemapDatum } from "@/components/treemap"
 import type { ComponentExample } from "./types"
 
@@ -60,6 +60,21 @@ const brandedConfig: ChartConfig = {
   Display: { label: "Display", color: "chart-4" },
 }
 
+const ValuesAndBranchColours = () => {
+  const format = useFormatNumber()
+  return (
+    <Treemap
+      config={brandedConfig}
+      data={nested}
+      dataKey="size"
+      nodeInset={14}
+      showValues
+      valueFormatter={format}
+      containerHeight={320}
+    />
+  )
+}
+
 export const treemapExamples: ComponentExample[] = [
   {
     title: "Flat",
@@ -87,17 +102,7 @@ export const treemapExamples: ComponentExample[] = [
   {
     title: "Values and branch colours",
     description:
-      "`showValues` labels each leaf with its value through `valueFormatter` — a string context, so `formatNumber(value, locale)` rather than a bare `toLocaleString()`. A `config` entry named after a branch overrides that branch's colour.",
-    render: () => (
-      <Treemap
-        config={brandedConfig}
-        data={nested}
-        dataKey="size"
-        nodeInset={14}
-        showValues
-        valueFormatter={(value) => formatNumber(value, "de-DE")}
-        containerHeight={320}
-      />
-    ),
+      "`showValues` labels each leaf with its value through `valueFormatter` — a string context, so the function `useFormatNumber()` returns — in the page's locale — rather than a bare `toLocaleString()`. A `config` entry named after a branch overrides that branch's colour.",
+    render: () => <ValuesAndBranchColours />,
   },
 ]

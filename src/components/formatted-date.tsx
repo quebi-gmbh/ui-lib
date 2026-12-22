@@ -1,6 +1,7 @@
 "use client"
 
 import { useEffect, useState } from "react"
+import { useLocale } from "react-aria-components"
 import { getDateTimeFormat, getRelativeTimeFormat } from "@/lib/intl"
 
 /**
@@ -13,7 +14,12 @@ import { getDateTimeFormat, getRelativeTimeFormat } from "@/lib/intl"
  *
  * Locale and time zone are pinned rather than read from the runtime, so a date
  * formatted during a prerender and the same date formatted in the browser are
- * the same string. Relative output is the one part that cannot be pinned that
+ * the same string. The locale comes from the nearest react-aria `I18nProvider`
+ * (override it with the `locale` prop), exactly as `FormattedNumber` reads it —
+ * so mount one at the root of your app. Without a provider and without the
+ * prop, `useLocale()` falls back to the runtime's default, which is the
+ * mismatch this component exists to prevent. The time zone is a prop with a
+ * fixed default, because `Intl` has no provider to read it from. Relative output is the one part that cannot be pinned that
  * way — it depends on the current time — so it renders the absolute date until
  * the component has mounted, or takes an explicit `now`.
  */
@@ -30,7 +36,12 @@ export interface FormattedDateProps {
   relative?: boolean
   /** Class applied to the rendered <time> element. */
   className?: string
-  /** BCP 47 locale tag. Defaults to "de". */
+  /**
+   * BCP 47 locale tag. Defaults to the locale of the nearest I18nProvider —
+   * and, with no provider mounted, to the runtime's own default, which differs
+   * between a prerender and the browser. Pass it explicitly wherever the answer
+   * has to be the same in both and no provider is guaranteed.
+   */
   locale?: string
   /** IANA time zone. Defaults to "Europe/Berlin". */
   timeZone?: string
@@ -50,10 +61,12 @@ export function FormattedDate({
   dateStyle,
   relative = false,
   className,
-  locale = "de",
+  locale: localeProp,
   timeZone = "Europe/Berlin",
   now,
 }: FormattedDateProps) {
+  const { locale: providerLocale } = useLocale()
+  const locale = localeProp ?? providerLocale
   const dateObj = new Date(date)
 
   // "3 days ago" is a function of when it is asked, and under `ssr: false` +
@@ -114,10 +127,12 @@ export function FormattedDate({
       </time>
     )
   } catch {
-    // Fallback if the locale is unsupported or the date is invalid
+    // Fallback if the `locale` prop is not a tag Intl accepts: the provider's
+    // locale is one react-aria has already resolved, so it is the safe second
+    // answer — and still not the runtime's.
     return (
       <time dateTime={dateObj.toISOString()} className={className}>
-        {dateObj.toLocaleDateString("de", { timeZone, dateStyle: format })}
+        {dateObj.toLocaleDateString(providerLocale, { timeZone, dateStyle: format })}
       </time>
     )
   }

@@ -1,15 +1,20 @@
 /**
  * FormattedDate's defaults.
  *
- * The component's value is in what it does when the caller says nothing: German
- * locale, Europe/Berlin time zone, and a semantic `<time dateTime>` carrying the
- * unambiguous ISO instant next to the human-readable text. A default flipped to
- * the host's locale or UTC would still render a plausible date — half the year
- * it would even render the right one — so these are pinned rather than smoke
- * tested.
+ * The component's value is in what it does when the caller says nothing: the
+ * locale of the nearest I18nProvider, Europe/Berlin time zone, and a semantic
+ * `<time dateTime>` carrying the unambiguous ISO instant next to the
+ * human-readable text. A default flipped to the host's locale or UTC would
+ * still render a plausible date — half the year it would even render the right
+ * one — so these are pinned rather than smoke tested. Every render sits under a
+ * `de-DE` provider, so a formatter that ignored it and read the runtime (`en-US`
+ * in this test process) renders a visibly different string.
  */
 import { afterEach, describe, expect, setSystemTime, test } from "bun:test"
 import { render } from "@testing-library/react"
+// A rendering fixture, not app code: the site mounts this same provider in
+// `src/root.tsx`, and what is under test is that the formatter reads it.
+import { I18nProvider } from "react-aria-components"
 import {
   DateTime,
   FormattedDate,
@@ -21,8 +26,8 @@ import {
 // forgot the time zone renders a visibly different string.
 const INSTANT = new Date("2024-03-15T14:30:00.000Z")
 
-const time = (ui: React.ReactElement) => {
-  const { container } = render(ui)
+const time = (ui: React.ReactElement, locale = "de-DE") => {
+  const { container } = render(<I18nProvider locale={locale}>{ui}</I18nProvider>)
   return container.querySelector("time")
 }
 
@@ -38,15 +43,23 @@ describe("FormattedDate", () => {
     expect(element).toHaveAttribute("datetime", INSTANT.toISOString())
   })
 
-  test("defaults to a medium German date", () => {
+  test("defaults to a medium date in the provider's locale", () => {
     expect(time(<FormattedDate date={INSTANT} />)).toHaveTextContent("15.03.2024")
+  })
+
+  test("follows the provider, not a pinned locale", () => {
+    // The site's own provider: English words, German order.
+    expect(time(<FormattedDate date={INSTANT} />, "en-DE")).toHaveTextContent("15 Mar 2024")
+    expect(time(<FormattedDate date={INSTANT} format="long" />, "en-DE")).toHaveTextContent(
+      "15 March 2024",
+    )
   })
 
   test("honours the format shorthand", () => {
     expect(time(<FormattedDate date={INSTANT} format="short" />)).toHaveTextContent("15.03.24")
   })
 
-  test("honours an explicit locale", () => {
+  test("honours an explicit locale over the provider's", () => {
     expect(time(<FormattedDate date={INSTANT} locale="en" />)).toHaveTextContent("Mar 15, 2024")
   })
 

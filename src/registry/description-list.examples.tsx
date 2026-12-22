@@ -3,6 +3,8 @@ import {
   DescriptionList,
   DescriptionTerm,
 } from "@/components/description-list"
+import { FormattedDate } from "@/components/formatted-date"
+import { FormattedCurrency } from "@/components/formatted-number"
 import type { ComponentExample } from "./types"
 
 export const descriptionListExamples: ComponentExample[] = [
@@ -32,9 +34,14 @@ export const descriptionListExamples: ComponentExample[] = [
           <span className="text-quebi-fg">Paid</span>
         </DescriptionDetails>
         <DescriptionTerm>Amount</DescriptionTerm>
-        <DescriptionDetails>€1,280.00</DescriptionDetails>
+        <DescriptionDetails>
+          {/* Money in de-DE on purpose: CLDR's en-DE writes €1,280.00. */}
+          <FormattedCurrency value={1280} locale="de-DE" />
+        </DescriptionDetails>
         <DescriptionTerm>Issued</DescriptionTerm>
-        <DescriptionDetails>June 30, 2026</DescriptionDetails>
+        <DescriptionDetails>
+          <FormattedDate date="2026-06-30" format="long" />
+        </DescriptionDetails>
       </DescriptionList>
     ),
   },

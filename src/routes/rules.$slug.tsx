@@ -11,11 +11,12 @@ import { Note } from "@/components/note"
 import { Code } from "@/components/text"
 import { seo } from "@/lib/seo"
 import { cn } from "@/lib/utils"
-import { ANCHOR, headingId, OnThisPage, type PageSection } from "@/site/on-this-page"
+import { ANCHOR, headingId, OnThisPage, OnThisPageCompact, type PageSection } from "@/site/on-this-page"
 import { getRule, getRuleGroup, groupRules, severityIntent } from "@/registry/rules"
 import type { RuleMeta } from "@/registry/rules/types"
 import { ruleChecks, ruleExampleHighlights } from "@/registry/rules/highlighted.generated"
 import type { Route } from "./+types/rules.$slug"
+import { InlineMarkdown } from "@/site/inline-markdown"
 
 export function loader({ params }: Route.LoaderArgs) {
   const rule = getRule(params.slug)
@@ -72,6 +73,28 @@ function replacementLabel(element: string) {
   return /^[A-Za-z][A-Za-z0-9.]*$/.test(element) ? `<${element}>` : element
 }
 
+/**
+ * A class-test chip is a Badge, which is one line by design — right for a tag,
+ * wrong for an entry like "text-quebi-{display-xl,…}, font-display, …". These
+ * wrap inside their column instead, and break inside a long token if they must.
+ */
+const CHIP_WRAP = "h-auto max-w-full whitespace-normal wrap-anywhere text-start"
+
+/**
+ * "src/site/component-sidebar.tsx (the docs-site sidebar, not a library
+ * primitive)": the path is code, the parenthetical is prose about it. Only the
+ * path goes in the code style.
+ */
+function SourceReference({ source }: { source: string }) {
+  const match = /^(\S+)\s+\((.+)\)$/.exec(source)
+  if (!match) return <Code>{source}</Code>
+  return (
+    <>
+      <Code>{match[1]}</Code> ({match[2]})
+    </>
+  )
+}
+
 export default function RuleDetail({ loaderData }: Route.ComponentProps) {
   const { slug } = useParams()
   const rule = getRule(slug)
@@ -105,7 +128,9 @@ export default function RuleDetail({ loaderData }: Route.ComponentProps) {
           rule {ruleNumber(rule.id)} — {rule.tier ? `tier ${rule.tier}` : group?.title.toLowerCase()}
         </p>
         <h1 className="mt-3 font-display text-quebi-display-m text-quebi-fg">{rule.title}</h1>
-        <p className="mt-5 max-w-[60ch] text-quebi-body text-quebi-fg-muted">{rule.summary}</p>
+        <p className="mt-5 max-w-[60ch] text-quebi-body text-quebi-fg-muted">
+          <InlineMarkdown>{rule.summary}</InlineMarkdown>
+        </p>
         <div className="mt-5 flex flex-wrap items-center gap-1.5">
           <Badge intent={severityIntent(rule.severity)}>{rule.severity}</Badge>
           <Badge>{rule.enforcement.kind}</Badge>
@@ -114,17 +139,20 @@ export default function RuleDetail({ loaderData }: Route.ComponentProps) {
         {group ? (
           <div className="mt-quebi-8 max-w-[60ch] border-quebi-rule border-t pt-4">
             <p className="quebi-eyebrow">{group.title.toLowerCase()}</p>
-            <p className="mt-2 font-display text-quebi-fg text-quebi-title">{group.principle}</p>
+            <p className="mt-2 font-display text-quebi-fg text-quebi-title">
+              <InlineMarkdown>{group.principle}</InlineMarkdown>
+            </p>
           </div>
         ) : null}
       </header>
+      <OnThisPageCompact contents={loaderData.contents} />
 
       <section className="mt-quebi-9">
         <h2 id="catches" className={cn(ANCHOR, "font-display text-quebi-display-s text-quebi-fg")}>
           what this catches
         </h2>
         <Note intent="warning" className="mt-3">
-          {rule.failureMode}
+          <InlineMarkdown>{rule.failureMode}</InlineMarkdown>
         </Note>
       </section>
 
@@ -138,7 +166,7 @@ export default function RuleDetail({ loaderData }: Route.ComponentProps) {
               key={paragraph.slice(0, 48)}
               className="max-w-[60ch] text-quebi-body text-quebi-fg-muted"
             >
-              {paragraph}
+              <InlineMarkdown>{paragraph}</InlineMarkdown>
             </p>
           ))}
         </div>
@@ -168,13 +196,17 @@ export default function RuleDetail({ loaderData }: Route.ComponentProps) {
                         )}{" "}
                         <span className="text-quebi-fg-subtle">from {target.from}</span>
                         {target.when ? (
-                          <span className="block text-quebi-fg-muted">{target.when}</span>
+                          <span className="block text-quebi-fg-muted">
+                            <InlineMarkdown>{target.when}</InlineMarkdown>
+                          </span>
                         ) : null}
                       </li>
                     ))}
                   </ul>
                   {replacement.note ? (
-                    <p className="mt-2 text-quebi-fg-subtle">{replacement.note}</p>
+                    <p className="mt-2 text-quebi-fg-subtle">
+                      <InlineMarkdown>{replacement.note}</InlineMarkdown>
+                    </p>
                   ) : null}
                 </DescriptionDetails>
               </div>
@@ -188,23 +220,31 @@ export default function RuleDetail({ loaderData }: Route.ComponentProps) {
           <h2 id="class-test" className={cn(ANCHOR, "font-display text-quebi-display-s text-quebi-fg")}>
           the class test
         </h2>
+          {/* min-w-0 on both columns and wrapping chips: a grid column defaults
+              to its content's min width, and an unbreakable chip as wide as
+              "rounded-quebi-{s,l}, rounded-full (square is the default)" pushed
+              its column into the next one and the page off the right edge. */}
           <div className="mt-5 grid border-quebi-rule border-t sm:grid-cols-2">
-            <div className="py-4 sm:me-5 sm:border-quebi-hairline sm:border-e sm:pe-5">
+            <div className="min-w-0 py-4 sm:me-5 sm:border-quebi-hairline sm:border-e sm:pe-5">
               <h3 className="font-mono text-quebi-label text-quebi-success uppercase">allowed</h3>
               <ul className="mt-3 flex flex-wrap gap-1.5">
                 {rule.classPolicy.allowed.map((prefix) => (
-                  <li key={prefix}>
-                    <Badge intent="success">{prefix}</Badge>
+                  <li key={prefix} className="min-w-0 max-w-full">
+                    <Badge intent="success" className={CHIP_WRAP}>
+                      {prefix}
+                    </Badge>
                   </li>
                 ))}
               </ul>
             </div>
-            <div className="border-quebi-hairline border-t py-4 sm:border-t-0">
+            <div className="min-w-0 border-quebi-hairline border-t py-4 sm:border-t-0">
               <h3 className="font-mono text-quebi-danger text-quebi-label uppercase">violating</h3>
               <ul className="mt-3 flex flex-wrap gap-1.5">
                 {rule.classPolicy.violating.map((prefix) => (
-                  <li key={prefix}>
-                    <Badge intent="danger">{prefix}</Badge>
+                  <li key={prefix} className="min-w-0 max-w-full">
+                    <Badge intent="danger" className={CHIP_WRAP}>
+                      {prefix}
+                    </Badge>
                   </li>
                 ))}
               </ul>
@@ -212,7 +252,7 @@ export default function RuleDetail({ loaderData }: Route.ComponentProps) {
           </div>
           {rule.classPolicy.note ? (
             <p className="mt-4 max-w-[60ch] text-quebi-body-s text-quebi-fg-muted">
-              {rule.classPolicy.note}
+              <InlineMarkdown>{rule.classPolicy.note}</InlineMarkdown>
             </p>
           ) : null}
         </section>
@@ -234,7 +274,7 @@ export default function RuleDetail({ loaderData }: Route.ComponentProps) {
               {example.source ? (
                 <p className="mt-1 text-quebi-caption text-quebi-fg-subtle">
                   {example.sourceFixed ? "Was real code in " : "Real code from "}
-                  <Code>{example.source}</Code>
+                  <SourceReference source={example.source} />
                   {example.sourceFixed ? ", until it was fixed" : null}
                 </p>
               ) : null}
@@ -250,7 +290,7 @@ export default function RuleDetail({ loaderData }: Route.ComponentProps) {
               </div>
               {example.note ? (
                 <p className="mt-3 max-w-[60ch] text-quebi-body-s text-quebi-fg-muted">
-                  {example.note}
+                  <InlineMarkdown>{example.note}</InlineMarkdown>
                 </p>
               ) : null}
             </article>
@@ -271,7 +311,7 @@ export default function RuleDetail({ loaderData }: Route.ComponentProps) {
           {rule.enforcement.note ? (
             <p className="mt-3 max-w-[60ch] text-quebi-body-s text-quebi-fg-muted">
               <span className="text-quebi-fg">What it will and will not catch: </span>
-              {rule.enforcement.note}
+              <InlineMarkdown>{rule.enforcement.note}</InlineMarkdown>
             </p>
           ) : null}
           <div className="mt-6 space-y-quebi-8">
@@ -287,7 +327,7 @@ export default function RuleDetail({ loaderData }: Route.ComponentProps) {
                   <Badge>{check.tool}</Badge>
                 </div>
                 <p className="mt-1 max-w-[60ch] text-quebi-body-s text-quebi-fg-muted">
-                  {check.description}
+                  <InlineMarkdown>{check.description}</InlineMarkdown>
                 </p>
                 <div className="mt-3">
                   <CodeBlock html={check.highlighted} code={check.code} />
@@ -327,7 +367,7 @@ export default function RuleDetail({ loaderData }: Route.ComponentProps) {
           ) : (
             rule.exceptions.map((exception) => (
               <Note key={exception.scope} intent="warning" title={exception.scope}>
-                {exception.reason}
+                <InlineMarkdown>{exception.reason}</InlineMarkdown>
               </Note>
             ))
           )}

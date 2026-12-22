@@ -1,6 +1,7 @@
 import type { ChartConfig } from "@/components/chart"
-import { formatNumber } from "@/components/formatted-number"
+import { formatPercentage } from "@/components/formatted-number"
 import { RadialBarChart } from "@/components/radial-bar-chart"
+import { useLocale } from "react-aria-components"
 import type { ComponentExample } from "./types"
 
 // NOTE: these examples require the `recharts` npm package to be installed.
@@ -27,6 +28,51 @@ const gauge = [{ name: "Uptime", uptime: 96.4 }]
 const gaugeConfig: ChartConfig = {
   uptime: { label: "Uptime", color: "chart-1" },
 }
+
+/**
+ * The gauge's value is a percentage out of 100, and `valueFormatter` is a string
+ * context — so it goes through `formatPercentage` in the page's locale, which
+ * puts the sign where a `FormattedPercentage` beside it would.
+ */
+const useUptime = () => {
+  const { locale } = useLocale()
+  return (value: number) => formatPercentage(value / 100, locale)
+}
+
+const Gauge = () => (
+  <RadialBarChart
+    config={gaugeConfig}
+    data={gauge}
+    dataKey="name"
+    angleDomain={[0, 100]}
+    innerRadius="70%"
+    outerRadius="100%"
+    cornerRadius={12}
+    showLabel
+    labelDescription="Uptime this quarter"
+    valueFormatter={useUptime()}
+    legend={false}
+    containerHeight={260}
+  />
+)
+
+const HalfGauge = () => (
+  <RadialBarChart
+    config={gaugeConfig}
+    data={gauge}
+    dataKey="name"
+    angleDomain={[0, 100]}
+    startAngle={180}
+    endAngle={0}
+    innerRadius="70%"
+    outerRadius="100%"
+    cornerRadius={12}
+    showLabel
+    valueFormatter={useUptime()}
+    legend={false}
+    containerHeight={220}
+  />
+)
 
 const quarters = [
   { quarter: "Q1", direct: 120, referral: 80, search: 60 },
@@ -59,43 +105,12 @@ export const radialBarChartExamples: ComponentExample[] = [
     title: "Gauge",
     description:
       "`angleDomain` fixes the scale, so one row sweeps its share of the arc instead of filling it. Without it, a lone value is always 100% of itself.",
-    render: () => (
-      <RadialBarChart
-        config={gaugeConfig}
-        data={gauge}
-        dataKey="name"
-        angleDomain={[0, 100]}
-        innerRadius="70%"
-        outerRadius="100%"
-        cornerRadius={12}
-        showLabel
-        labelDescription="Uptime this quarter"
-        valueFormatter={(value) => `${formatNumber(value, "de-DE")}%`}
-        legend={false}
-        containerHeight={260}
-      />
-    ),
+    render: () => <Gauge />,
   },
   {
     title: "Half gauge",
     description: "The same gauge swept over a semicircle by way of the start and end angles.",
-    render: () => (
-      <RadialBarChart
-        config={gaugeConfig}
-        data={gauge}
-        dataKey="name"
-        angleDomain={[0, 100]}
-        startAngle={180}
-        endAngle={0}
-        innerRadius="70%"
-        outerRadius="100%"
-        cornerRadius={12}
-        showLabel
-        valueFormatter={(value) => `${formatNumber(value, "de-DE")}%`}
-        legend={false}
-        containerHeight={220}
-      />
-    ),
+    render: () => <HalfGauge />,
   },
   {
     title: "Stacked",

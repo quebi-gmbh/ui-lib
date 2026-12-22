@@ -52,13 +52,15 @@ export const formattedNumberExamples: ComponentExample[] = [
   },
   {
     title: "Percentage",
+    description:
+      "No `locale` prop from here on: the locale is the nearest I18nProvider's, so these read the way every other number on the page does.",
     render: () => (
       <Row>
         <Cell label="2 decimals">
-          <FormattedPercentage value={0.1234} locale="en-US" />
+          <FormattedPercentage value={0.1234} />
         </Cell>
         <Cell label="0 decimals">
-          <FormattedPercentage value={0.42} minimumFractionDigits={0} locale="en-US" />
+          <FormattedPercentage value={0.42} minimumFractionDigits={0} />
         </Cell>
       </Row>
     ),
@@ -71,21 +73,18 @@ export const formattedNumberExamples: ComponentExample[] = [
         <Cell label="Compact">
           <FormattedNumber
             value={9_800_000}
-            locale="en-US"
             options={{ notation: "compact" }}
           />
         </Cell>
         <Cell label="Unit">
           <FormattedNumber
             value={88}
-            locale="en-US"
             options={{ style: "unit", unit: "kilometer-per-hour" }}
           />
         </Cell>
         <Cell label="Sign always">
           <FormattedNumber
             value={2.5}
-            locale="en-US"
             options={{ signDisplay: "always", minimumFractionDigits: 1 }}
           />
         </Cell>
@@ -108,7 +107,7 @@ export const formattedNumberExamples: ComponentExample[] = [
     description: "A non-numeric value falls back to an em dash placeholder.",
     render: () => (
       <span className="text-lg text-quebi-fg-muted">
-        <FormattedNumber value="not-a-number" locale="en-US" />
+        <FormattedNumber value="not-a-number" />
       </span>
     ),
   },

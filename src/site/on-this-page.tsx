@@ -1,4 +1,5 @@
-import { TableOfContents } from "@/components/table-of-contents"
+import { Fragment } from "react"
+import { TableOfContents, type TableOfContentsItem } from "@/components/table-of-contents"
 
 /**
  * The "on this page" rail beside a long page — `/components/:slug` and
@@ -30,7 +31,8 @@ import { TableOfContents } from "@/components/table-of-contents"
  *
  * Shown from `xl` up. Below that the page already shares its width with the
  * section sidebar, and a third column would squeeze the gallery; the rail is
- * still in the HTML for a reader that does not use the layout.
+ * still in the HTML for a reader that does not use the layout, and the route
+ * puts `OnThisPageCompact` under its header for the reader who does.
  */
 export function OnThisPage({
   contents,
@@ -44,13 +46,77 @@ export function OnThisPage({
       <div className="min-w-0">{children}</div>
       <aside data-slot="on-this-page" className="hidden xl:block">
         <TableOfContents
-          items={contents}
+          items={withBreakableTitles(contents)}
           label="on this page"
           className="sticky top-(--quebi-rail-top) max-h-[calc(100dvh-var(--quebi-rail-top)-1.5rem)] overflow-y-auto overflow-x-hidden overscroll-contain"
         />
       </aside>
     </div>
   )
+}
+
+/**
+ * The same list, below `xl`, where the rail is not drawn: a collapsed
+ * disclosure under the page header — on a phone, the only way to reach the
+ * twelfth example without scrolling past the other eleven.
+ *
+ * It is `TableOfContents`' own `collapsible` mode rather than a Disclosure
+ * around a rail, because that mode is the one that keeps the list in the DOM
+ * while it is folded (`hidden`, not unmounted): the prerendered HTML holds
+ * every link either way, and the first client render — closed, from
+ * `defaultExpanded={false}` — is the markup the prerender wrote. Nothing reads
+ * the viewport; the breakpoint is a class.
+ *
+ * Not sticky, and its scroll-spy state is its own, for the same reason as the
+ * rail's: it sits inside the route's content, below every boundary it could
+ * otherwise re-render. A different `data-slot` from the rail's keeps "the
+ * page's rail" one element for anything that looks it up.
+ */
+export function OnThisPageCompact({ contents }: { contents: PageSection[] }) {
+  return (
+    <div
+      data-slot="on-this-page-compact"
+      className="mt-quebi-8 border-quebi-hairline border-y py-2 xl:hidden"
+    >
+      <TableOfContents
+        items={withBreakableTitles(contents)}
+        label="on this page"
+        collapsible
+        defaultExpanded={false}
+        followActive={false}
+      />
+    </div>
+  )
+}
+
+/**
+ * A rail item's title with a line-break opportunity after every `/`.
+ *
+ * A rule title like `style/noExcessiveLinesPerFile` is one "word" as far as
+ * line breaking goes, so in a 13rem column `overflow-wrap` had to cut it
+ * wherever the column ran out — "noExcessiveLinesPe / rFile". A `<wbr>` after
+ * each slash gives it a better place to break first; `overflow-wrap` is still
+ * there for a segment that is too long on its own. The text is unchanged, so
+ * the link still reads (and matches its heading) exactly as before.
+ */
+function breakableTitle(title: string): React.ReactNode {
+  if (!title.includes("/")) return title
+  const parts = title.split("/")
+  return parts.map((part, i) => (
+    // biome-ignore lint/suspicious/noArrayIndexKey: the parts of one fixed string, in order; the index is their identity.
+    <Fragment key={i}>
+      {part}
+      {i < parts.length - 1 ? (
+        <>
+          /<wbr />
+        </>
+      ) : null}
+    </Fragment>
+  ))
+}
+
+function withBreakableTitles(contents: PageSection[]): TableOfContentsItem[] {
+  return contents.map((item) => ({ ...item, title: breakableTitle(item.title) }))
 }
 
 /**

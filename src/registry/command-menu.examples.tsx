@@ -61,7 +61,13 @@ const Palette = ({
       </CommandMenuSection>
     </CommandMenuList>
     <CommandMenuFooter>
-      Press <Kbd>↵</Kbd> to select, <Kbd>esc</Kbd> to close.
+      {/* Keys are the instructions for a keyboard. On a touch screen there is
+          no ↵ to press, so the hint says what a finger does instead — a CSS
+          media query, not a JS check, so the prerender and the hydration agree. */}
+      <span className="pointer-coarse:hidden">
+        Press <Kbd>↵</Kbd> to select, <Kbd>esc</Kbd> to close.
+      </span>
+      <span className="hidden pointer-coarse:inline">Tap a command to run it.</span>
     </CommandMenuFooter>
   </CommandMenu>
 )

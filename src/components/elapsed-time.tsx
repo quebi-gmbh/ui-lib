@@ -1,6 +1,7 @@
 "use client"
 
 import { useEffect, useState } from "react"
+import { useLocale } from "react-aria-components"
 import { getNumberFormat } from "@/lib/intl"
 import { cn } from "@/lib/utils"
 
@@ -11,7 +12,7 @@ import { cn } from "@/lib/utils"
  * on. A formatter with a tick on top, and the newest member of the
  * `FormattedDate` / `FormattedNumber` / `FormattedStorage` family rather than a
  * second kind of thing — which is why the numbers go through `Intl` with a
- * locale that is named in the code, never through `toLocaleString()`.
+ * locale the nearest I18nProvider names (or the `locale` prop), never through `toLocaleString()`.
  *
  * ## Why it does not read the clock during render
  *
@@ -39,7 +40,7 @@ import { cn } from "@/lib/utils"
  *
  * @example
  * <ElapsedTime start={startedAt} isRunning />                        // 4:12
- * <ElapsedTime start={startedAt} now={finishedAt} format="units" />  // 4 Min. 12 Sek.
+ * <ElapsedTime start={startedAt} now={finishedAt} format="units" />  // 4m 12s
  */
 
 /**
@@ -49,7 +50,7 @@ import { cn } from "@/lib/utils"
  */
 export type ElapsedTimeFormat = "clock" | "units"
 
-/** Two units is the readable maximum: "1 Std. 4 Min.", never "1 Std. 4 Min. 9 Sek.". */
+/** Two units is the readable maximum: "1h 4m", never "1h 4m 9s". */
 const MAX_UNITS = 2
 
 export interface ElapsedTimeProps
@@ -69,7 +70,8 @@ export interface ElapsedTimeProps
   format?: ElapsedTimeFormat
   /**
    * BCP 47 locale tag, pinned rather than read from the runtime for the reason
-   * in the component docs. Defaults to `"de"`, as `FormattedDate` does.
+   * in the component docs. Defaults to the nearest I18nProvider's locale, as
+   * `FormattedDate` and `FormattedNumber` do.
    */
   locale?: string
 }
@@ -94,7 +96,7 @@ function formatUnits(totalSeconds: number, locale: string): string {
     { value: Math.floor(totalSeconds / 60) % 60, unit: "minute" },
     { value: totalSeconds % 60, unit: "second" },
   ]
-  // Leading zeros are noise ("0 Std. 4 Min."); a zero *between* two units is
+  // Leading zeros are noise ("0h 4m"); a zero *between* two units is
   // not, so the slice runs from the first non-zero part rather than filtering.
   const first = parts.findIndex((part) => part.value > 0)
   const shown = first === -1 ? parts.slice(-1) : parts.slice(first, first + MAX_UNITS)
@@ -125,10 +127,12 @@ export function ElapsedTime({
   isRunning = false,
   tickMs = 1000,
   format = "clock",
-  locale = "de",
+  locale: localeProp,
   className,
   ...props
 }: ElapsedTimeProps) {
+  const { locale: providerLocale } = useLocale()
+  const locale = localeProp ?? providerLocale
   const [mountedNow, setMountedNow] = useState<number | null>(null)
 
   useEffect(() => {

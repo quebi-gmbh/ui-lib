@@ -10,6 +10,7 @@ import {
 } from "@/components/table"
 import { Card, CardContent, CardHeader } from "@/components/card"
 import { Heading } from "@/components/heading"
+import { FormattedCurrency } from "@/components/formatted-number"
 import type { ComponentExample } from "./types"
 
 /** The same four columns every example here draws. */
@@ -28,7 +29,9 @@ const PlanRows = () => (
           <TableCell>{p.name}</TableCell>
           <TableCell>{p.data}</TableCell>
           <TableCell>{p.contract}</TableCell>
-          <TableCell className="text-end tabular-nums">{p.monthly}</TableCell>
+          <TableCell className="text-end tabular-nums">
+            <FormattedCurrency value={p.monthly} locale="de-DE" />
+          </TableCell>
         </TableRow>
       )}
     </TableBody>
@@ -36,10 +39,10 @@ const PlanRows = () => (
 )
 
 const plans = [
-  { id: 1, name: "Essentials 20", data: "20 GB 4G", contract: "24 months", monthly: "$19.00" },
-  { id: 2, name: "Flex 50", data: "50 GB 5G", contract: "24 months", monthly: "$29.00" },
-  { id: 3, name: "Unlimited Pro", data: "Unlimited 5G+", contract: "No contract", monthly: "$49.00" },
-  { id: 4, name: "Family Share 100", data: "100 GB shared", contract: "24 months", monthly: "$69.00" },
+  { id: 1, name: "Essentials 20", data: "20 GB 4G", contract: "24 months", monthly: 19 },
+  { id: 2, name: "Flex 50", data: "50 GB 5G", contract: "24 months", monthly: 29 },
+  { id: 3, name: "Unlimited Pro", data: "Unlimited 5G+", contract: "No contract", monthly: 49 },
+  { id: 4, name: "Family Share 100", data: "100 GB shared", contract: "24 months", monthly: 69 },
 ]
 
 export const tableExamples: ComponentExample[] = [
@@ -61,7 +64,9 @@ export const tableExamples: ComponentExample[] = [
               <TableCell>{p.name}</TableCell>
               <TableCell>{p.data}</TableCell>
               <TableCell>{p.contract}</TableCell>
-              <TableCell className="text-end tabular-nums">{p.monthly}</TableCell>
+              <TableCell className="text-end tabular-nums">
+                <FormattedCurrency value={p.monthly} locale="de-DE" />
+              </TableCell>
             </TableRow>
           )}
         </TableBody>
@@ -139,7 +144,9 @@ export const tableExamples: ComponentExample[] = [
                   <TableCell>{p.name}</TableCell>
                   <TableCell>{p.data}</TableCell>
                   <TableCell>{p.contract}</TableCell>
-                  <TableCell className="text-end tabular-nums">{p.monthly}</TableCell>
+                  <TableCell className="text-end tabular-nums">
+                    <FormattedCurrency value={p.monthly} locale="de-DE" />
+                  </TableCell>
                 </TableRow>
               )}
             </TableBody>
@@ -161,7 +168,13 @@ export const tableExamples: ComponentExample[] = [
         })
         const sorted = [...plans].sort((a, b) => {
           const col = descriptor.column as "name" | "data" | "contract" | "monthly"
-          const cmp = a[col].localeCompare(b[col])
+          const av = a[col]
+          const bv = b[col]
+          // Money sorts as a number: the price is data, its spelling is the cell's.
+          const cmp =
+            typeof av === "number" && typeof bv === "number"
+              ? av - bv
+              : String(av).localeCompare(String(bv))
           return descriptor.direction === "descending" ? -cmp : cmp
         })
         return (
@@ -190,7 +203,9 @@ export const tableExamples: ComponentExample[] = [
                   <TableCell>{p.name}</TableCell>
                   <TableCell>{p.data}</TableCell>
                   <TableCell>{p.contract}</TableCell>
-                  <TableCell className="text-end tabular-nums">{p.monthly}</TableCell>
+                  <TableCell className="text-end tabular-nums">
+                    <FormattedCurrency value={p.monthly} locale="de-DE" />
+                  </TableCell>
                 </TableRow>
               )}
             </TableBody>
@@ -218,7 +233,9 @@ export const tableExamples: ComponentExample[] = [
               <TableCell>{p.name}</TableCell>
               <TableCell>{p.data}</TableCell>
               <TableCell>{p.contract}</TableCell>
-              <TableCell className="text-end tabular-nums">{p.monthly}</TableCell>
+              <TableCell className="text-end tabular-nums">
+                <FormattedCurrency value={p.monthly} locale="de-DE" />
+              </TableCell>
             </TableRow>
           )}
         </TableBody>

@@ -1,5 +1,6 @@
 import { type CalendarDate, today } from "@internationalized/date"
 import { useState } from "react"
+import { useLocale } from "react-aria-components"
 import { CalendarLegend } from "@/components/calendar-shell"
 import {
   calendarMonthLabel,
@@ -12,29 +13,29 @@ import {
   CALENDARS,
   calendarToolbarChromeExamples,
   DE,
-  LOCALE,
+  DE_LOCALE,
   TIME_ZONE,
   week,
 } from "./calendar-toolbar-chrome.examples"
 import type { ComponentExample } from "./types"
 
 const Switching = () => {
+  const { locale } = useLocale()
   const [view, setView] = useState<CalendarViewName>("week")
   const [anchor, setAnchor] = useState<CalendarDate>(() => today(TIME_ZONE))
 
   const step = view === "month" ? { months: 1 } : view === "week" ? { weeks: 1 } : { days: 1 }
   const label =
     view === "month"
-      ? calendarMonthLabel(anchor, { locale: LOCALE, timeZone: TIME_ZONE })
-      : calendarRangeLabel(view === "week" ? week(anchor) : [anchor], {
-          locale: LOCALE,
+      ? calendarMonthLabel(anchor, { locale, timeZone: TIME_ZONE })
+      : calendarRangeLabel(view === "week" ? week(anchor, locale) : [anchor], {
+          locale,
           timeZone: TIME_ZONE,
         })
 
   return (
     <Bar>
       <CalendarToolbar
-        {...DE}
         label={label}
         view={view}
         onViewChange={setView}
@@ -51,13 +52,13 @@ const Switching = () => {
 }
 
 const NavigationOnly = () => {
+  const { locale } = useLocale()
   const [anchor, setAnchor] = useState<CalendarDate>(() => today(TIME_ZONE))
 
   return (
     <Bar>
       <CalendarToolbar
-        {...DE}
-        label={calendarRangeLabel([anchor], { locale: LOCALE, timeZone: TIME_ZONE })}
+        label={calendarRangeLabel([anchor], { locale, timeZone: TIME_ZONE })}
         onPrevious={() => setAnchor(anchor.subtract({ days: 1 }))}
         onNext={() => setAnchor(anchor.add({ days: 1 }))}
         onToday={() => setAnchor(today(TIME_ZONE))}
@@ -74,7 +75,8 @@ const SubsetOfViews = () => {
     <Bar>
       <CalendarToolbar
         {...DE}
-        label={calendarRangeLabel([anchor], { locale: LOCALE, timeZone: TIME_ZONE })}
+        locale={DE_LOCALE}
+        label={calendarRangeLabel([anchor], { locale: DE_LOCALE, timeZone: TIME_ZONE })}
         view={view}
         views={["day", "week"]}
         onViewChange={setView}
@@ -84,13 +86,13 @@ const SubsetOfViews = () => {
 }
 
 const ReadOnlySwitcher = () => {
+  const { locale } = useLocale()
   const anchor = today(TIME_ZONE)
 
   return (
     <Bar>
       <CalendarToolbar
-        {...DE}
-        label={calendarRangeLabel(week(anchor), { locale: LOCALE, timeZone: TIME_ZONE })}
+        label={calendarRangeLabel(week(anchor, locale), { locale, timeZone: TIME_ZONE })}
         view="week"
         views={["week", "month"]}
       />
@@ -99,6 +101,7 @@ const ReadOnlySwitcher = () => {
 }
 
 const WithExtraChrome = () => {
+  const { locale } = useLocale()
   const [view, setView] = useState<CalendarViewName>("week")
   const [shown, setShown] = useState<string[]>(["me", "team"])
   const anchor = today(TIME_ZONE)
@@ -106,34 +109,33 @@ const WithExtraChrome = () => {
   return (
     <Bar>
       <CalendarToolbar
-        {...DE}
-        label={calendarRangeLabel(week(anchor), { locale: LOCALE, timeZone: TIME_ZONE })}
+        label={calendarRangeLabel(week(anchor, locale), { locale, timeZone: TIME_ZONE })}
         view={view}
         views={["week", "month"]}
         onViewChange={setView}
       >
         <CalendarLegend
           calendars={CALENDARS}
-          aria-label="Kalender"
+          aria-label="Calendars"
           value={shown}
           onChange={setShown}
         />
       </CalendarToolbar>
       <p className="text-quebi-fg-muted text-sm">
-        {shown.length} von {CALENDARS.length} Kalendern sichtbar.
+        {shown.length} of {CALENDARS.length} calendars shown.
       </p>
     </Bar>
   )
 }
 
 const PickerLabel = () => {
+  const { locale } = useLocale()
   const [anchor, setAnchor] = useState<CalendarDate>(() => today(TIME_ZONE))
 
   return (
     <Bar>
       <CalendarToolbar
-        {...DE}
-        label={calendarRangeLabel([anchor], { locale: LOCALE, timeZone: TIME_ZONE })}
+        label={calendarRangeLabel([anchor], { locale, timeZone: TIME_ZONE })}
         labelVariant="picker"
         date={anchor}
         onDateChange={setAnchor}
@@ -146,13 +148,13 @@ const PickerLabel = () => {
 }
 
 const TodayInThePopover = () => {
+  const { locale } = useLocale()
   const [anchor, setAnchor] = useState<CalendarDate>(() => today(TIME_ZONE))
 
   return (
     <Bar>
       <CalendarToolbar
-        {...DE}
-        label={calendarRangeLabel([anchor], { locale: LOCALE, timeZone: TIME_ZONE })}
+        label={calendarRangeLabel([anchor], { locale, timeZone: TIME_ZONE })}
         labelVariant="picker"
         date={anchor}
         onDateChange={setAnchor}
@@ -166,6 +168,7 @@ const TodayInThePopover = () => {
 }
 
 const EverythingInThePopover = () => {
+  const { locale } = useLocale()
   const [view, setView] = useState<CalendarViewName>("week")
   const [anchor, setAnchor] = useState<CalendarDate>(() => today(TIME_ZONE))
 
@@ -175,15 +178,14 @@ const EverythingInThePopover = () => {
   return (
     <Bar>
       <CalendarToolbar
-        {...DE}
         label={
           byMonth
-            ? calendarMonthLabel(anchor, { locale: LOCALE, timeZone: TIME_ZONE })
-            : calendarRangeLabel(week(anchor), { locale: LOCALE, timeZone: TIME_ZONE })
+            ? calendarMonthLabel(anchor, { locale, timeZone: TIME_ZONE })
+            : calendarRangeLabel(week(anchor, locale), { locale, timeZone: TIME_ZONE })
         }
         labelVariant="picker"
         pickerGranularity={byMonth ? "month" : "week"}
-        locale={LOCALE}
+        locale={locale}
         date={anchor}
         onDateChange={setAnchor}
         navigationPlacement="popover"
@@ -202,13 +204,13 @@ const EverythingInThePopover = () => {
 }
 
 const TodayAsAnIcon = () => {
+  const { locale } = useLocale()
   const [anchor, setAnchor] = useState<CalendarDate>(() => today(TIME_ZONE))
 
   return (
     <Bar>
       <CalendarToolbar
-        {...DE}
-        label={calendarRangeLabel([anchor], { locale: LOCALE, timeZone: TIME_ZONE })}
+        label={calendarRangeLabel([anchor], { locale, timeZone: TIME_ZONE })}
         labelVariant="picker"
         date={anchor}
         onDateChange={setAnchor}
@@ -222,13 +224,13 @@ const TodayAsAnIcon = () => {
 }
 
 const PickerLabelByMonth = () => {
+  const { locale } = useLocale()
   const [anchor, setAnchor] = useState<CalendarDate>(() => today(TIME_ZONE))
 
   return (
     <Bar>
       <CalendarToolbar
-        {...DE}
-        label={calendarMonthLabel(anchor, { locale: LOCALE, timeZone: TIME_ZONE })}
+        label={calendarMonthLabel(anchor, { locale, timeZone: TIME_ZONE })}
         labelVariant="picker"
         pickerGranularity="month"
         date={anchor}
@@ -242,25 +244,25 @@ const PickerLabelByMonth = () => {
 }
 
 const PickerLabelByWeek = () => {
+  const { locale } = useLocale()
   const [anchor, setAnchor] = useState<CalendarDate>(() => today(TIME_ZONE))
 
   return (
     <Bar>
       <CalendarToolbar
-        {...DE}
-        label={calendarRangeLabel(week(anchor), {
-          locale: LOCALE,
+        label={calendarRangeLabel(week(anchor, locale), {
+          locale,
           timeZone: TIME_ZONE,
           // The number Outlook puts in the same place. The word is yours
           // because Intl has no name for it; the number is formatted for you.
-          weekNumber: "KW",
+          weekNumber: "CW",
         })}
         labelVariant="picker"
         pickerGranularity="week"
         // The two things that decide which seven days a row is. Pass what the
         // grid beneath the toolbar is drawn with, or the row and the view mean
         // different weeks.
-        locale={LOCALE}
+        locale={locale}
         date={anchor}
         onDateChange={setAnchor}
         onPrevious={() => setAnchor(anchor.subtract({ weeks: 1 }))}
@@ -275,7 +277,7 @@ export const calendarToolbarExamples: ComponentExample[] = [
   {
     title: "Switching views",
     description:
-      "The toolbar reports presses and owns nothing. Here the page keeps the view and the anchor date, which is what lets one toolbar drive four different grids. Every string it draws is a prop — `todayLabel`, `viewLabels`, `viewLabel`, the two chevron names — so the bar speaks one language rather than the label's and the library's.",
+      "The toolbar reports presses and owns nothing. Here the page keeps the view and the anchor date, which is what lets one toolbar drive four different grids. Every string it draws is a prop — `todayLabel`, `viewLabels`, `viewLabel`, the two chevron names — and defaults to English; the heading is spelled in the locale `useLocale()` returns, so the date and the words around it agree.",
     render: () => <Switching />,
   },
   {
@@ -287,7 +289,7 @@ export const calendarToolbarExamples: ComponentExample[] = [
   {
     title: "A subset, translated",
     description:
-      "`views` narrows the switch to the modes your page actually has, and `viewLabels` is where the words are translated — the identifiers stay in English.",
+      "`views` narrows the switch to the modes your page actually has, and `viewLabels` is where the words are translated — the identifiers stay in English. This is the one example on the page in German, on purpose: every string the toolbar draws is passed (`todayLabel`, `viewLabels`, `viewLabel`, the chevron names), and the heading is spelled in the same `de-DE`, so the bar is one language rather than the label's and the library's.",
     render: () => <SubsetOfViews />,
   },
   {
@@ -317,7 +319,7 @@ export const calendarToolbarExamples: ComponentExample[] = [
   {
     title: "Nothing in the bar but the date",
     description:
-      "`navigationPlacement` moves the chevrons too, which leaves the toolbar with the date, the view switcher and whatever chrome you put beside it — the shape to reach for when the row is crowded. The chevrons then step the *view* while the grid above them pages its own month, so they name their unit: `Zurück` here is the caller’s word for both places. That second chevron pair is the cost of this variant; a toolbar with room for a bar is better off keeping them in it.",
+      "`navigationPlacement` moves the chevrons too, which leaves the toolbar with the date, the view switcher and whatever chrome you put beside it — the shape to reach for when the row is crowded. The chevrons then step the *view* while the grid above them pages its own month, so they name their unit — `Previous week` by default; a `previousLabel` you pass is your word for both places. That second chevron pair is the cost of this variant; a toolbar with room for a bar is better off keeping them in it.",
     render: () => <EverythingInThePopover />,
   },
   {
@@ -329,7 +331,7 @@ export const calendarToolbarExamples: ComponentExample[] = [
   {
     title: "A week grid, for a week heading",
     description:
-      "`pickerGranularity=\"week\"` opens the Week Picker, where the whole row is the target — what Week View passes for you. A heading reading `21.–27. September 2026` names a week, and a day grid there would ask which of the seven you meant when all seven show the same view. The weekday you were anchored on survives the choice, so stepping back to Day lands where you were. `weekNumber` puts the ISO number in front of the range, the way Outlook does — the word is yours, because Intl has no name for it.",
+      "`pickerGranularity=\"week\"` opens the Week Picker, where the whole row is the target — what Week View passes for you. A heading reading `21–27 September 2026` names a week, and a day grid there would ask which of the seven you meant when all seven show the same view. The weekday you were anchored on survives the choice, so stepping back to Day lands where you were. `weekNumber` puts the ISO number in front of the range, the way Outlook does — the word is yours, because Intl has no name for it.",
     render: () => <PickerLabelByWeek />,
   },
   {

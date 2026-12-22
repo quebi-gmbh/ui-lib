@@ -121,7 +121,7 @@ export const listExamples: ComponentExample[] = [
             <ItemContent>
               <ItemTitle>{f.name}</ItemTitle>
               <ItemDescription>
-                <ShortDate date={f.modified} locale="en" />
+                <ShortDate date={f.modified} />
               </ItemDescription>
             </ItemContent>
             <ItemMeta>{f.size}</ItemMeta>

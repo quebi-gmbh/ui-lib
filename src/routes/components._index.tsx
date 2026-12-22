@@ -2,6 +2,7 @@ import { metaRegistry } from "@/registry/meta"
 import { groupByCategory } from "@/registry/grouping"
 import { seo } from "@/lib/seo"
 import { IndexLinkList } from "@/site/prose-link"
+import { InlineMarkdown } from "@/site/inline-markdown"
 
 export function meta() {
   return seo({
@@ -37,7 +38,7 @@ export default function Components() {
             rows={group.components.map((c) => ({
               to: `/components/${c.slug}`,
               title: c.name,
-              description: c.description,
+              description: <InlineMarkdown>{c.description}</InlineMarkdown>,
             }))}
           />
         </section>

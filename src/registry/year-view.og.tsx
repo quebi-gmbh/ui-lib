@@ -39,7 +39,6 @@ export const yearViewOgScene: OgScene = {
       months={[3, 4, 5]}
       defaultDate={OG_MONTH_START}
       timeZone={OG_TIME_ZONE}
-      locale="en-GB"
       now={null}
       showToolbar={false}
     />

@@ -8,7 +8,14 @@ import { FormattedCurrency, FormattedNumber } from "@/components/formatted-numbe
 import { Menu, MenuContent, MenuItem, MenuTrigger } from "@/components/menu"
 import { Note } from "@/components/note"
 import { type DataTableColumn, type DataTableSelection, selectionCount } from "@/lib/data-table"
-import { Money, ORDERS, type Order, SMALL_ORDERS, StatusBadge } from "./table-fixtures.examples"
+import {
+  MONEY_LOCALE,
+  Money,
+  ORDERS,
+  type Order,
+  SMALL_ORDERS,
+  StatusBadge,
+} from "./table-fixtures.examples"
 import type { ComponentExample } from "./types"
 
 const base: DataTableColumn<Order>[] = [
@@ -28,7 +35,7 @@ const base: DataTableColumn<Order>[] = [
     align: "end",
     aggregate: "sum",
     cell: ({ row }) => <Money value={row.amount} />,
-    aggregatedCell: ({ value }) => <FormattedCurrency value={Number(value)} />,
+    aggregatedCell: ({ value }) => <FormattedCurrency value={Number(value)} locale={MONEY_LOCALE} />,
   },
 ]
 

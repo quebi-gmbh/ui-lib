@@ -61,7 +61,7 @@ export const noHardcodedDesignValuesRule: RuleMeta = {
       right: `<div className="border border-quebi-hairline bg-quebi-bg p-4 text-quebi-fg-muted">
   <p className="text-base font-medium text-quebi-fg">Storage</p>
 </div>`,
-      note: "Same pixels today, and the only version that follows the theme. Note that text-white is a literal too: quebi has a Daylight and a Cinematic theme, and quebi-fg is what flips between them.",
+      note: "Same pixels today, and the only version that follows the theme. Note that text-white is a literal too: quebi has a light and a dark theme, and quebi-fg is what flips between them.",
     },
     {
       title: "The exception, and why it is one",

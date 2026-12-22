@@ -29,6 +29,7 @@ import { TableRowEditor, TableUnsavedBar } from "@/components/table-controls"
 import { ToastProvider, useToast } from "@/components/toast"
 import type { DataTableColumn, DataTableSelection } from "@/lib/data-table"
 import { isRowSelected } from "@/lib/data-table"
+import { I18nProvider } from "react-aria-components"
 import type { ComponentExample } from "./types"
 
 /* -------------------------------------------------------------------------- */
@@ -125,6 +126,14 @@ const productSchema = v.pipe(
  * metadata and takes whatever control you bind it to, so the table never learns
  * the name of a single variant and gains every one of them — present and future.
  */
+/**
+ * Money is formatted in `de-DE` on purpose. This site's provider is `en-DE` —
+ * English words, German numbers — and CLDR spells currency in `en-DE` the
+ * English way (`€1,234.00`), which would make a price the one figure on the
+ * page grouped differently from the rest.
+ */
+const MONEY_LOCALE = "de-DE"
+
 /** What `FormattedCurrency` renders, in the shape react-aria's NumberField takes. */
 const PRICE_FORMAT: Intl.NumberFormatOptions = {
   style: "currency",
@@ -154,20 +163,22 @@ const columns: DataTableColumn<Product>[] = [
     accessorKey: "price",
     align: "end",
     width: 130,
-    cell: ({ row }) => <FormattedCurrency value={row.price} />,
+    cell: ({ row }) => <FormattedCurrency value={row.price} locale={MONEY_LOCALE} />,
     // The format the cell renders, handed to the control that replaces it: an
-    // open cell reads €12.50 like the closed one did, rather than 12.5. It is
+    // open cell reads 12,50 € like the closed one did, rather than 12.5. It is
     // the one part of a cell's presentation the table cannot work out for
     // itself — the size, the alignment and the missing steppers are the cell's
     // doing, and no editor here names any of them. NumberField submits the
     // parsed number whatever it displays, so the schema is untouched.
     editor: ({ field, label }) => (
-      <ConformNumberField
-        field={field}
-        label={label}
-        step={0.5}
-        formatOptions={PRICE_FORMAT}
-      />
+      <I18nProvider locale={MONEY_LOCALE}>
+        <ConformNumberField
+          field={field}
+          label={label}
+          step={0.5}
+          formatOptions={PRICE_FORMAT}
+        />
+      </I18nProvider>
     ),
   },
   {

@@ -28,24 +28,24 @@ const Label = ({ children }: { children: React.ReactNode }) => (
 export const formattedDateExamples: ComponentExample[] = [
   {
     title: "Formats",
-    description: "Absolute formatting via the fallback format style (German locale).",
+    description: "Absolute formatting via the fallback format style. With no `locale` prop the locale is the nearest I18nProvider's — this site mounts `en-DE`, so the words are English and the order is day, month, year.",
     render: () => (
       <Stack>
         <div>
           <Label>Short: </Label>
-          <FormattedDate date={testDate} format="short" locale="de" />
+          <FormattedDate date={testDate} format="short" />
         </div>
         <div>
           <Label>Medium: </Label>
-          <FormattedDate date={testDate} format="medium" locale="de" />
+          <FormattedDate date={testDate} format="medium" />
         </div>
         <div>
           <Label>Long: </Label>
-          <FormattedDate date={testDate} format="long" locale="de" />
+          <FormattedDate date={testDate} format="long" />
         </div>
         <div>
           <Label>Full: </Label>
-          <FormattedDate date={testDate} format="full" locale="de" />
+          <FormattedDate date={testDate} format="full" />
         </div>
       </Stack>
     ),
@@ -57,11 +57,11 @@ export const formattedDateExamples: ComponentExample[] = [
       <Stack>
         <div>
           <Label>Date + short time: </Label>
-          <FormattedDate date={testDate} dateStyle="medium" timeStyle="short" locale="de" />
+          <FormattedDate date={testDate} dateStyle="medium" timeStyle="short" />
         </div>
         <div>
           <Label>Date + long time: </Label>
-          <FormattedDate date={testDate} dateStyle="long" timeStyle="long" locale="de" />
+          <FormattedDate date={testDate} dateStyle="long" timeStyle="long" />
         </div>
       </Stack>
     ),
@@ -73,22 +73,22 @@ export const formattedDateExamples: ComponentExample[] = [
       <Stack>
         <div>
           <Label>5 minutes ago: </Label>
-          <RelativeTime date={minutesBefore(5)} now={now} locale="de" />
+          <RelativeTime date={minutesBefore(5)} now={now} />
         </div>
         <div>
           <Label>2 hours from now: </Label>
-          <RelativeTime date={hoursAfter(2)} now={now} locale="de" />
+          <RelativeTime date={hoursAfter(2)} now={now} />
         </div>
         <div>
           <Label>3 days ago: </Label>
-          <RelativeTime date={daysBefore(3)} now={now} locale="de" />
+          <RelativeTime date={daysBefore(3)} now={now} />
         </div>
       </Stack>
     ),
   },
   {
     title: "Locales",
-    description: "The same date rendered across several locales.",
+    description: "The same date rendered across several locales. `locale` overrides the provider for one value — the only place on this page that passes it.",
     render: () => (
       <Stack>
         <div>
@@ -121,15 +121,15 @@ export const formattedDateExamples: ComponentExample[] = [
       <Stack>
         <div>
           <Label>ShortDate: </Label>
-          <ShortDate date={testDate} locale="de" />
+          <ShortDate date={testDate} />
         </div>
         <div>
           <Label>DateTime: </Label>
-          <DateTime date={testDate} locale="de" />
+          <DateTime date={testDate} />
         </div>
         <div>
           <Label>RelativeTime: </Label>
-          <RelativeTime date={hoursBefore(2)} now={now} locale="de" />
+          <RelativeTime date={hoursBefore(2)} now={now} />
         </div>
       </Stack>
     ),

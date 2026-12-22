@@ -10,7 +10,7 @@ import type { ComponentExample } from "./types"
  * A `CalendarDate` has no time of day and no time zone, so rendering one
  * through `Intl` means choosing both. `toString()` dodges the choice by
  * emitting the ISO 8601 wire format — which is what the reader sees sitting a
- * few pixels under a trigger that spells the same day `30.6.2026`.
+ * few pixels under a trigger that spells the same day `30/06/2026`.
  *
  * `FormattedDate` is the library's answer, and it formats in `Europe/Berlin`
  * unless told otherwise. So the date has to be *anchored* in that same zone:
@@ -46,7 +46,7 @@ export const datePickerExamples: ComponentExample[] = [
   {
     title: "Two digits",
     description:
-      "shouldForceLeadingZeros pads the day and month segments to two digits (30.06.2026 rather than the 30.6.2026 de-DE asks for). The year is unaffected, and the calendar overlay is unchanged.",
+      "shouldForceLeadingZeros pads the day and month segments to two digits whatever the locale would do — the 30.6.2026 de-DE asks for becomes 30.06.2026. This site's en-DE already pads (30/06/2026), so here the prop changes nothing you can see. The year is unaffected, and the calendar overlay is unchanged.",
     render: () => (
       <DatePicker
         className="max-w-xs"

@@ -15,15 +15,15 @@ export const formattedDateOgScene: OgScene = {
     <div className="flex w-96 flex-col gap-3 text-quebi-fg">
       <div className="flex items-baseline justify-between">
         <span className="quebi-eyebrow">long</span>
-        <FormattedDate date={WHEN} format="long" locale="de" />
+        <FormattedDate date={WHEN} format="long" />
       </div>
       <div className="flex items-baseline justify-between">
         <span className="quebi-eyebrow">date &amp; time</span>
-        <DateTime date={WHEN} locale="de" />
+        <DateTime date={WHEN} />
       </div>
       <div className="flex items-baseline justify-between">
         <span className="quebi-eyebrow">relative</span>
-        <RelativeTime date={WHEN} now={NOW} locale="de" />
+        <RelativeTime date={WHEN} now={NOW} />
       </div>
     </div>
   ),

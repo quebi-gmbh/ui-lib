@@ -43,6 +43,13 @@ export { exceptionPaths, firstSentence, grepGlob, scopeIncludes }
 const DEFAULT_BASE_URL = "https://ui-lib.quebi.de"
 
 /** Biome severities. A rule's declared severity is used verbatim — no clamping. */
+const COUNT_WORDS = ["Zero", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine", "Ten"]
+
+/** A count that opens a sentence: spelled out up to ten, since a sentence does not start with a numeral. */
+function capitalisedCount(n: number): string {
+  return COUNT_WORDS[n] ?? String(n)
+}
+
 export function severityOf(rule: RuleMeta): "error" | "warn" {
   return rule.severity === "error" ? "error" : "warn"
 }
@@ -522,7 +529,7 @@ export function buildRuleChecks(
     checks.push({
       tool: "biome",
       title: "Claiming an exception that is not a path",
-      description: `${judgementCalls.length === 1 ? "One exception on this rule is" : `${judgementCalls.length} exceptions on this rule are`} a judgement call, so ${judgementCalls.length === 1 ? "it" : "they"} cannot be a path. Biome's suppression syntax has a slot for the reason — fill it, because that note is what makes the carve-out reviewable instead of invisible.${pluginNote}`,
+      description: `${judgementCalls.length === 1 ? "One exception on this rule is" : `${capitalisedCount(judgementCalls.length)} exceptions on this rule are`} a judgement call, so ${judgementCalls.length === 1 ? "it" : "they"} cannot be a path. Biome's suppression syntax has a slot for the reason — fill it, because that note is what makes the carve-out reviewable instead of invisible.${pluginNote}`,
       language: "tsx",
       // The line form, because it is the one that works everywhere a violation
       // can be: above a call, an import, or a JSX attribute. Only directly
