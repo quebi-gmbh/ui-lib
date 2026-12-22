@@ -96,15 +96,33 @@ export function DateRangePickerTrigger({ className, ...props }: GroupProps) {
       )}
       {...props}
     >
-      <div className="flex flex-1 items-center">
-        <DateInput slot="start" bare className="w-fit pe-2" />
-        <span aria-hidden="true" className="block h-px w-2 shrink-0 bg-quebi-fg-subtle" />
-        <DateInput slot="end" bare className="w-fit px-2" />
+      {/*
+        `min-w-0` + `flex-wrap`: when the two dates do not fit on one line —
+        a phone, a narrow column, `shouldForceLeadingZeros` — the end date
+        wraps under the start one. Without them the segments' min-content
+        width pushed the calendar button past the box's clipped edge, and the
+        only way to open the picker went with it. The button is `shrink-0`
+        for the same reason: it is the part that must never be squeezed.
+
+        The dash travels with the start date, so a wrapped range reads
+        "start – / end" rather than leaving the dash to open the second line,
+        and the field's inline padding is the row's rather than each input's,
+        so a wrapped end date lines up under the start one. A bare
+        `DateInput`'s wrapper is `w-full`, which in a wrapping row would put
+        each date on a line of its own at every width; `w-auto` sizes it to
+        its segments.
+      */}
+      <div className="flex min-w-0 flex-1 flex-wrap items-center gap-x-2 ps-(--q-field-px) *:data-[slot=control]:w-auto">
+        <span className="flex items-center gap-2 *:data-[slot=control]:w-auto">
+          <DateInput slot="start" bare className="w-fit px-0" />
+          <span aria-hidden="true" className="block h-px w-2 shrink-0 bg-quebi-fg-subtle" />
+        </span>
+        <DateInput slot="end" bare className="w-fit ps-0 pe-2" />
       </div>
       <Button
         data-slot="date-picker-trigger"
         className={cn(
-          "inline-flex cursor-pointer items-center bg-transparent ps-3 pe-(--q-field-px) text-quebi-fg-subtle",
+          "inline-flex shrink-0 cursor-pointer items-center bg-transparent ps-3 pe-(--q-field-px) text-quebi-fg-subtle",
           "transition-colors duration-150 hover:text-quebi-fg",
           "outline-none focus-visible:text-quebi-fg focus-visible:ring-2 focus-visible:ring-quebi-focus focus-visible:ring-inset",
         )}
