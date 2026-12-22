@@ -69,6 +69,15 @@ function Sections({ sections }: { sections: Section[] }) {
   ))
 }
 
+// Beside the content when there is room for both, stacked above it when there is
+// not. The question is the width this layout was given, not the window's, so it
+// is a container query on the wrapper: under 42rem a 224px rail beside the text
+// would leave the text a column a few words wide. Stacked, the rail comes first
+// whichever side it sits on in the row — a contents list under the document it
+// lists is found after the reading is done.
+const ROW_CLASS = "flex flex-col gap-6 @2xl:flex-row @2xl:gap-8"
+const RAIL_CLASS = "w-full -order-1 @2xl:order-none @2xl:w-56 @2xl:shrink-0 @2xl:self-start"
+
 /** A document in its own scrolling panel: the rail measures against that panel, not the window. */
 function PanelDocument({
   sections,
@@ -89,19 +98,23 @@ function PanelDocument({
       scrollRoot={panel}
       offset={24}
       collapsible={collapsible}
-      className="w-56 shrink-0 self-start"
+      className={RAIL_CLASS}
     />
   )
   // The side is the order in the row — layout, not a prop of the rail.
   return (
-    <div className="flex w-full gap-8">
-      {side === "start" && rail}
-      <div className="h-96 min-w-0 flex-1">
-        <ScrollArea ref={panel} orientation="vertical" className="pe-2">
-          <Sections sections={sections} />
-        </ScrollArea>
+    <div className="@container w-full">
+      <div className={ROW_CLASS}>
+        {side === "start" && rail}
+        {/* `flex-1` only in the row: stacked, a zero flex-basis would beat
+            `h-96` and the panel would grow to the whole document. */}
+        <div className="h-96 min-w-0 @2xl:flex-1">
+          <ScrollArea ref={panel} orientation="vertical" className="pe-2">
+            <Sections sections={sections} />
+          </ScrollArea>
+        </div>
+        {side === "end" && rail}
       </div>
-      {side === "end" && rail}
     </div>
   )
 }
@@ -130,19 +143,22 @@ export const tableOfContentsExamples: ComponentExample[] = [
   {
     title: "Sticky rail",
     description:
-      "`sticky` pins the rail to the top of the page and bounds it to the viewport, so it stays beside the content as the window scrolls.",
+      "`sticky` pins the rail to the top of the page and bounds it to the viewport, so it stays beside the content as the window scrolls. Where the layout is too narrow for a rail beside the text, it stacks above it and stops pinning.",
     frame: "none",
     render: () => (
-      <div className="flex w-full gap-8">
-        <div className="min-w-0 flex-1">
-          <Sections sections={RAIL} />
+      <div className="@container w-full">
+        <div className={ROW_CLASS}>
+          <div className="min-w-0 flex-1">
+            <Sections sections={RAIL} />
+          </div>
+          <TableOfContents
+            items={toItems(RAIL)}
+            label="on this page"
+            sticky
+            // Stacked above the text, a pinned rail would sit over it.
+            className={`${RAIL_CLASS} @max-2xl:static @max-2xl:max-h-none`}
+          />
         </div>
-        <TableOfContents
-          items={toItems(RAIL)}
-          label="on this page"
-          sticky
-          className="w-56 shrink-0 self-start"
-        />
       </div>
     ),
   },

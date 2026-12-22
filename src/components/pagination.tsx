@@ -1,6 +1,6 @@
 "use client"
 
-import { createContext, use, useState } from "react"
+import { createContext, use, useCallback, useLayoutEffect, useRef, useState } from "react"
 import {
   Button as PressTarget,
   type ButtonProps as PressTargetProps,
@@ -173,14 +173,79 @@ const PaginationStack = ({ className, ref, ...props }: React.ComponentProps<"div
   />
 )
 
-const PaginationList = ({ className, ref, ...props }: React.ComponentProps<"ul">) => (
-  <ul
-    ref={ref}
-    data-slot="pagination-list"
-    className={cn("flex flex-wrap items-center justify-center gap-1", className)}
-    {...props}
-  />
-)
+/**
+ * How far a row that does not fit is folded, in order. Each step drops the
+ * targets that say least about where you are:
+ *
+ * - `siblings` — the gaps and every page but the current one and its two
+ *   neighbours: `|< < 7 8 9 > >|`.
+ * - `current` — the current page alone between the arrows.
+ * - `arrows` — the first/last arrows too, for a row narrower than five targets.
+ *
+ * A pager is one sequence, and a row that wraps breaks it in the middle — a `>`
+ * alone on the second line, or "1 … 7 8" above "9 … 24" — which reads as two
+ * pagers. So the row never wraps; it folds. The fold is measured, not guessed
+ * from a breakpoint: the same row is four targets in one pager and thirteen in
+ * another, and only the width it actually needs says when it stops fitting.
+ */
+const FOLDS = ["siblings", "current", "arrows"] as const
+
+const foldClasses = [
+  "data-[fold]:*:data-[slot=pagination-gap]:hidden",
+  // A far page that is not next to the current one, on either side.
+  "data-[fold=siblings]:[&>[data-page=far]:not([data-page=current]+*):not(:has(+[data-page=current]))]:hidden",
+  "data-[fold=current]:*:data-[page=far]:hidden data-[fold=arrows]:*:data-[page=far]:hidden",
+  "data-[fold=arrows]:*:data-edge:hidden",
+].join(" ")
+
+const PaginationList = ({ className, ref, children, ...props }: React.ComponentProps<"ul">) => {
+  const own = useRef<HTMLUListElement | null>(null)
+  const setRef = useCallback(
+    (node: HTMLUListElement | null) => {
+      own.current = node
+      if (typeof ref === "function") ref(node)
+      else if (ref) ref.current = node
+    },
+    [ref],
+  )
+
+  // Fold the row until it fits its frame. The attribute is written straight to
+  // the node rather than kept in state: the answer depends on a measurement
+  // taken *after* each step, and a render per step would paint the steps.
+  // React never sets `data-fold`, so it never resets it either.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: `children` is the trigger, not an input — a new window of pages needs a new measurement.
+  useLayoutEffect(() => {
+    const list = own.current
+    const frame = list?.parentElement
+    if (!list || !frame) return
+    const fit = () => {
+      delete list.dataset.fold
+      for (const fold of FOLDS) {
+        if (list.scrollWidth <= frame.clientWidth) return
+        list.dataset.fold = fold
+      }
+    }
+    fit()
+    if (typeof ResizeObserver === "undefined") return
+    // Both boxes: the frame narrows with the window, and the row widens on its
+    // own when a web font or a stylesheet lands after the first measurement.
+    const observer = new ResizeObserver(fit)
+    observer.observe(frame)
+    observer.observe(list)
+    return () => observer.disconnect()
+  }, [children])
+
+  return (
+    <ul
+      ref={setRef}
+      data-slot="pagination-list"
+      className={cn("flex flex-nowrap items-center justify-center gap-1", foldClasses, className)}
+      {...props}
+    >
+      {children}
+    </ul>
+  )
+}
 
 interface PaginationItemProps extends Omit<LinkProps, "children" | "className"> {
   className?: string
@@ -200,7 +265,10 @@ const PaginationItem = ({
 }: PaginationItemProps) => {
   const resolved = usePaginationSize(size)
   return (
-    <li>
+    // `data-page` is what `PaginationList` folds by when the row does not fit.
+    // The current page's neighbours are found by position, in CSS, so a
+    // hand-written row folds the same way with no extra prop.
+    <li data-page={isCurrent ? "current" : "far"}>
       <Target
         data-slot="pagination-item"
         // The page you are on is not somewhere to go, whichever way the target
@@ -250,7 +318,8 @@ const NavLink = ({
   const disabled = isDisabled ?? (href === undefined && onPress === undefined)
   const resolved = usePaginationSize(size)
   return (
-    <li>
+    // The first/last arrows are the last thing a folded row gives up.
+    <li data-edge={label === "first" || label === "last" ? "" : undefined}>
       <Target
         data-slot="pagination-item"
         aria-label={messages[label]}

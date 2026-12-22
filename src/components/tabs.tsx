@@ -47,7 +47,9 @@ export function Tabs({ className, ref, orientation = "horizontal", ...props }: T
         className={composeRenderProps(className, (className) =>
           cn(
             "group/tabs flex gap-4 self-start forced-color-adjust-none",
-            orientation === "vertical" ? "w-full flex-row" : "flex-col",
+            // Vertical, the root is a size container so the rail can drop its
+            // desktop width when the tabs are given a phone's.
+            orientation === "vertical" ? "@container w-full flex-row" : "flex-col",
             className,
           ),
         )}
@@ -70,8 +72,10 @@ export function TabList<T extends object>({ className, ref, ...props }: TabListP
         cn(
           "relative flex forced-color-adjust-none",
           orientation === "horizontal" && "flex-row gap-6 border-b border-quebi-hairline",
+          // The 224px rail is a desktop width. Under 28rem of tabs it would leave
+          // the panel a word per line, so the rail is only as wide as its labels.
           orientation === "vertical" &&
-            "min-w-56 shrink-0 flex-col items-start gap-y-2 border-s border-quebi-hairline",
+            "shrink-0 flex-col items-start gap-y-2 border-s border-quebi-hairline @md:min-w-56",
           className,
         ),
       )}

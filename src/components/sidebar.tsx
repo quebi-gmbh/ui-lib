@@ -719,7 +719,9 @@ const SidebarDisclosurePanel = ({ className, ...props }: DisclosurePanelProps) =
     >
       <div
         data-slot="sidebar-disclosure-panel-content"
-        className="col-span-full grid grid-cols-[auto_1fr] gap-y-0.5"
+        // A nested item's label starts under its trigger's label, not under the
+        // trigger's icon: p-2 + the icon + its gap — 5 + 3 below sm, 4 + 2 above.
+        className="col-span-full grid grid-cols-[auto_1fr] gap-y-0.5 **:data-[slot=sidebar-item]:ps-10 sm:**:data-[slot=sidebar-item]:ps-8"
       >
         {props.children}
       </div>
