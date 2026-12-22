@@ -15,6 +15,7 @@ import {
   rulesRegistry,
   whyLintNotInstructions,
 } from "@/registry/rules"
+import { InlineMarkdown } from "@/site/inline-markdown"
 
 export function meta() {
   return seo({
@@ -107,10 +108,10 @@ export default function Rules() {
             count={`${pad(rules.length)} rule${rules.length === 1 ? "" : "s"}`}
           />
           <p className="max-w-[60ch] font-display text-quebi-fg text-quebi-title">
-            {group.principle}
+            <InlineMarkdown>{group.principle}</InlineMarkdown>
           </p>
           <p className="mt-3 max-w-[60ch] text-quebi-body-s text-quebi-fg-muted">
-            {group.description}
+            <InlineMarkdown>{group.description}</InlineMarkdown>
           </p>
           <IndexLinkList
             className="mt-6"
@@ -118,7 +119,7 @@ export default function Rules() {
               to: `/rules/${rule.id}`,
               number: numberOf(rule.id),
               title: rule.title,
-              description: rule.summary,
+              description: <InlineMarkdown>{rule.summary}</InlineMarkdown>,
               meta: [rule.tier ? `tier ${rule.tier}` : null, rule.severity, rule.enforcement.kind]
                 .filter(Boolean)
                 .join(" · "),

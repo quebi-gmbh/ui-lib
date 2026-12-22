@@ -16,6 +16,7 @@ import { getRule, getRuleGroup, groupRules, severityIntent } from "@/registry/ru
 import type { RuleMeta } from "@/registry/rules/types"
 import { ruleChecks, ruleExampleHighlights } from "@/registry/rules/highlighted.generated"
 import type { Route } from "./+types/rules.$slug"
+import { InlineMarkdown } from "@/site/inline-markdown"
 
 export function loader({ params }: Route.LoaderArgs) {
   const rule = getRule(params.slug)
@@ -105,7 +106,9 @@ export default function RuleDetail({ loaderData }: Route.ComponentProps) {
           rule {ruleNumber(rule.id)} — {rule.tier ? `tier ${rule.tier}` : group?.title.toLowerCase()}
         </p>
         <h1 className="mt-3 font-display text-quebi-display-m text-quebi-fg">{rule.title}</h1>
-        <p className="mt-5 max-w-[60ch] text-quebi-body text-quebi-fg-muted">{rule.summary}</p>
+        <p className="mt-5 max-w-[60ch] text-quebi-body text-quebi-fg-muted">
+          <InlineMarkdown>{rule.summary}</InlineMarkdown>
+        </p>
         <div className="mt-5 flex flex-wrap items-center gap-1.5">
           <Badge intent={severityIntent(rule.severity)}>{rule.severity}</Badge>
           <Badge>{rule.enforcement.kind}</Badge>
@@ -114,7 +117,9 @@ export default function RuleDetail({ loaderData }: Route.ComponentProps) {
         {group ? (
           <div className="mt-quebi-8 max-w-[60ch] border-quebi-rule border-t pt-4">
             <p className="quebi-eyebrow">{group.title.toLowerCase()}</p>
-            <p className="mt-2 font-display text-quebi-fg text-quebi-title">{group.principle}</p>
+            <p className="mt-2 font-display text-quebi-fg text-quebi-title">
+              <InlineMarkdown>{group.principle}</InlineMarkdown>
+            </p>
           </div>
         ) : null}
       </header>
@@ -124,7 +129,7 @@ export default function RuleDetail({ loaderData }: Route.ComponentProps) {
           what this catches
         </h2>
         <Note intent="warning" className="mt-3">
-          {rule.failureMode}
+          <InlineMarkdown>{rule.failureMode}</InlineMarkdown>
         </Note>
       </section>
 
@@ -138,7 +143,7 @@ export default function RuleDetail({ loaderData }: Route.ComponentProps) {
               key={paragraph.slice(0, 48)}
               className="max-w-[60ch] text-quebi-body text-quebi-fg-muted"
             >
-              {paragraph}
+              <InlineMarkdown>{paragraph}</InlineMarkdown>
             </p>
           ))}
         </div>
@@ -168,13 +173,17 @@ export default function RuleDetail({ loaderData }: Route.ComponentProps) {
                         )}{" "}
                         <span className="text-quebi-fg-subtle">from {target.from}</span>
                         {target.when ? (
-                          <span className="block text-quebi-fg-muted">{target.when}</span>
+                          <span className="block text-quebi-fg-muted">
+                            <InlineMarkdown>{target.when}</InlineMarkdown>
+                          </span>
                         ) : null}
                       </li>
                     ))}
                   </ul>
                   {replacement.note ? (
-                    <p className="mt-2 text-quebi-fg-subtle">{replacement.note}</p>
+                    <p className="mt-2 text-quebi-fg-subtle">
+                      <InlineMarkdown>{replacement.note}</InlineMarkdown>
+                    </p>
                   ) : null}
                 </DescriptionDetails>
               </div>
@@ -212,7 +221,7 @@ export default function RuleDetail({ loaderData }: Route.ComponentProps) {
           </div>
           {rule.classPolicy.note ? (
             <p className="mt-4 max-w-[60ch] text-quebi-body-s text-quebi-fg-muted">
-              {rule.classPolicy.note}
+              <InlineMarkdown>{rule.classPolicy.note}</InlineMarkdown>
             </p>
           ) : null}
         </section>
@@ -250,7 +259,7 @@ export default function RuleDetail({ loaderData }: Route.ComponentProps) {
               </div>
               {example.note ? (
                 <p className="mt-3 max-w-[60ch] text-quebi-body-s text-quebi-fg-muted">
-                  {example.note}
+                  <InlineMarkdown>{example.note}</InlineMarkdown>
                 </p>
               ) : null}
             </article>
@@ -271,7 +280,7 @@ export default function RuleDetail({ loaderData }: Route.ComponentProps) {
           {rule.enforcement.note ? (
             <p className="mt-3 max-w-[60ch] text-quebi-body-s text-quebi-fg-muted">
               <span className="text-quebi-fg">What it will and will not catch: </span>
-              {rule.enforcement.note}
+              <InlineMarkdown>{rule.enforcement.note}</InlineMarkdown>
             </p>
           ) : null}
           <div className="mt-6 space-y-quebi-8">
@@ -287,7 +296,7 @@ export default function RuleDetail({ loaderData }: Route.ComponentProps) {
                   <Badge>{check.tool}</Badge>
                 </div>
                 <p className="mt-1 max-w-[60ch] text-quebi-body-s text-quebi-fg-muted">
-                  {check.description}
+                  <InlineMarkdown>{check.description}</InlineMarkdown>
                 </p>
                 <div className="mt-3">
                   <CodeBlock html={check.highlighted} code={check.code} />
@@ -327,7 +336,7 @@ export default function RuleDetail({ loaderData }: Route.ComponentProps) {
           ) : (
             rule.exceptions.map((exception) => (
               <Note key={exception.scope} intent="warning" title={exception.scope}>
-                {exception.reason}
+                <InlineMarkdown>{exception.reason}</InlineMarkdown>
               </Note>
             ))
           )}

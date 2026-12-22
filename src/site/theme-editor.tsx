@@ -29,6 +29,7 @@ import {
   TOKENS,
   type TokenSpec,
 } from "@/site/theme-import"
+import { InlineMarkdown } from "@/site/inline-markdown"
 
 const pad = (n: number) => String(n).padStart(2, "0")
 
@@ -276,14 +277,20 @@ export function Contract() {
             <p className="font-mono text-quebi-caption break-words text-quebi-fg-muted">
               {spec.names.map((n) => `--${n}`).join("  ")}
             </p>
-            {spec.probe && <p className="mt-1 text-quebi-caption text-quebi-fg-subtle">or: {spec.probe}</p>}
+            {spec.probe && <p className="mt-1 text-quebi-caption text-quebi-fg-subtle">
+                or: <InlineMarkdown>{spec.probe}</InlineMarkdown>
+              </p>}
           </div>
-          <p className="text-quebi-body-s text-quebi-fg-muted">{spec.role}</p>
+          <p className="text-quebi-body-s text-quebi-fg-muted">
+            <InlineMarkdown>{spec.role}</InlineMarkdown>
+          </p>
           <p className="text-quebi-caption text-quebi-fg-subtle">
             {spec.required ? (
               <span className="font-medium text-quebi-fg">required</span>
             ) : spec.fallback ? (
-              <>derived: {spec.fallback.note}</>
+              <>
+                derived: <InlineMarkdown>{spec.fallback.note}</InlineMarkdown>
+              </>
             ) : (
               <>
                 default <span className="font-mono">{defaultOf(spec, "light")}</span>

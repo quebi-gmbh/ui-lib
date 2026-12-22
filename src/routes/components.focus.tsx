@@ -11,6 +11,7 @@ import { cn } from "@/lib/utils"
 import { seo } from "@/lib/seo"
 import { type FocusVariant, type FocusVerdict, focusGroups } from "@/site/focus-catalog"
 import { ProseLink } from "@/site/prose-link"
+import { InlineMarkdown } from "@/site/inline-markdown"
 
 export function meta() {
   return seo({
@@ -160,7 +161,8 @@ function VariantTile({ variant, trigger, state, surface }: DemoFieldProps & { su
         {variant.css}
       </pre>
 
-      <Text className="text-quebi-body-s text-quebi-fg-muted">{variant.note}</Text>
+      <Text className="text-quebi-body-s text-quebi-fg-muted"><InlineMarkdown>{variant.note}</InlineMarkdown>
+      </Text>
       <Text className="mt-auto text-quebi-caption text-quebi-fg-subtle">{variant.verdictWhy}</Text>
     </Card>
   )

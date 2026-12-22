@@ -25,6 +25,7 @@ import { seo } from "@/lib/seo"
 import { cn } from "@/lib/utils"
 import type { ComponentExample, ComponentMeta, ComponentUsage } from "@/registry/types"
 import type { Route } from "./+types/components.$slug"
+import { InlineMarkdown } from "@/site/inline-markdown"
 
 export async function loader({ params }: Route.LoaderArgs) {
   const component = metaRegistry.find((c) => c.slug === params.slug)
@@ -212,7 +213,7 @@ function ExampleList({ examples }: { examples: ComponentExample[] }) {
           </h2>
           {example.description && (
             <p className="mt-2 max-w-[60ch] text-quebi-body-s text-quebi-fg-muted">
-              {example.description}
+              <InlineMarkdown>{example.description}</InlineMarkdown>
             </p>
           )}
           {/* One boundary per example, inside its frame. An example that
@@ -261,7 +262,7 @@ function AlternativeList({ examples }: { examples: ComponentExample[] }) {
           </h3>
           {example.description && (
             <p className="mt-2 max-w-[60ch] text-quebi-body-s text-quebi-fg-muted">
-              {example.description}
+              <InlineMarkdown>{example.description}</InlineMarkdown>
             </p>
           )}
           {/* min-w-0: a grid item defaults to its content's min width, so a
@@ -402,7 +403,7 @@ export default function ComponentDetail({ loaderData }: Route.ComponentProps) {
         <p className="quebi-eyebrow">component — {component.category.toLowerCase()}</p>
         <h1 className="mt-3 font-display text-quebi-display-l text-quebi-fg">{component.name}</h1>
         <p className="mt-5 max-w-[60ch] text-quebi-body text-quebi-fg-muted">
-          {component.description}
+          <InlineMarkdown>{component.description}</InlineMarkdown>
         </p>
         <ul className="mt-5 flex flex-wrap gap-1.5">
           {component.tags.map((tag) => (
