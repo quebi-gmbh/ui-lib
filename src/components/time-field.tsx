@@ -117,8 +117,15 @@ export function TimeInput({ className, bare = false, size: sizeProp, ...props }:
             // that is a segmented-field affordance, not a size. The variants
             // below still name a colour, because they are states rather than a
             // resting style, and a state has to outrank what was inherited.
+            //
+            // An empty segment is two dashes, and at `tracking-wider` (0.7px at
+            // 14px) the gap between them is under a pixel: depending on where
+            // the segment starts it rounds to one pixel or to none, so the same
+            // field read `--:—` at 1x. `tracking-widest` puts the gap over a
+            // pixel wherever it lands, so every empty segment draws the same.
             className={cn(
               "inline shrink-0 rounded-(--q-radius-mark) px-1 py-0.5 tracking-wider caret-transparent outline-0 type-literal:px-0",
+              "data-placeholder:tracking-widest",
               "data-placeholder:not-data-focused:text-quebi-fg-subtle",
               "focus:bg-quebi-signal focus:text-quebi-on-signal",
               "focus:data-invalid:bg-quebi-danger focus:data-invalid:text-quebi-on-action",

@@ -51,7 +51,7 @@ export const dateFieldExamples: ComponentExample[] = [
       <DateField defaultValue={parseDate("2026-06-30")} shouldForceLeadingZeros>
         <Label>Start date</Label>
         <DateInput />
-        <Description>Padded regardless of what the locale would do.</Description>
+        <Description>Always two digits.</Description>
       </DateField>
     ),
   },
@@ -68,6 +68,7 @@ export const dateFieldExamples: ComponentExample[] = [
   },
   {
     title: "Disabled",
+    description: "isDisabled dims the whole field and takes its segments out of the tab order.",
     render: () => (
       <DateField isDisabled defaultValue={parseDate("2026-06-30")}>
         <Label>Locked date</Label>
@@ -77,6 +78,8 @@ export const dateFieldExamples: ComponentExample[] = [
   },
   {
     title: "Controlled",
+    description:
+      "value and onChange hold the date in your state. The hint reads it back through FormattedDate in the short date style, which is the same day, month and year the segments show.",
     render: () => {
       const ControlledExample = () => {
         const [value, setValue] = useState<DateValue | null>(parseDate("2026-06-30"))
@@ -89,7 +92,7 @@ export const dateFieldExamples: ComponentExample[] = [
                 <FormattedDate
                   date={toZoned(value, DISPLAY_TIME_ZONE).toDate()}
                   timeZone={DISPLAY_TIME_ZONE}
-                  dateStyle="medium"
+                  dateStyle="short"
                 />
               ) : (
                 "No date selected"
