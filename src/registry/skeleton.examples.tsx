@@ -31,7 +31,7 @@ export const skeletonExamples: ComponentExample[] = [
     title: "Text lines",
     description: "Stack a few skeletons of varying width to suggest a paragraph.",
     render: () => (
-      <div className="flex flex-col gap-2.5">
+      <div className="flex w-full max-w-md flex-col gap-2.5">
         <Skeleton className="h-4 w-full" />
         <Skeleton className="h-4 w-[92%]" />
         <Skeleton className="h-4 w-[80%]" />
@@ -100,7 +100,7 @@ export const skeletonExamples: ComponentExample[] = [
     title: "Card",
     description: "A full card placeholder built from several skeletons.",
     render: () => (
-      <div className="w-72 border border-quebi-hairline p-4">
+      <div className="w-full max-w-72 border border-quebi-hairline p-4">
         <Skeleton className="mb-4 h-40 w-full" />
         <Skeleton className="mb-2 h-5 w-3/4" />
         <Skeleton soft className="mb-1.5 h-3 w-full" />
