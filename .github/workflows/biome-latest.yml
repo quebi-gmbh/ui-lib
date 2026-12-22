@@ -1,0 +1,47 @@
+name: Biome latest
+
+# The published GritQL plugins, loaded by the newest Biome on npm.
+#
+# CI runs the Biome in bun.lock, which is the right gate for a PR and the wrong
+# one for this question: Biome 2.5.13 stopped compiling two of these plugins,
+# a plugin that fails to load stops the whole `biome lint` run, and consumers
+# install the current release — so for weeks the people this repo publishes to
+# had no linting at all while every check here stayed green (task #251).
+#
+# This runs `tests/plugin-compile.test.ts` against `@biomejs/biome@latest` once
+# a week and on demand. It is a separate workflow, not a job in ci.yml, on
+# purpose: a Biome release is not something a PR did, so it must not turn every
+# open PR red, and `.github/rulesets/main.json` requires exactly the jobs ci.yml
+# defines (tests/repo-config.test.ts holds the two to each other). A red run
+# here means: bump Biome in package.json, and fix or rewrite whichever plugin
+# the failing test names before consumers find it.
+
+on:
+  schedule:
+    - cron: "17 6 * * 1"
+  workflow_dispatch:
+
+jobs:
+  plugins-compile:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+
+      - run: bun install --frozen-lockfile
+
+      - name: Install the newest Biome beside the locked one
+        run: |
+          mkdir -p "$RUNNER_TEMP/biome-latest"
+          cd "$RUNNER_TEMP/biome-latest"
+          bun init -y > /dev/null
+          bun add @biomejs/biome@latest
+          ./node_modules/.bin/biome --version
+
+      - name: Every plugin compiles under it
+        run: bun test tests/plugin-compile.test.ts
+        env:
+          BIOME_BIN: ${{ runner.temp }}/biome-latest/node_modules/.bin/biome

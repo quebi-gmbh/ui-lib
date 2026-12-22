@@ -3,6 +3,23 @@ import type { Selection } from "react-aria-components"
 import { TagField } from "@/components/tag-field"
 import type { ComponentExample } from "./types"
 
+const ControlledExample = () => {
+  const [value, setValue] = useState<Selection>(new Set(["alpha", "beta"]))
+  const count = value === "all" ? 0 : value.size
+  return (
+    <div className="flex w-80 flex-col gap-2">
+      <TagField
+        label="Channels"
+        value={value}
+        onChange={setValue}
+        placeholder="Add a channel…"
+        aria-label="Channels"
+      />
+      <p className="text-quebi-caption text-quebi-fg-subtle">{count} selected</p>
+    </div>
+  )
+}
+
 export const tagFieldExamples: ComponentExample[] = [
   {
     title: "Default",
@@ -97,24 +114,6 @@ export const tagFieldExamples: ComponentExample[] = [
   },
   {
     title: "Controlled",
-    render: () => {
-      const ControlledExample = () => {
-        const [value, setValue] = useState<Selection>(new Set(["alpha", "beta"]))
-        const count = value === "all" ? 0 : value.size
-        return (
-          <div className="flex w-80 flex-col gap-2">
-            <TagField
-              label="Channels"
-              value={value}
-              onChange={setValue}
-              placeholder="Add a channel…"
-              aria-label="Channels"
-            />
-            <p className="text-quebi-caption text-quebi-fg-subtle">{count} selected</p>
-          </div>
-        )
-      }
-      return <ControlledExample />
-    },
+    render: () => <ControlledExample />,
   },
 ]

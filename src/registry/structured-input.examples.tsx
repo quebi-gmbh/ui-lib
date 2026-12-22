@@ -34,34 +34,33 @@ function Row({ label, children }: { label: string; children: React.ReactNode }) 
   )
 }
 
+const IbanExample = () => {
+  const [value, setValue] = useState("DE89370400440532013000")
+  const format = iban("DE")
+  return (
+    <div className="flex flex-col items-start gap-3">
+      <StructuredInput
+        format={format}
+        size="sm"
+        value={value}
+        onChange={setValue}
+        aria-label="IBAN"
+      />
+      <p className="text-sm text-quebi-fg-muted">
+        {isValidStructured(format, value)
+          ? `Valid: ${formatValue(format, value)}`
+          : "Enter a German IBAN"}
+      </p>
+    </div>
+  )
+}
+
 export const structuredInputExamples: ComponentExample[] = [
   {
     title: "IBAN",
     description:
       "A German IBAN: DE is fixed, the check digits and the eighteen-digit BBAN follow in the groups of four it is printed in. Paste one with its spaces and they are stripped; change a digit and the mod-97 check turns the field red.",
-    render: () => {
-      const IbanExample = () => {
-        const [value, setValue] = useState("DE89370400440532013000")
-        const format = iban("DE")
-        return (
-          <div className="flex flex-col items-start gap-3">
-            <StructuredInput
-              format={format}
-              size="sm"
-              value={value}
-              onChange={setValue}
-              aria-label="IBAN"
-            />
-            <p className="text-sm text-quebi-fg-muted">
-              {isValidStructured(format, value)
-                ? `Valid: ${formatValue(format, value)}`
-                : "Enter a German IBAN"}
-            </p>
-          </div>
-        )
-      }
-      return <IbanExample />
-    },
+    render: () => <IbanExample />,
   },
   {
     title: "IBAN by country",

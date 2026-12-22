@@ -21,6 +21,27 @@ import type { ComponentExample } from "./types"
 const DISPLAY_TIME_ZONE = "Europe/Berlin"
 const TIME_ANCHOR = new CalendarDate(2026, 1, 1)
 
+const ControlledExample = () => {
+  const [value, setValue] = useState<TimeValue | null>(new Time(8, 0))
+  return (
+    <TimeField value={value} onChange={setValue} shouldForceLeadingZeros>
+      <Label>Wake-up time</Label>
+      <TimeInput />
+      <Description>
+        {value ? (
+          <FormattedDate
+            date={toZoned(toCalendarDateTime(TIME_ANCHOR, value), DISPLAY_TIME_ZONE).toDate()}
+            timeZone={DISPLAY_TIME_ZONE}
+            timeStyle="short"
+          />
+        ) : (
+          "No time selected"
+        )}
+      </Description>
+    </TimeField>
+  )
+}
+
 export const timeFieldExamples: ComponentExample[] = [
   {
     title: "Default",
@@ -75,28 +96,6 @@ export const timeFieldExamples: ComponentExample[] = [
     title: "Controlled",
     description:
       "value and onChange hold the time in your state, and the hint reads it back through FormattedDate. shouldForceLeadingZeros pads the hour segment to match: en-DE's segments would draw 8:00, its formatted time is 08:00.",
-    render: () => {
-      const ControlledExample = () => {
-        const [value, setValue] = useState<TimeValue | null>(new Time(8, 0))
-        return (
-          <TimeField value={value} onChange={setValue} shouldForceLeadingZeros>
-            <Label>Wake-up time</Label>
-            <TimeInput />
-            <Description>
-              {value ? (
-                <FormattedDate
-                  date={toZoned(toCalendarDateTime(TIME_ANCHOR, value), DISPLAY_TIME_ZONE).toDate()}
-                  timeZone={DISPLAY_TIME_ZONE}
-                  timeStyle="short"
-                />
-              ) : (
-                "No time selected"
-              )}
-            </Description>
-          </TimeField>
-        )
-      }
-      return <ControlledExample />
-    },
+    render: () => <ControlledExample />,
   },
 ]

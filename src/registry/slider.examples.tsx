@@ -9,6 +9,22 @@ import {
 } from "@/components/slider"
 import type { ComponentExample } from "./types"
 
+const ControlledExample = () => {
+  const [value, setValue] = useState(30)
+  return (
+    <Slider value={value} onChange={(v) => setValue(v as number)} className="w-full max-w-72">
+      <div className="flex items-center justify-between">
+        <Label className="text-sm text-quebi-fg">Opacity</Label>
+        <SliderOutput />
+      </div>
+      <SliderTrack>
+        <SliderFill />
+        <SliderThumb />
+      </SliderTrack>
+    </Slider>
+  )
+}
+
 export const sliderExamples: ComponentExample[] = [
   {
     title: "Default",
@@ -80,23 +96,6 @@ export const sliderExamples: ComponentExample[] = [
   {
     title: "Controlled",
     description: "value and onChange; the output beside the label reads the state back.",
-    render: () => {
-      const ControlledExample = () => {
-        const [value, setValue] = useState(30)
-        return (
-          <Slider value={value} onChange={(v) => setValue(v as number)} className="w-full max-w-72">
-            <div className="flex items-center justify-between">
-              <Label className="text-sm text-quebi-fg">Opacity</Label>
-              <SliderOutput />
-            </div>
-            <SliderTrack>
-              <SliderFill />
-              <SliderThumb />
-            </SliderTrack>
-          </Slider>
-        )
-      }
-      return <ControlledExample />
-    },
+    render: () => <ControlledExample />,
   },
 ]

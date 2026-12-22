@@ -23,6 +23,28 @@ const frameworks: Option[] = [
   { id: "astro", name: "Astro" },
 ]
 
+function Demo() {
+  const [selected, setSelected] = useState<Key[]>(["react"])
+  const labels = frameworks.filter((f) => selected.includes(f.id)).map((f) => f.name)
+  return (
+    <div className="w-full max-w-80 space-y-3">
+      <MultipleSelect
+        aria-label="Frameworks"
+        placeholder="Select frameworks"
+        value={selected}
+        onChange={setSelected}
+      >
+        <MultipleSelectContent items={frameworks}>
+          {(item) => <MultipleSelectItem id={item.id}>{item.name}</MultipleSelectItem>}
+        </MultipleSelectContent>
+      </MultipleSelect>
+      <p className="text-quebi-fg-muted text-sm">
+        Selected: {labels.length ? labels.join(", ") : "none"}
+      </p>
+    </div>
+  )
+}
+
 export const multipleSelectExamples: ComponentExample[] = [
   {
     title: "Default",
@@ -83,30 +105,7 @@ export const multipleSelectExamples: ComponentExample[] = [
   {
     title: "Controlled",
     description: "Drive selection from state; the live selection is shown below.",
-    render: () => {
-      function Demo() {
-        const [selected, setSelected] = useState<Key[]>(["react"])
-        const labels = frameworks.filter((f) => selected.includes(f.id)).map((f) => f.name)
-        return (
-          <div className="w-full max-w-80 space-y-3">
-            <MultipleSelect
-              aria-label="Frameworks"
-              placeholder="Select frameworks"
-              value={selected}
-              onChange={setSelected}
-            >
-              <MultipleSelectContent items={frameworks}>
-                {(item) => <MultipleSelectItem id={item.id}>{item.name}</MultipleSelectItem>}
-              </MultipleSelectContent>
-            </MultipleSelect>
-            <p className="text-quebi-fg-muted text-sm">
-              Selected: {labels.length ? labels.join(", ") : "none"}
-            </p>
-          </div>
-        )
-      }
-      return <Demo />
-    },
+    render: () => <Demo />,
   },
   {
     title: "Disabled",

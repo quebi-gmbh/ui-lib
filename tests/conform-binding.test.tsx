@@ -68,42 +68,44 @@ import { click, formOf, mount, unmountAll } from "./mount"
 // cleanup is registered per file rather than by the helper module.
 afterEach(unmountAll)
 
+/** A hand-rolled control on the future `useControl`, bound to a v1 field. */
+function BridgedControl({ field }: { field: FieldMetadata<string> }) {
+  const control = useControl({ defaultValue: field.initialValue as string | undefined })
+  return (
+    <>
+      <BaseControl
+        name={field.name}
+        form={field.formId}
+        ref={control.register}
+        defaultValue={control.defaultValue ?? ""}
+      />
+      <Button type="button" data-testid="set" onPress={() => control.change("banana")}>
+        set
+      </Button>
+      <span data-testid="value">{control.value ?? ""}</span>
+    </>
+  )
+}
+
+/** A v1 `useForm` with one field, rendered through `BridgedControl`. */
+function BridgeForm() {
+  const [form, fields] = useForm({ defaultValue: { fruit: "apple" } })
+  return (
+    <form id={form.id} onSubmit={form.onSubmit} noValidate>
+      <BridgedControl field={fields.fruit} />
+    </form>
+  )
+}
+
 describe("the v1 useForm <-> future useControl bridge", () => {
-  function Custom({ field }: { field: FieldMetadata<string> }) {
-    const control = useControl({ defaultValue: field.initialValue as string | undefined })
-    return (
-      <>
-        <BaseControl
-          name={field.name}
-          form={field.formId}
-          ref={control.register}
-          defaultValue={control.defaultValue ?? ""}
-        />
-        <Button type="button" data-testid="set" onPress={() => control.change("banana")}>
-          set
-        </Button>
-        <span data-testid="value">{control.value ?? ""}</span>
-      </>
-    )
-  }
-
-  function App() {
-    const [form, fields] = useForm({ defaultValue: { fruit: "apple" } })
-    return (
-      <form id={form.id} onSubmit={form.onSubmit} noValidate>
-        <Custom field={fields.fruit} />
-      </form>
-    )
-  }
-
   test("the control starts at the field's initial value, in the DOM and in FormData", async () => {
-    const container = await mount(<App />)
+    const container = await mount(<BridgeForm />)
     expect(new FormData(formOf(container)).get("fruit")).toBe("apple")
     expect(container.querySelector('[data-testid="value"]')?.textContent).toBe("apple")
   })
 
   test("control.change() reaches FormData", async () => {
-    const container = await mount(<App />)
+    const container = await mount(<BridgeForm />)
     await click(container, "set")
     expect(new FormData(formOf(container)).get("fruit")).toBe("banana")
     expect(container.querySelector('[data-testid="value"]')?.textContent).toBe("banana")
@@ -113,7 +115,7 @@ describe("the v1 useForm <-> future useControl bridge", () => {
     // This is the half that would break first if the two halves stopped
     // meeting in the DOM: v1's reset writes the element and bumps
     // data-conform, and the future observer is watching that attribute.
-    const container = await mount(<App />)
+    const container = await mount(<BridgeForm />)
     await click(container, "set")
     const form = formOf(container)
     await act(async () => {
@@ -124,31 +126,41 @@ describe("the v1 useForm <-> future useControl bridge", () => {
   })
 })
 
+function SpreadSwitch({ field }: { field: FieldMetadata<boolean> }) {
+  // The shape this rule set used to recommend for "a control that renders a
+  // real input". It type-checks, because JSX spread skips excess-property
+  // checking, and it is wrong.
+  // The rule set bans this shape (seed-toggles-with-default-selected), and it
+  // is rendered here on purpose: the two tests below measure what it costs.
+  // The plugin rules read tests/ (task #225), so the concession is named on
+  // the one node that needs it rather than in a table.
+  // biome-ignore lint/plugin/seed-toggles-with-default-selected: this is the banned spread, rendered so the tests below can measure the default and the required flag it drops.
+  return <Switch {...getInputProps(field, { type: "checkbox" })}>Notify me</Switch>
+}
+
+const withDefault = { notify: true }
+
+function SpreadSwitchForm() {
+  const [form, fields] = useForm({ defaultValue: withDefault })
+  return (
+    <form id={form.id} onSubmit={form.onSubmit} noValidate>
+      <SpreadSwitch field={fields.notify} />
+    </form>
+  )
+}
+
+function ConformSwitchForm() {
+  const [form, fields] = useForm({ defaultValue: withDefault })
+  return (
+    <form id={form.id} onSubmit={form.onSubmit} noValidate>
+      <ConformSwitch field={fields.notify} label="Notify me" />
+    </form>
+  )
+}
+
 describe("getInputProps is not spreadable onto a react-aria control", () => {
-  function Spread({ field }: { field: FieldMetadata<boolean> }) {
-    // The shape this rule set used to recommend for "a control that renders a
-    // real input". It type-checks, because JSX spread skips excess-property
-    // checking, and it is wrong.
-    // The rule set bans this shape (seed-toggles-with-default-selected), and it
-    // is rendered here on purpose: the two tests below measure what it costs.
-    // The plugin rules read tests/ (task #225), so the concession is named on
-    // the one node that needs it rather than in a table.
-    // biome-ignore lint/plugin/seed-toggles-with-default-selected: this is the banned spread, rendered so the tests below can measure the default and the required flag it drops.
-    return <Switch {...getInputProps(field, { type: "checkbox" })}>Notify me</Switch>
-  }
-
-  const withDefault = { notify: true }
-
   test("the spread silently loses the field's default — the switch renders off", async () => {
-    function App() {
-      const [form, fields] = useForm({ defaultValue: withDefault })
-      return (
-        <form id={form.id} onSubmit={form.onSubmit} noValidate>
-          <Spread field={fields.notify} />
-        </form>
-      )
-    }
-    const container = await mount(<App />)
+    const container = await mount(<SpreadSwitchForm />)
     const input = container.querySelector("input") as HTMLInputElement
     expect(input.checked).toBe(false)
     // Nothing in the DOM records the loss: no `required`, no `defaultChecked`.
@@ -156,20 +168,56 @@ describe("getInputProps is not spreadable onto a react-aria control", () => {
   })
 
   test("ConformSwitch names the props instead, and the default survives", async () => {
-    function App() {
-      const [form, fields] = useForm({ defaultValue: withDefault })
-      return (
-        <form id={form.id} onSubmit={form.onSubmit} noValidate>
-          <ConformSwitch field={fields.notify} label="Notify me" />
-        </form>
-      )
-    }
-    const container = await mount(<App />)
+    const container = await mount(<ConformSwitchForm />)
     const input = container.querySelector("input") as HTMLInputElement
     expect(input.checked).toBe(true)
     expect(new FormData(formOf(container)).get("notify")).toBe("on")
   })
 })
+
+/** ConformField with a required email, so a submit produces an error. */
+function RequiredEmailForm() {
+  const [form, fields] = useForm({
+    onValidate({ formData }) {
+      return parseWithValibot(formData, {
+        schema: v.object({ email: v.pipe(v.string("Required"), v.nonEmpty("Required")) }),
+      })
+    },
+  })
+  return (
+    <form id={form.id} onSubmit={form.onSubmit} noValidate>
+      <ConformField field={fields.email} label="Email" />
+      <Button type="submit" data-testid="submit">
+        go
+      </Button>
+    </form>
+  )
+}
+
+/** A switch that starts on, under a schema that rejects on. */
+function MaintenanceSwitchForm() {
+  const [form, fields] = useForm({
+    defaultValue: { maintenance: true },
+    onValidate({ formData }) {
+      return parseWithValibot(formData, {
+        schema: v.object({
+          maintenance: v.pipe(
+            v.boolean(),
+            v.check((value) => !value, "Turn maintenance off before saving"),
+          ),
+        }),
+      })
+    },
+  })
+  return (
+    <form id={form.id} onSubmit={form.onSubmit} noValidate>
+      <ConformSwitch field={fields.maintenance} label="Maintenance mode" />
+      <Button type="submit" data-testid="submit">
+        go
+      </Button>
+    </form>
+  )
+}
 
 describe("react-aria owns the ids inside its own fields", () => {
   test("react-aria follows an explicit id on a FieldError", async () => {
@@ -201,24 +249,7 @@ describe("react-aria owns the ids inside its own fields", () => {
   })
 
   test("ConformField's error message is the one its input points at", async () => {
-    function App() {
-      const [form, fields] = useForm({
-        onValidate({ formData }) {
-          return parseWithValibot(formData, {
-            schema: v.object({ email: v.pipe(v.string("Required"), v.nonEmpty("Required")) }),
-          })
-        },
-      })
-      return (
-        <form id={form.id} onSubmit={form.onSubmit} noValidate>
-          <ConformField field={fields.email} label="Email" />
-          <Button type="submit" data-testid="submit">
-            go
-          </Button>
-        </form>
-      )
-    }
-    const container = await mount(<App />)
+    const container = await mount(<RequiredEmailForm />)
     await click(container, "submit")
     const input = container.querySelector("input") as HTMLInputElement
     const message = container.querySelector("[slot=errorMessage]") as HTMLElement
@@ -237,30 +268,7 @@ describe("react-aria owns the ids inside its own fields", () => {
     // The switch starts on and the schema rejects that, rather than the more
     // natural "you must accept": an unchecked switch submits no value at all,
     // so that shape leaves Conform with no entry to attach a field error to.
-    function App() {
-      const [form, fields] = useForm({
-        defaultValue: { maintenance: true },
-        onValidate({ formData }) {
-          return parseWithValibot(formData, {
-            schema: v.object({
-              maintenance: v.pipe(
-                v.boolean(),
-                v.check((value) => !value, "Turn maintenance off before saving"),
-              ),
-            }),
-          })
-        },
-      })
-      return (
-        <form id={form.id} onSubmit={form.onSubmit} noValidate>
-          <ConformSwitch field={fields.maintenance} label="Maintenance mode" />
-          <Button type="submit" data-testid="submit">
-            go
-          </Button>
-        </form>
-      )
-    }
-    const container = await mount(<App />)
+    const container = await mount(<MaintenanceSwitchForm />)
     await click(container, "submit")
     const input = container.querySelector("input") as HTMLInputElement
     const message = container.querySelector("[slot=errorMessage]") as HTMLElement
@@ -270,6 +278,20 @@ describe("react-aria owns the ids inside its own fields", () => {
     expect(input).toHaveAccessibleDescription("Turn maintenance off before saving")
   })
 })
+
+/** One form, one field named `value`, rendered by whichever variant binds it. */
+function BoundValueForm<Value>({
+  renderField,
+}: {
+  renderField: (field: FieldMetadata<Value>) => React.ReactNode
+}) {
+  const [form, fields] = useForm<{ value: Value }>({})
+  return (
+    <form id={form.id} onSubmit={form.onSubmit} noValidate>
+      {renderField(fields.value)}
+    </form>
+  )
+}
 
 describe("the registered control stays focusable for Conform's focus-on-error", () => {
   // After a failed submit, Conform v1 focuses the first errored field with a
@@ -286,17 +308,10 @@ describe("the registered control stays focusable for Conform's focus-on-error", 
   // exactly what was wrong.
   /** One form, one field named `value`, whatever type the variant binds. */
   function bound<Value>(render: (field: FieldMetadata<Value>) => React.ReactNode) {
-    return function App() {
-      const [form, fields] = useForm<{ value: Value }>({})
-      return (
-        <form id={form.id} onSubmit={form.onSubmit} noValidate>
-          {render(fields.value)}
-        </form>
-      )
-    }
+    return <BoundValueForm<Value> renderField={render} />
   }
 
-  const variants: Array<[string, () => React.ReactElement]> = [
+  const variants: Array<[string, React.ReactElement]> = [
     ["conform-time-field", bound<string>((f) => <ConformTimeField field={f} label="Opens at" />)],
     [
       "conform-calendar",
@@ -340,9 +355,9 @@ describe("the registered control stays focusable for Conform's focus-on-error", 
     ],
   ]
 
-  for (const [slug, App] of variants) {
+  for (const [slug, app] of variants) {
     test(`${slug} hides its registered control with CSS, not with the attribute`, async () => {
-      const container = await mount(<App />)
+      const container = await mount(app)
       const registered = container.querySelector('[name="value"]') as HTMLElement
       expect(registered).not.toBeNull()
       // The three things a real browser reads before it agrees to focus it.
@@ -355,8 +370,9 @@ describe("the registered control stays focusable for Conform's focus-on-error", 
   }
 
   test("the forward lands on the visible control, not back on the registered one", async () => {
-    const App = bound<File>((f) => <ConformFileTrigger field={f} label="Avatar" />)
-    const container = await mount(<App />)
+    const container = await mount(
+      bound<File>((f) => <ConformFileTrigger field={f} label="Avatar" />),
+    )
     const registered = container.querySelector('[name="value"]') as HTMLElement
     // Exactly what @conform-to/dom v1 does to the first errored field.
     await act(async () => {
@@ -375,10 +391,9 @@ describe("the registered control stays focusable for Conform's focus-on-error", 
     // skips anything negative, which is what makes the listbox's own roving
     // tabindex — -1 on the container, 0 on the current option — resolve to the
     // option rather than to the wrapper.
-    const App = bound<string | string[]>((f) => (
-      <ConformColorSwatchPicker field={f} label="Colors" />
-    ))
-    const container = await mount(<App />)
+    const container = await mount(
+      bound<string | string[]>((f) => <ConformColorSwatchPicker field={f} label="Colors" />),
+    )
     const registered = container.querySelector('[name="value"]') as HTMLElement
     await act(async () => {
       registered.focus()

@@ -6,6 +6,15 @@ const Col = ({ children }: { children: React.ReactNode }) => (
   <div className="flex flex-col items-start gap-3">{children}</div>
 )
 
+const ControlledExample = () => {
+  const [selected, setSelected] = useState(true)
+  return (
+    <Switch isSelected={selected} onChange={setSelected}>
+      {selected ? "Notifications on" : "Notifications off"}
+    </Switch>
+  )
+}
+
 export const switchExamples: ComponentExample[] = [
   {
     title: "States",
@@ -29,16 +38,6 @@ export const switchExamples: ComponentExample[] = [
   {
     title: "Controlled",
     description: "isSelected and onChange; the label follows the state.",
-    render: () => {
-      const ControlledExample = () => {
-        const [selected, setSelected] = useState(true)
-        return (
-          <Switch isSelected={selected} onChange={setSelected}>
-            {selected ? "Notifications on" : "Notifications off"}
-          </Switch>
-        )
-      }
-      return <ControlledExample />
-    },
+    render: () => <ControlledExample />,
   },
 ]

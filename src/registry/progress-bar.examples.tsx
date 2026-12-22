@@ -7,6 +7,25 @@ import {
 } from "@/components/progress-bar"
 import type { ComponentExample } from "./types"
 
+const AnimatedExample = () => {
+  const [value, setValue] = useState(0)
+  useEffect(() => {
+    const id = setInterval(() => {
+      setValue((v) => (v >= 100 ? 0 : v + 10))
+    }, 700)
+    return () => clearInterval(id)
+  }, [])
+  return (
+    <ProgressBar value={value} aria-label="Syncing">
+      <ProgressBarHeader>
+        <span>Syncing</span>
+        <ProgressBarValue />
+      </ProgressBarHeader>
+      <ProgressBarTrack />
+    </ProgressBar>
+  )
+}
+
 export const progressBarExamples: ComponentExample[] = [
   {
     title: "Default",
@@ -45,26 +64,6 @@ export const progressBarExamples: ComponentExample[] = [
   {
     title: "Animated",
     description: "Value driven over time to show the fill transition.",
-    render: () => {
-      const AnimatedExample = () => {
-        const [value, setValue] = useState(0)
-        useEffect(() => {
-          const id = setInterval(() => {
-            setValue((v) => (v >= 100 ? 0 : v + 10))
-          }, 700)
-          return () => clearInterval(id)
-        }, [])
-        return (
-          <ProgressBar value={value} aria-label="Syncing">
-            <ProgressBarHeader>
-              <span>Syncing</span>
-              <ProgressBarValue />
-            </ProgressBarHeader>
-            <ProgressBarTrack />
-          </ProgressBar>
-        )
-      }
-      return <AnimatedExample />
-    },
+    render: () => <AnimatedExample />,
   },
 ]

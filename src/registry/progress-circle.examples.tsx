@@ -2,6 +2,17 @@ import { useEffect, useState } from "react"
 import { ProgressCircle } from "@/components/progress-circle"
 import type { ComponentExample } from "./types"
 
+const AnimatedExample = () => {
+  const [value, setValue] = useState(0)
+  useEffect(() => {
+    const id = setInterval(() => {
+      setValue((v) => (v >= 100 ? 0 : v + 5))
+    }, 300)
+    return () => clearInterval(id)
+  }, [])
+  return <ProgressCircle aria-label="Progress" value={value} className="size-10" />
+}
+
 export const progressCircleExamples: ComponentExample[] = [
   {
     title: "Values",
@@ -38,18 +49,6 @@ export const progressCircleExamples: ComponentExample[] = [
   {
     title: "Animated",
     description: "A value that climbs from 0 to 100 and loops.",
-    render: () => {
-      const AnimatedExample = () => {
-        const [value, setValue] = useState(0)
-        useEffect(() => {
-          const id = setInterval(() => {
-            setValue((v) => (v >= 100 ? 0 : v + 5))
-          }, 300)
-          return () => clearInterval(id)
-        }, [])
-        return <ProgressCircle aria-label="Progress" value={value} className="size-10" />
-      }
-      return <AnimatedExample />
-    },
+    render: () => <AnimatedExample />,
   },
 ]

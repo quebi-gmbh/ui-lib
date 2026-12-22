@@ -7,6 +7,21 @@ const Col = ({ children }: { children: React.ReactNode }) => (
   <div className="flex w-full max-w-xs flex-col items-stretch gap-3">{children}</div>
 )
 
+const ControlledExample = () => {
+  const [value, setValue] = useState("")
+  return (
+    <Col>
+      <Input
+        aria-label="Controlled"
+        placeholder="Type something"
+        value={value}
+        onChange={(e) => setValue(e.target.value)}
+      />
+      <p className="text-sm text-quebi-fg-muted">You typed: {value || "nothing yet"}</p>
+    </Col>
+  )
+}
+
 export const inputExamples: ComponentExample[] = [
   {
     title: "Default",
@@ -76,22 +91,6 @@ export const inputExamples: ComponentExample[] = [
   },
   {
     title: "Controlled",
-    render: () => {
-      const ControlledExample = () => {
-        const [value, setValue] = useState("")
-        return (
-          <Col>
-            <Input
-              aria-label="Controlled"
-              placeholder="Type something"
-              value={value}
-              onChange={(e) => setValue(e.target.value)}
-            />
-            <p className="text-sm text-quebi-fg-muted">You typed: {value || "nothing yet"}</p>
-          </Col>
-        )
-      }
-      return <ControlledExample />
-    },
+    render: () => <ControlledExample />,
   },
 ]

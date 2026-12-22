@@ -3,6 +3,16 @@ import { Description, FieldError, Label } from "@/components/field"
 import { NumberField, NumberInput } from "@/components/number-field"
 import type { ComponentExample } from "./types"
 
+const ControlledExample = () => {
+  const [value, setValue] = useState(8)
+  return (
+    <NumberField value={value} onChange={setValue} minValue={0} className="max-w-xs">
+      <Label>Value is {Number.isNaN(value) ? "—" : value}</Label>
+      <NumberInput />
+    </NumberField>
+  )
+}
+
 export const numberFieldExamples: ComponentExample[] = [
   {
     title: "Default",
@@ -117,17 +127,6 @@ export const numberFieldExamples: ComponentExample[] = [
   {
     title: "Controlled",
     description: "value and onChange; the label reads the value back as you type or step.",
-    render: () => {
-      const ControlledExample = () => {
-        const [value, setValue] = useState(8)
-        return (
-          <NumberField value={value} onChange={setValue} minValue={0} className="max-w-xs">
-            <Label>Value is {Number.isNaN(value) ? "—" : value}</Label>
-            <NumberInput />
-          </NumberField>
-        )
-      }
-      return <ControlledExample />
-    },
+    render: () => <ControlledExample />,
   },
 ]

@@ -112,23 +112,23 @@ describe("SteadyWidth reserves every string the slot can hold", () => {
   })
 })
 
-describe("useSteadyWidth keeps the widest width it has held", () => {
-  const Probe = ({ shape, text }: { shape: string; text: string }) => {
-    const { ref, style } = useSteadyWidth<HTMLSpanElement>(shape)
-    return (
-      <span data-testid="probe" ref={ref} style={style} className="truncate">
-        {text}
-      </span>
-    )
-  }
+const SteadyWidthProbe = ({ shape, text }: { shape: string; text: string }) => {
+  const { ref, style } = useSteadyWidth<HTMLSpanElement>(shape)
+  return (
+    <span data-testid="probe" ref={ref} style={style} className="truncate">
+      {text}
+    </span>
+  )
+}
 
+describe("useSteadyWidth keeps the widest width it has held", () => {
   const probe = () => screen.getByTestId("probe")
 
   test("it reserves a pixel more than it measured", () => {
     stubScrollWidth()
     widths.set("Donnerstag, 24. September 2026", 260)
 
-    render(<Probe shape="day|de-DE|" text="Donnerstag, 24. September 2026" />)
+    render(<SteadyWidthProbe shape="day|de-DE|" text="Donnerstag, 24. September 2026" />)
 
     // The pixel is the rounding, not generosity: see the fractional case below.
     expect(probe().style.width).toBe("261px")
@@ -139,8 +139,10 @@ describe("useSteadyWidth keeps the widest width it has held", () => {
     widths.set("Donnerstag, 24. September 2026", 260)
     widths.set("Fr, 2.10.2026", 90)
 
-    const { rerender } = render(<Probe shape="day|de-DE|" text="Donnerstag, 24. September 2026" />)
-    rerender(<Probe shape="day|de-DE|" text="Fr, 2.10.2026" />)
+    const { rerender } = render(
+      <SteadyWidthProbe shape="day|de-DE|" text="Donnerstag, 24. September 2026" />,
+    )
+    rerender(<SteadyWidthProbe shape="day|de-DE|" text="Fr, 2.10.2026" />)
 
     // The point of the whole exercise: `Today` and the forward chevron are
     // still where the reader left them.
@@ -152,13 +154,13 @@ describe("useSteadyWidth keeps the widest width it has held", () => {
     widths.set("September 2026", 140)
     widths.set("Donnerstag, 24. September 2026", 260)
 
-    const { rerender } = render(<Probe shape="day|de-DE|" text="September 2026" />)
+    const { rerender } = render(<SteadyWidthProbe shape="day|de-DE|" text="September 2026" />)
     expect(probe().style.width).toBe("141px")
 
-    rerender(<Probe shape="day|de-DE|" text="Donnerstag, 24. September 2026" />)
+    rerender(<SteadyWidthProbe shape="day|de-DE|" text="Donnerstag, 24. September 2026" />)
     expect(probe().style.width).toBe("261px")
 
-    rerender(<Probe shape="day|de-DE|" text="September 2026" />)
+    rerender(<SteadyWidthProbe shape="day|de-DE|" text="September 2026" />)
     expect(probe().style.width).toBe("261px")
   })
 
@@ -167,8 +169,10 @@ describe("useSteadyWidth keeps the widest width it has held", () => {
     widths.set("Donnerstag, 24. September 2026", 260)
     widths.set("2026", 40)
 
-    const { rerender } = render(<Probe shape="day|de-DE|" text="Donnerstag, 24. September 2026" />)
-    rerender(<Probe shape="year|de-DE|" text="2026" />)
+    const { rerender } = render(
+      <SteadyWidthProbe shape="day|de-DE|" text="Donnerstag, 24. September 2026" />,
+    )
+    rerender(<SteadyWidthProbe shape="year|de-DE|" text="2026" />)
 
     // A year is four characters. Holding 260px open for it would be the same
     // defect wearing the other face.
@@ -183,15 +187,15 @@ describe("useSteadyWidth keeps the widest width it has held", () => {
     // nothing else on the row asking for the space (comment on /month-view).
     widths.set("September 2026", 115.2)
 
-    const { rerender } = render(<Probe shape="month|de-DE|" text="September 2026" />)
+    const { rerender } = render(<SteadyWidthProbe shape="month|de-DE|" text="September 2026" />)
     expect(probe().style.width).toBe("116px")
 
     // And the pixel of slack does not compound. The measurement is taken with
     // the reservation lifted, so a second pass reads the same 115 rather than
     // the 116 it wrote — reading through the box is what would make this 117,
     // then 118, for as long as the component renders.
-    rerender(<Probe shape="month|de-DE|" text="September 2026" />)
-    rerender(<Probe shape="month|de-DE|" text="September 2026" />)
+    rerender(<SteadyWidthProbe shape="month|de-DE|" text="September 2026" />)
+    rerender(<SteadyWidthProbe shape="month|de-DE|" text="September 2026" />)
     expect(probe().style.width).toBe("116px")
   })
 
@@ -209,7 +213,7 @@ describe("useSteadyWidth keeps the widest width it has held", () => {
       // The share image's case: the fallback face is 90px wide where Outfit
       // is 75.
       widths.set("März 2024", 90)
-      render(<Probe shape="month|de-DE|" text="März 2024" />)
+      render(<SteadyWidthProbe shape="month|de-DE|" text="März 2024" />)
       expect(probe().style.width).toBe("91px")
 
       widths.set("März 2024", 75)
@@ -229,13 +233,26 @@ describe("useSteadyWidth keeps the widest width it has held", () => {
   test("an unmeasurable box reserves nothing at all", () => {
     stubScrollWidth()
 
-    render(<Probe shape="day|de-DE|" text="Donnerstag, 24. September 2026" />)
+    render(<SteadyWidthProbe shape="day|de-DE|" text="Donnerstag, 24. September 2026" />)
 
     // No layout engine, no reservation — and so the prerender and the first
     // client render agree on a bare element.
     expect(probe().getAttribute("style")).toBeNull()
   })
 })
+
+const ViewSwitchingToolbar = () => {
+  const [view, setView] = useState("day")
+  return (
+    <CalendarToolbar
+      label="24. September 2026"
+      view={view}
+      views={["day", "week", "month", "timeline"]}
+      viewVariant="menu"
+      onViewChange={setView}
+    />
+  )
+}
 
 describe("the calendar toolbar holds its date bar still", () => {
   const date = new CalendarDate(2026, 9, 24)
@@ -278,19 +295,7 @@ describe("the calendar toolbar holds its date bar still", () => {
   test("the collapsed view trigger is as wide as its longest view", async () => {
     const user = userEvent.setup()
 
-    const Switching = () => {
-      const [view, setView] = useState("day")
-      return (
-        <CalendarToolbar
-          label="24. September 2026"
-          view={view}
-          views={["day", "week", "month", "timeline"]}
-          viewVariant="menu"
-          onViewChange={setView}
-        />
-      )
-    }
-    render(<Switching />)
+    render(<ViewSwitchingToolbar />)
 
     const trigger = screen.getByRole("button", { name: "Calendar view: Day" })
     const sizers = Array.from(trigger.querySelectorAll("[data-slot=steady-width] > *"))

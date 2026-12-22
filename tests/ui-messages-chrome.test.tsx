@@ -88,6 +88,24 @@ const ΕΙΚΟΝΕΣ = [
   { id: "β", src: "data:image/gif;base64,R0lGODlhAQABAAAAACw=" },
 ]
 
+/** Asks one question as it mounts, so the dialog useConfirm draws is on screen. */
+function Ερώτηση() {
+  const confirm = useConfirm()
+  useEffect(() => {
+    void confirm("Διαγραφή;")
+  }, [confirm])
+  return null
+}
+
+/** Raises one toast that stays, so its region and dismiss button are on screen. */
+function Ειδοποίηση() {
+  const toast = useToast()
+  useEffect(() => {
+    toast.success("Αποθηκεύτηκε", { description: "Όλα καλά", duration: 0 })
+  }, [toast])
+  return null
+}
+
 describe("UiMessages: chrome, overlays and display components", () => {
   test("CommandMenu — dialog, search, esc key, no results", async () => {
     const user = userEvent.setup()
@@ -125,13 +143,6 @@ describe("UiMessages: chrome, overlays and display components", () => {
   })
 
   test("Toast — region and dismiss", async () => {
-    function Ειδοποίηση() {
-      const toast = useToast()
-      useEffect(() => {
-        toast.success("Αποθηκεύτηκε", { description: "Όλα καλά", duration: 0 })
-      }, [toast])
-      return null
-    }
     render(
       <Localized>
         <ToastProvider>
@@ -324,13 +335,6 @@ describe("UiMessages: chrome, overlays and display components", () => {
     expectNoEnglish("alert dialog")
     unmount()
 
-    function Ερώτηση() {
-      const confirm = useConfirm()
-      useEffect(() => {
-        void confirm("Διαγραφή;")
-      }, [confirm])
-      return null
-    }
     render(
       <Localized>
         <ConfirmProvider>

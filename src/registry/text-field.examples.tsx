@@ -4,6 +4,17 @@ import { Input } from "@/components/input"
 import { TextField } from "@/components/text-field"
 import type { ComponentExample } from "./types"
 
+const ControlledExample = () => {
+  const [value, setValue] = useState("")
+  return (
+    <TextField className="w-full max-w-64" value={value} onChange={setValue}>
+      <Label>Name</Label>
+      <Input placeholder="Type your name" />
+      <Description>{value ? `Hello, ${value}!` : "Start typing…"}</Description>
+    </TextField>
+  )
+}
+
 export const textFieldExamples: ComponentExample[] = [
   {
     title: "Default",
@@ -39,18 +50,6 @@ export const textFieldExamples: ComponentExample[] = [
   },
   {
     title: "Controlled",
-    render: () => {
-      const ControlledExample = () => {
-        const [value, setValue] = useState("")
-        return (
-          <TextField className="w-full max-w-64" value={value} onChange={setValue}>
-            <Label>Name</Label>
-            <Input placeholder="Type your name" />
-            <Description>{value ? `Hello, ${value}!` : "Start typing…"}</Description>
-          </TextField>
-        )
-      }
-      return <ControlledExample />
-    },
+    render: () => <ControlledExample />,
   },
 ]

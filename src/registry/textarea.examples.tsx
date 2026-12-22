@@ -6,6 +6,21 @@ const Col = ({ children }: { children: React.ReactNode }) => (
   <div className="flex w-full max-w-sm flex-col items-start gap-3">{children}</div>
 )
 
+const ControlledExample = () => {
+  const [value, setValue] = useState("")
+  return (
+    <Col>
+      <Textarea
+        aria-label="Bio"
+        placeholder="Tell us about yourself…"
+        value={value}
+        onChange={(e) => setValue(e.target.value)}
+      />
+      <span className="text-quebi-caption text-quebi-fg-subtle">{value.length} characters</span>
+    </Col>
+  )
+}
+
 export const textareaExamples: ComponentExample[] = [
   {
     title: "Default",
@@ -38,22 +53,6 @@ export const textareaExamples: ComponentExample[] = [
   {
     title: "Controlled",
     description: "Tracks its value and shows a live character count.",
-    render: () => {
-      const ControlledExample = () => {
-        const [value, setValue] = useState("")
-        return (
-          <Col>
-            <Textarea
-              aria-label="Bio"
-              placeholder="Tell us about yourself…"
-              value={value}
-              onChange={(e) => setValue(e.target.value)}
-            />
-            <span className="text-quebi-caption text-quebi-fg-subtle">{value.length} characters</span>
-          </Col>
-        )
-      }
-      return <ControlledExample />
-    },
+    render: () => <ControlledExample />,
   },
 ]

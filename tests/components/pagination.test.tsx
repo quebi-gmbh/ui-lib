@@ -114,18 +114,20 @@ describe("a pager whose pages are not addresses", () => {
   })
 })
 
+/** A pager that moves the page from outside the jump field as well as from it. */
+function JumpFieldHarness() {
+  const [page, setPage] = useState(1)
+  return (
+    <>
+      <Button onPress={() => setPage(page + 1)}>Elsewhere</Button>
+      <PaginationJump page={page} pageCount={15} onJump={setPage} />
+    </>
+  )
+}
+
 describe("the jump field", () => {
   test("it follows the page it is told about, instead of the one it mounted on", async () => {
-    function Harness() {
-      const [page, setPage] = useState(1)
-      return (
-        <>
-          <Button onPress={() => setPage(page + 1)}>Elsewhere</Button>
-          <PaginationJump page={page} pageCount={15} onJump={setPage} />
-        </>
-      )
-    }
-    render(<Harness />)
+    render(<JumpFieldHarness />)
 
     const field = screen.getByRole("textbox", { name: "Go to page" })
     expect(field).toHaveValue("1")
@@ -177,41 +179,41 @@ describe("the seam between the jump field and go", () => {
   })
 })
 
-describe("the row a press does not move", () => {
-  const Row = ({ page }: { page: number }) => (
-    <Pagination>
-      <PaginationList>
-        <PaginationPrevious onPress={() => {}} />
-        {pageItems(page, 24).map((item, index) => {
-          // biome-ignore lint/suspicious/noArrayIndexKey: a position is all a gap is.
-          if (item === "gap") return <PaginationGap key={`gap-${index}`} />
-          return (
-            <PaginationItem key={item} isCurrent={item === page} onPress={() => {}}>
-              {item + 1}
-            </PaginationItem>
-          )
-        })}
-        <PaginationNext onPress={() => {}} />
-      </PaginationList>
-    </Pagination>
-  )
+const TruncatedRow = ({ page }: { page: number }) => (
+  <Pagination>
+    <PaginationList>
+      <PaginationPrevious onPress={() => {}} />
+      {pageItems(page, 24).map((item, index) => {
+        // biome-ignore lint/suspicious/noArrayIndexKey: a position is all a gap is.
+        if (item === "gap") return <PaginationGap key={`gap-${index}`} />
+        return (
+          <PaginationItem key={item} isCurrent={item === page} onPress={() => {}}>
+            {item + 1}
+          </PaginationItem>
+        )
+      })}
+      <PaginationNext onPress={() => {}} />
+    </PaginationList>
+  </Pagination>
+)
 
+describe("the row a press does not move", () => {
   test("every page of a truncated range draws the same number of slots", () => {
-    const { container, rerender } = render(<Row page={0} />)
+    const { container, rerender } = render(<TruncatedRow page={0} />)
     const slots = () => container.querySelectorAll("li").length
     // Two arrows and the seven-slot window, on the first page …
     expect(slots()).toBe(9)
     // … in the middle of the range, where the band has room either side and the
     // row is three pages between two gaps …
-    rerender(<Row page={12} />)
+    rerender(<TruncatedRow page={12} />)
     expect(slots()).toBe(9)
     // … and on the last, where the band is clipped the other way.
-    rerender(<Row page={23} />)
+    rerender(<TruncatedRow page={23} />)
     expect(slots()).toBe(9)
   })
 
   test("the slots the ends would have lost hold pages instead", () => {
-    render(<Row page={0} />)
+    render(<TruncatedRow page={0} />)
     // Page 1 of 24 has no page 0 to its left, so the band grows the other way:
     // the three slots the row would otherwise drop are pages 3, 4 and 5, and
     // every one of them is a target a reader can press or hear.
@@ -229,7 +231,7 @@ describe("the row a press does not move", () => {
   })
 
   test("the last page grows its band the other way", () => {
-    render(<Row page={23} />)
+    render(<TruncatedRow page={23} />)
     expect(screen.getAllByRole("button").map((target) => target.textContent)).toEqual([
       "",
       "1",

@@ -422,23 +422,23 @@ describe("guarded modes", () => {
   })
 })
 
-describe("bound to a form", () => {
-  const Agenda = () => {
-    const [form, fields] = useForm<{ agenda: string }>({})
-    return (
-      <form id={form.id} onSubmit={form.onSubmit} noValidate>
-        <ConformDaySchedule
-          field={fields.agenda}
-          label="Agenda"
-          defaultSpans={WORKDAY}
-          timeLabels="editable"
-        />
-      </form>
-    )
-  }
+const ConformAgenda = () => {
+  const [form, fields] = useForm<{ agenda: string }>({})
+  return (
+    <form id={form.id} onSubmit={form.onSubmit} noValidate>
+      <ConformDaySchedule
+        field={fields.agenda}
+        label="Agenda"
+        defaultSpans={WORKDAY}
+        timeLabels="editable"
+      />
+    </form>
+  )
+}
 
+describe("bound to a form", () => {
   test("a typed time round-trips through the serialized spans", () => {
-    const { container } = render(<Agenda />)
+    const { container } = render(<ConformAgenda />)
     const registered = container.querySelector<HTMLInputElement>('input[name="agenda"]')
     if (!registered) throw new Error("no registered control")
     expect(JSON.parse(registered.value)).toEqual(WORKDAY)

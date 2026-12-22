@@ -6,6 +6,15 @@ const Col = ({ children }: { children: React.ReactNode }) => (
   <div className="flex flex-col items-start gap-3">{children}</div>
 )
 
+const ControlledExample = () => {
+  const [selected, setSelected] = useState(true)
+  return (
+    <Checkbox isSelected={selected} onChange={setSelected}>
+      {selected ? "On" : "Off"}
+    </Checkbox>
+  )
+}
+
 export const checkboxExamples: ComponentExample[] = [
   {
     title: "States",
@@ -36,16 +45,6 @@ export const checkboxExamples: ComponentExample[] = [
   },
   {
     title: "Controlled",
-    render: () => {
-      const ControlledExample = () => {
-        const [selected, setSelected] = useState(true)
-        return (
-          <Checkbox isSelected={selected} onChange={setSelected}>
-            {selected ? "On" : "Off"}
-          </Checkbox>
-        )
-      }
-      return <ControlledExample />
-    },
+    render: () => <ControlledExample />,
   },
 ]
