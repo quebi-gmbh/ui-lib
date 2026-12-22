@@ -45,6 +45,7 @@ import {
   toColumnDefs,
   withTiebreak,
 } from "@/lib/data-table"
+import { useUiMessages } from "@/lib/messages"
 
 /**
  * Server Table — quebi design system
@@ -380,6 +381,8 @@ export function ServerTable<T extends RowData>({
   noResultsMessage,
   className,
 }: ServerTableProps<T>) {
+  const messages = useUiMessages("table")
+  const filterMessages = useUiMessages("filter")
   const [internalQuery, setInternalQuery] = useState<DataTableQuery>({
     ...emptyQuery,
     ...defaultQuery,
@@ -528,14 +531,14 @@ export function ServerTable<T extends RowData>({
               // toolbar ends up two heights tall.
               <Button intent="outline" size={CHROME_SIZE} onPress={() => onExport(query)}>
                 <ArrowDownToLine data-slot="icon" aria-hidden="true" />
-                Export
+                {messages.export}
               </Button>
             )}
             {onRefresh && (
               <Button
                 intent="ghost"
                 size={CHROME_ICON_SIZE}
-                aria-label="Refresh"
+                aria-label={messages.refresh}
                 onPress={onRefresh}
               >
                 <RotateCcw data-slot="icon" aria-hidden="true" />
@@ -548,7 +551,7 @@ export function ServerTable<T extends RowData>({
           <TableSearch
             value={query.search}
             onChange={(search) => pushQuery({ ...query, search, page: 0, cursor: null })}
-            placeholder="Search…"
+            placeholder={messages.searchPlaceholder}
           />
         )}
       </TableToolbar>
@@ -564,6 +567,7 @@ export function ServerTable<T extends RowData>({
             condition.variant ?? table.getColumn(condition.fieldId)?.columnDef.meta?.filterVariant,
             condition.value,
             condition.operator,
+            filterMessages,
           ),
         }))}
         onClear={(columnId) => setFilter(columnId, undefined)}

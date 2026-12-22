@@ -57,6 +57,7 @@ import {
   toSortDescriptor,
 } from "@/lib/data-table"
 import { FieldSizeContext, type FieldSizing } from "@/lib/field-size"
+import { useUiMessages } from "@/lib/messages"
 import { cn } from "@/lib/utils"
 
 /**
@@ -634,8 +635,8 @@ export function TableShell<T extends RowData>({
   isLoading,
   isRefreshing,
   hasQuery,
-  emptyMessage = "No records yet.",
-  noResultsMessage = "No rows match your filters.",
+  emptyMessage,
+  noResultsMessage,
   error,
   onRetry,
   onLoadMore,
@@ -644,6 +645,7 @@ export function TableShell<T extends RowData>({
   showFooter,
   className,
 }: TableShellProps<T>) {
+  const messages = useUiMessages("table")
   const { additive, handlers } = useSortModifier()
   // Which column's filter popover is open, so that applying a filter can shut
   // it. Uncontrolled overlays cannot be closed from their own content, and a
@@ -784,7 +786,7 @@ export function TableShell<T extends RowData>({
               <Button
                 intent="ghost"
                 size="sq-xs"
-                aria-label={row.getIsExpanded?.() ? "Collapse row" : "Expand row"}
+                aria-label={row.getIsExpanded?.() ? messages.collapseRow : messages.expandRow}
                 onPress={() => row.toggleExpanded?.()}
                 className="-my-1 shrink-0"
               >
@@ -1045,7 +1047,10 @@ export function TableShell<T extends RowData>({
                   intent="ghost"
                   size="sq-xs"
                   isCircle
-                  aria-label={isFiltered ? `Filter ${meta?.label} (active)` : `Filter ${meta?.label}`}
+                  aria-label={messages.filterColumn({
+                    column: String(meta?.label ?? column.id),
+                    isActive: isFiltered,
+                  })}
                   className={cn("relative", isFiltered && "text-quebi-fg")}
                 >
                   <Filter data-slot="icon" aria-hidden="true" />
@@ -1132,7 +1137,7 @@ export function TableShell<T extends RowData>({
                   as something other than the blank one at the end of the row;
                   it is hidden because the controls underneath already say what
                   they do and a header over them would only repeat it. */}
-              <span className="sr-only">Actions</span>
+              <span className="sr-only">{messages.actions}</span>
             </TableColumn>
           ) : null
         }
@@ -1157,7 +1162,7 @@ export function TableShell<T extends RowData>({
                 {onRetry && (
                   <Button intent="outline" size="xs" onPress={onRetry}>
                     <RotateCcw data-slot="icon" aria-hidden="true" />
-                    Try again
+                    {messages.tryAgain}
                   </Button>
                 )}
               </>
@@ -1166,7 +1171,9 @@ export function TableShell<T extends RowData>({
               // dataset is a state of the world, an empty result is a state of
               // the filters — and only one of them has a next step.
               <p className="text-quebi-body-s text-quebi-fg-muted">
-                {hasQuery ? noResultsMessage : emptyMessage}
+                {hasQuery
+                  ? (noResultsMessage ?? messages.noResults)
+                  : (emptyMessage ?? messages.empty)}
               </p>
             )}
           </div>
@@ -1196,7 +1203,7 @@ export function TableShell<T extends RowData>({
           >
             <div className="flex items-center justify-center gap-2 py-3 text-quebi-caption text-quebi-fg-subtle">
               <Loader2 className="size-4 animate-spin" aria-hidden="true" />
-              Loading more…
+              {messages.loadingMore}
             </div>
           </TableLoadMoreItem>
         )}
@@ -1234,7 +1241,7 @@ export function TableShell<T extends RowData>({
         // nothing to look at, when in fact there is — it is just one query old.
         <span className="pointer-events-none absolute end-3 top-3 inline-flex items-center gap-1.5 rounded-full bg-quebi-raised px-2.5 py-1 text-quebi-caption text-quebi-fg-muted">
           <Loader2 className="size-3.5 animate-spin" aria-hidden="true" />
-          Refreshing…
+          {messages.refreshing}
         </span>
       )}
       {showFooter && <ShellFooter table={table} leafHeaders={leafHeaders} />}
@@ -1270,6 +1277,7 @@ function ColumnMenu<T extends RowData>({ column, onSort, allowGrouping }: Column
   const canGroup = Boolean(allowGrouping) && column.getCanGroup?.()
   const canPin = column.getCanPin?.()
   const canHide = column.getCanHide?.()
+  const messages = useUiMessages("table")
   if (!canSort && !canGroup && !canPin && !canHide) return null
   return (
     <Menu>
@@ -1281,7 +1289,9 @@ function ColumnMenu<T extends RowData>({ column, onSort, allowGrouping }: Column
         whose whole surface is the press target, this is a button.
       */}
       <MenuTrigger
-        aria-label={`Options for ${column.columnDef.meta?.label ?? column.id}`}
+        aria-label={messages.columnOptions({
+          column: String(column.columnDef.meta?.label ?? column.id),
+        })}
         className="p-0.5 text-quebi-fg-subtle transition-colors duration-150 hover:text-quebi-fg"
       >
         <EllipsisVertical data-slot="icon" aria-hidden="true" className="size-3.5" />
@@ -1317,23 +1327,23 @@ function ColumnMenu<T extends RowData>({ column, onSort, allowGrouping }: Column
           }
         }}
       >
-        {canSort && <MenuItem id="asc">Sort ascending</MenuItem>}
-        {canSort && <MenuItem id="desc">Sort descending</MenuItem>}
-        {canSort && <MenuItem id="clear-sort">Clear sort</MenuItem>}
+        {canSort && <MenuItem id="asc">{messages.sortAscending}</MenuItem>}
+        {canSort && <MenuItem id="desc">{messages.sortDescending}</MenuItem>}
+        {canSort && <MenuItem id="clear-sort">{messages.clearSort}</MenuItem>}
         {canGroup && (
           <MenuItem id="group">
-            {column.getIsGrouped?.() ? "Ungroup" : "Group by this column"}
+            {column.getIsGrouped?.() ? messages.ungroup : messages.groupByColumn}
           </MenuItem>
         )}
-        {canPin && <MenuItem id="pin-start">Pin to start</MenuItem>}
-        {canPin && <MenuItem id="pin-end">Pin to end</MenuItem>}
+        {canPin && <MenuItem id="pin-start">{messages.pinToStart}</MenuItem>}
+        {canPin && <MenuItem id="pin-end">{messages.pinToEnd}</MenuItem>}
         {canPin && column.getIsPinned?.() && (
           <MenuItem id="unpin">
             <PinOff data-slot="icon" aria-hidden="true" />
-            Unpin
+            {messages.unpin}
           </MenuItem>
         )}
-        {canHide && <MenuItem id="hide">Hide column</MenuItem>}
+        {canHide && <MenuItem id="hide">{messages.hideColumn}</MenuItem>}
       </MenuContent>
     </Menu>
   )

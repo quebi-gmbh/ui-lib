@@ -32,6 +32,7 @@ import {
 } from "react-aria-components"
 import { Checkbox } from "@/components/checkbox"
 import { IconTile } from "@/components/icon-tile"
+import { useUiMessages } from "@/lib/messages"
 import { cn } from "@/lib/utils"
 
 /**
@@ -153,23 +154,26 @@ const ColumnResizer = ({ className, ...props }: ColumnResizerProps) => (
   </ColumnResizerPrimitive>
 )
 
-const TableBody = <T extends object>({ renderEmptyState, ...props }: TableBodyProps<T>) => (
-  <TableBodyPrimitive
-    data-slot="table-body"
-    renderEmptyState={(state) => (
-      <>
-        {renderEmptyState ? (
-          renderEmptyState(state)
-        ) : (
-          <div className="flex min-h-56 items-center justify-center sm:min-h-96">
-            <span className="text-quebi-body-s text-quebi-fg-muted">No records found.</span>
-          </div>
-        )}
-      </>
-    )}
-    {...props}
-  />
-)
+const TableBody = <T extends object>({ renderEmptyState, ...props }: TableBodyProps<T>) => {
+  const messages = useUiMessages("table")
+  return (
+    <TableBodyPrimitive
+      data-slot="table-body"
+      renderEmptyState={(state) => (
+        <>
+          {renderEmptyState ? (
+            renderEmptyState(state)
+          ) : (
+            <div className="flex min-h-56 items-center justify-center sm:min-h-96">
+              <span className="text-quebi-body-s text-quebi-fg-muted">{messages.noRecordsFound}</span>
+            </div>
+          )}
+        </>
+      )}
+      {...props}
+    />
+  )
+}
 
 interface TableColumnProps extends ColumnProps {
   isResizable?: boolean

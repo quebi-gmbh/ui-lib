@@ -13,9 +13,29 @@ import {
   PaginationStack,
 } from "@/components/pagination"
 import { pageItems, pageRange } from "@/lib/data-table"
+import { type UiMessagesInput, UiMessagesProvider } from "@/lib/messages"
 import type { ComponentExample } from "./types"
 
 const PAGE_SIZE = 20
+
+/**
+ * The pager's words in German. A module-level constant, so the provider sees the
+ * same catalogue on every render; in an app it sits at the root, once, with
+ * every namespace the app translates — this one only needs `pagination`.
+ */
+const germanPager: UiMessagesInput = {
+  pagination: {
+    label: "Seitennavigation",
+    first: "Erste Seite",
+    previous: "Vorherige Seite",
+    next: "Nächste Seite",
+    last: "Letzte Seite",
+    goToPage: "Gehe zu Seite",
+    go: "los",
+    enterPage: "Seitenzahl eingeben",
+    enterPageBetween: ({ last }) => `Eine Seite zwischen 1 und ${last} eingeben`,
+  },
+}
 const TOTAL = 248
 
 /**
@@ -155,6 +175,28 @@ export const paginationExamples: ComponentExample[] = [
           <PaginationLast href="#" />
         </PaginationList>
       </Pagination>
+    ),
+  },
+  {
+    title: "In another language",
+    description:
+      "Every word the pager says by itself — the landmark, the four arrows, the jump field and its error — comes from UiMessagesProvider, set once at the root. A message with a number in it is a function, so the sentence is the translation's.",
+    render: () => (
+      <UiMessagesProvider messages={germanPager}>
+        <Pagination>
+          <PaginationList>
+            <PaginationFirst href="#" />
+            <PaginationPrevious href="#" />
+            <PaginationItem href="#" isCurrent>
+              1
+            </PaginationItem>
+            <PaginationItem href="#">2</PaginationItem>
+            <PaginationNext href="#" />
+            <PaginationLast href="#" />
+          </PaginationList>
+          <PaginationJump page={1} pageCount={2} onJump={() => {}} />
+        </Pagination>
+      </UiMessagesProvider>
     ),
   },
   {

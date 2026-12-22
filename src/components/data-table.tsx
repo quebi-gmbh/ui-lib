@@ -53,6 +53,7 @@ import {
   toCsv,
   writeView,
 } from "@/lib/data-table"
+import { useUiMessages } from "@/lib/messages"
 
 /**
  * Data Table — quebi design system
@@ -283,6 +284,8 @@ export function DataTable<T extends RowData>({
   noResultsMessage,
   className,
 }: DataTableProps<T>) {
+  const messages = useUiMessages("table")
+  const filterMessages = useUiMessages("filter")
   const columnDefs = useMemo(() => toColumnDefs(columns), [columns])
   const saved = useMemo(() => (storageKey ? readView(storageKey) : undefined), [storageKey])
 
@@ -542,6 +545,7 @@ export function DataTable<T extends RowData>({
         column?.columnDef.meta?.filterVariant,
         condition.value,
         condition.operator,
+        filterMessages,
       ),
     }
   })
@@ -663,11 +667,11 @@ export function DataTable<T extends RowData>({
                 {/* MenuTrigger already renders the button; taking the look
                     from buttonStyles is what keeps it from nesting one. */}
                 <MenuTrigger
-                  aria-label="Export"
+                  aria-label={messages.export}
                   className={buttonStyles({ intent: "outline", size: CHROME_SIZE })}
                 >
                   <ArrowDownToLine data-slot="icon" aria-hidden="true" />
-                  Export
+                  {messages.export}
                 </MenuTrigger>
                 <MenuContent
                   placement="bottom end"
@@ -676,11 +680,11 @@ export function DataTable<T extends RowData>({
                     else exportCsv(key === "visible" ? "visible" : "all")
                   }}
                 >
-                  <MenuItem id="visible">Visible columns, this page</MenuItem>
-                  <MenuItem id="all">All columns, every filtered row</MenuItem>
+                  <MenuItem id="visible">{messages.exportVisible}</MenuItem>
+                  <MenuItem id="all">{messages.exportAll}</MenuItem>
                   <MenuItem id="copy">
                     <Copy data-slot="icon" aria-hidden="true" />
-                    Copy selection
+                    {messages.copySelection}
                   </MenuItem>
                 </MenuContent>
               </Menu>
@@ -689,7 +693,7 @@ export function DataTable<T extends RowData>({
               <Button
                 intent="ghost"
                 size={CHROME_ICON_SIZE}
-                aria-label="Refresh"
+                aria-label={messages.refresh}
                 onPress={onRefresh}
               >
                 <RotateCcw data-slot="icon" aria-hidden="true" />
@@ -705,7 +709,7 @@ export function DataTable<T extends RowData>({
               onGlobalFilterChange ? onGlobalFilterChange(value) : table.setGlobalFilter(value)
             }
             label={undefined}
-            placeholder="Search all columns…"
+            placeholder={messages.searchAllColumnsPlaceholder}
           />
         )}
       </TableToolbar>
@@ -780,11 +784,12 @@ function DataTableCards<T extends RowData>({
   getRowKey,
   rowActions,
 }: DataTableCardsProps<T>) {
+  const messages = useUiMessages("table")
   const columns = [...table.getVisibleLeafColumns()].sort(
     (a, b) => (a.columnDef.meta?.priority ?? 0) - (b.columnDef.meta?.priority ?? 0),
   )
   if (rows.length === 0) {
-    return <p className="py-8 text-center text-quebi-body-s text-quebi-fg-muted">No rows.</p>
+    return <p className="py-8 text-center text-quebi-body-s text-quebi-fg-muted">{messages.noRows}</p>
   }
   return (
     <ul className="flex flex-col gap-2">
