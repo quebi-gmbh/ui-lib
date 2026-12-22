@@ -10,6 +10,7 @@ import {
   useState,
 } from "react"
 import { createPortal } from "react-dom"
+import { useUiMessages } from "@/lib/messages"
 import { cn, tv } from "@/lib/utils"
 import { Button } from "react-aria-components"
 
@@ -189,6 +190,7 @@ const positionStyles: Record<ToastPosition, string> = {
 
 function ToastItem({ toast, onDismiss }: { toast: ToastRecord; onDismiss: (id: string) => void }) {
   const Icon = iconMap[toast.intent]
+  const messages = useUiMessages("toast")
 
   useEffect(() => {
     if (!toast.duration) return
@@ -206,7 +208,7 @@ function ToastItem({ toast, onDismiss }: { toast: ToastRecord; onDismiss: (id: s
         {toast.description && <div className="mt-1">{toast.description}</div>}
       </div>
       <Button
-        aria-label="Dismiss notification"
+        aria-label={messages.dismiss}
         onPress={() => onDismiss(toast.id)}
         className={cn(
           "-mr-1 -mt-1 shrink-0 cursor-pointer rounded-(--q-radius-mark) p-1 text-quebi-on-overlay/70",
@@ -236,6 +238,7 @@ export function ToastProvider({
   duration = 4000,
 }: ToastProviderProps) {
   const [toasts, setToasts] = useState<ToastRecord[]>([])
+  const messages = useUiMessages("toast")
   const mounted = useRef(false)
 
   useEffect(() => {
@@ -282,7 +285,7 @@ export function ToastProvider({
           // A named <section> is the region landmark, so the role is the
           // element rather than an attribute on a div.
           <section
-            aria-label="Notifications"
+            aria-label={messages.region}
             className={cn(
               "pointer-events-none fixed z-50 flex w-full max-w-sm flex-col gap-3 p-4",
               isTop ? "flex-col" : "flex-col-reverse",

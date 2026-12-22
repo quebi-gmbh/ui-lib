@@ -4,6 +4,8 @@ import { ChevronLeft, ChevronRight, ImageIcon, ZoomIn } from "lucide-react"
 import { useState } from "react"
 import { SCROLL_EDGE_FADE, useScrollEdges } from "@/lib/scroll-edges"
 import { cn } from "@/lib/utils"
+import { useUiMessages } from "@/lib/messages"
+import { useFormatNumber } from "@/components/formatted-number"
 import { ModalContent } from "@/components/modal"
 import { Button } from "react-aria-components"
 
@@ -40,6 +42,8 @@ export function Gallery({ items, className, emptyState }: GalleryProps) {
   // The thumbnail strip scrolls sideways; at phone width the fifth thumbnail
   // stopped at the edge and read as the last one.
   const thumbnailEdges = useScrollEdges<HTMLUListElement>()
+  const messages = useUiMessages("gallery")
+  const formatNumber = useFormatNumber()
 
   if (items.length === 0) {
     return (
@@ -71,7 +75,7 @@ export function Gallery({ items, className, emptyState }: GalleryProps) {
   return (
     <div data-slot="gallery" className={cn("flex flex-col gap-2", className)}>
       <Button
-        aria-label="Enlarge image"
+        aria-label={messages.enlarge}
         onPress={() => setLightboxOpen(true)}
         className="group relative flex aspect-[4/3] w-full cursor-zoom-in items-center justify-center overflow-hidden rounded-(--q-radius-surface) border border-quebi-hairline bg-quebi-bg outline-hidden data-[focus-visible]:ring-2 data-[focus-visible]:ring-quebi-focus data-[focus-visible]:ring-offset-2 data-[focus-visible]:ring-offset-quebi-bg"
       >
@@ -100,7 +104,10 @@ export function Gallery({ items, className, emptyState }: GalleryProps) {
           {items.map((item, index) => (
             <li key={item.id}>
               <Button
-                aria-label={item.alt || `Image ${index + 1}`}
+                aria-label={
+                  item.alt ||
+                  messages.thumbnail({ count: index + 1, countText: formatNumber(index + 1) })
+                }
                 aria-current={index === activeIndex}
                 onPress={() => setSelectedIndex(index)}
                 className={cn(
@@ -128,7 +135,7 @@ export function Gallery({ items, className, emptyState }: GalleryProps) {
         isOpen={lightboxOpen}
         onOpenChange={setLightboxOpen}
         size="4xl"
-        aria-label={active.alt ?? "Image"}
+        aria-label={active.alt ?? messages.lightbox}
         className="p-0!"
       >
         {/* biome-ignore lint/a11y/noStaticElementInteractions: the Dialog owns
@@ -153,14 +160,14 @@ export function Gallery({ items, className, emptyState }: GalleryProps) {
           {hasMultiple && (
             <>
               <Button
-                aria-label="Previous image"
+                aria-label={messages.previous}
                 onPress={() => step(-1)}
                 className="absolute start-2 rounded-(--q-radius-control) border border-quebi-hairline bg-quebi-bg p-2 text-quebi-fg-muted outline-hidden transition-colors duration-150 hover:bg-quebi-raised hover:text-quebi-fg data-[focus-visible]:ring-2 data-[focus-visible]:ring-quebi-focus data-[focus-visible]:ring-offset-2 data-[focus-visible]:ring-offset-quebi-bg"
               >
                 <ChevronLeft className="size-6" aria-hidden />
               </Button>
               <Button
-                aria-label="Next image"
+                aria-label={messages.next}
                 onPress={() => step(1)}
                 className="absolute end-2 rounded-(--q-radius-control) border border-quebi-hairline bg-quebi-bg p-2 text-quebi-fg-muted outline-hidden transition-colors duration-150 hover:bg-quebi-raised hover:text-quebi-fg data-[focus-visible]:ring-2 data-[focus-visible]:ring-quebi-focus data-[focus-visible]:ring-offset-2 data-[focus-visible]:ring-offset-quebi-bg"
               >

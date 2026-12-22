@@ -76,6 +76,22 @@ const samples: Samples = {
   numberField: {},
   searchField: {},
   // @merge-anchor samples calendar
+  commandMenu: {},
+  toast: {},
+  carousel: {},
+  gallery: {
+    thumbnail: count(),
+  },
+  sidebar: {},
+  navbar: {},
+  tableOfContents: {},
+  quickActions: {},
+  stepper: {},
+  typingIndicator: {},
+  loader: {},
+  snippet: {},
+  statusDot: {},
+  alertDialog: {},
   // @merge-anchor samples chrome
   // @merge-anchor samples picker
   pinboard: {

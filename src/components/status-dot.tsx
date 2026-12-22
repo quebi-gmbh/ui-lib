@@ -1,4 +1,7 @@
+"use client"
+
 import type { ReactNode } from "react"
+import { useUiMessages } from "@/lib/messages"
 import { cn } from "@/lib/utils"
 
 /**
@@ -57,15 +60,6 @@ const TONES: Record<StatusDotTone, string> = {
   unknown: "border border-quebi-fg-subtle bg-transparent",
 }
 
-/** The fallback text. A dot with no `children` still says this much. */
-const TONE_LABELS: Record<StatusDotTone, string> = {
-  online: "Online",
-  idle: "Idle",
-  busy: "Busy",
-  offline: "Offline",
-  unknown: "Unknown",
-}
-
 const SIZES: Record<StatusDotSize, string> = {
   sm: "size-1.5",
   md: "size-2",
@@ -89,7 +83,9 @@ export function StatusDot({
   className,
   ...props
 }: StatusDotProps) {
-  const text = children ?? TONE_LABELS[tone]
+  // The fallback text, one word per tone: a dot with no `children` still says this much.
+  const toneLabels = useUiMessages("statusDot")
+  const text = children ?? toneLabels[tone]
 
   return (
     <span

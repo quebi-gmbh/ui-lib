@@ -38,6 +38,7 @@ import {
   type MenuSectionProps,
   MenuSeparator,
 } from "@/components/menu"
+import { useUiMessages } from "@/lib/messages"
 import { cn } from "@/lib/utils"
 
 /**
@@ -98,6 +99,7 @@ const CommandMenu = ({
   shortcut,
   ...props
 }: CommandMenuProps) => {
+  const messages = useUiMessages("commandMenu")
   const { contains } = useFilter({ sensitivity: "base" })
   const filter = (textValue: string, inputValue: string) => contains(textValue, inputValue)
   useEffect(() => {
@@ -140,7 +142,7 @@ const CommandMenu = ({
             )}
           >
             <Dialog
-              aria-label={props["aria-label"] ?? "Command Menu"}
+              aria-label={props["aria-label"] ?? messages.label}
               className="flex max-h-[inherit] flex-col overflow-clip outline-hidden"
             >
               <Autocomplete filter={filter} {...props} />
@@ -161,9 +163,10 @@ const CommandMenuSearch = ({ className, placeholder, ...props }: CommandMenuSear
   const state = use(OverlayTriggerStateContext)
   if (!state) throw new Error("CommandMenuSearch must be used within a CommandMenu")
   const { isPending, escapeButton } = useCommandMenu()
+  const messages = useUiMessages("commandMenu")
   return (
     <SearchField
-      aria-label="Quick search"
+      aria-label={messages.searchLabel}
       autoFocus
       className={cn("flex w-full items-center px-2.5 py-1", className)}
       {...props}
@@ -177,7 +180,7 @@ const CommandMenuSearch = ({ className, placeholder, ...props }: CommandMenuSear
         />
       )}
       <Input
-        placeholder={placeholder ?? "Search…"}
+        placeholder={placeholder ?? messages.searchPlaceholder}
         className="w-full min-w-0 bg-transparent px-2.5 py-2 text-base text-quebi-fg placeholder-quebi-fg-subtle outline-hidden focus:outline-hidden sm:px-2 sm:py-1.5 sm:text-sm [&::-ms-reveal]:hidden [&::-webkit-search-cancel-button]:hidden"
       />
       {escapeButton && (
@@ -185,7 +188,7 @@ const CommandMenuSearch = ({ className, placeholder, ...props }: CommandMenuSear
           onPress={() => state?.close()}
           className="hidden cursor-default rounded-(--q-radius-mark) border border-quebi-hairline font-mono text-quebi-fg-subtle transition-colors duration-150 hover:bg-quebi-raised hover:text-quebi-fg lg:inline lg:px-1.5 lg:py-0.5 lg:text-xs"
         >
-          esc
+          {messages.escape}
         </Button>
       )}
     </SearchField>
@@ -251,14 +254,20 @@ const CommandMenuDescription = ({ className, ...props }: CommandMenuDescriptionP
   )
 }
 
+/** The list's empty state: a component of its own so it can read the catalogue. */
+const CommandMenuEmpty = () => {
+  const messages = useUiMessages("commandMenu")
+  return (
+    <div className="col-span-full p-4 text-center text-quebi-fg-muted text-sm">
+      {messages.noResults}
+    </div>
+  )
+}
+
 const renderer: CollectionRenderer = {
   CollectionRoot(props) {
     if (props.collection.size === 0) {
-      return (
-        <div className="col-span-full p-4 text-center text-quebi-fg-muted text-sm">
-          No results found.
-        </div>
-      )
+      return <CommandMenuEmpty />
     }
     return <DefaultCollectionRenderer.CollectionRoot {...props} />
   },

@@ -4,6 +4,7 @@ import { useState } from "react"
 import { Check, Copy } from "lucide-react"
 import { SCROLL_EDGE_FADE, useScrollEdges } from "@/lib/scroll-edges"
 import { SteadyWidth } from "@/lib/steady-width"
+import { useUiMessages } from "@/lib/messages"
 import { cn } from "@/lib/utils"
 import { Button } from "react-aria-components"
 
@@ -42,6 +43,7 @@ export function Snippet({
   ...props
 }: SnippetProps) {
   const [copied, setCopied] = useState(false)
+  const messages = useUiMessages("snippet")
   // A command longer than the box scrolls sideways; the edge with more of it
   // behind it fades, so "bun add @quebi/u" does not read as the whole command.
   const scrollEdges = useScrollEdges<HTMLPreElement>()
@@ -83,7 +85,7 @@ export function Snippet({
       {hideCopy ? null : (
         <Button
           onPress={copy}
-          aria-label={copied ? "Copied" : "Copy command"}
+          aria-label={copied ? messages.copied : messages.copyCommand}
           className="inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-(--q-radius-mark) px-2.5 py-1.5 text-xs font-medium text-quebi-fg-subtle outline-none transition-colors duration-150 hover:bg-quebi-pressed hover:text-quebi-fg focus-visible:ring-2 focus-visible:ring-quebi-focus focus-visible:ring-inset"
         >
           {copied ? (
@@ -95,7 +97,9 @@ export function Snippet({
               them from the first frame. A control that grows on the press is a
               control that moves out from under the pointer that pressed it —
               and this one shrinks back two seconds later, unprompted. */}
-          <SteadyWidth candidates={["Copy", "Copied"]}>{copied ? "Copied" : "Copy"}</SteadyWidth>
+          <SteadyWidth candidates={[messages.copy, messages.copied]}>
+            {copied ? messages.copied : messages.copy}
+          </SteadyWidth>
         </Button>
       )}
     </div>

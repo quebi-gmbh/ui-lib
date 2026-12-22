@@ -22,6 +22,7 @@ import {
   MenuShortcut,
   menuContentStyles,
 } from "@/components/menu"
+import { useUiMessages } from "@/lib/messages"
 import { cn } from "@/lib/utils"
 
 /**
@@ -82,7 +83,7 @@ const QuickActionsTrigger = ({ intent = "outline", ...props }: ButtonProps) => (
 )
 
 interface QuickActionsFabProps extends ButtonProps {
-  /** The FAB is icon-only, so it needs a name. Defaults to "Actions". */
+  /** The FAB is icon-only, so it needs a name. Defaults to `quickActions.label` ("Actions"). */
   "aria-label"?: string
 }
 
@@ -95,26 +96,29 @@ interface QuickActionsFabProps extends ButtonProps {
 const QuickActionsFab = ({
   className,
   children,
-  "aria-label": ariaLabel = "Actions",
+  "aria-label": ariaLabel,
   intent = "primary",
   ...props
-}: QuickActionsFabProps) => (
-  <Button
-    aria-label={ariaLabel}
-    intent={intent}
-    size="sq-lg"
-    isCircle
-    className={composeRenderProps(className, (resolved) =>
-      cn(
-        "fixed right-[calc(--spacing(4)+env(safe-area-inset-right))] bottom-[calc(--spacing(4)+env(safe-area-inset-bottom))] z-40",
-        resolved,
-      ),
-    )}
-    {...props}
-  >
-    {children ?? <Zap data-slot="icon" strokeWidth={1.5} aria-hidden />}
-  </Button>
-)
+}: QuickActionsFabProps) => {
+  const messages = useUiMessages("quickActions")
+  return (
+    <Button
+      aria-label={ariaLabel ?? messages.label}
+      intent={intent}
+      size="sq-lg"
+      isCircle
+      className={composeRenderProps(className, (resolved) =>
+        cn(
+          "fixed right-[calc(--spacing(4)+env(safe-area-inset-right))] bottom-[calc(--spacing(4)+env(safe-area-inset-bottom))] z-40",
+          resolved,
+        ),
+      )}
+      {...props}
+    >
+      {children ?? <Zap data-slot="icon" strokeWidth={1.5} aria-hidden />}
+    </Button>
+  )
+}
 
 interface QuickActionsContentProps<T>
   extends Pick<
@@ -132,13 +136,15 @@ interface QuickActionsContentProps<T>
 }
 
 const QuickActionsContent = <T extends object>({
-  title = "Actions",
+  title: titleProp,
   side,
   isOpen,
   onOpenChange,
   className,
   ...props
 }: QuickActionsContentProps<T>) => {
+  const messages = useUiMessages("quickActions")
+  const title = titleProp ?? messages.label
   const autoSide = useAutoSide()
   const resolvedSide = side ?? autoSide
   return (

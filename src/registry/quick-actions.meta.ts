@@ -7,6 +7,7 @@ export const quickActionsMeta: ComponentMeta = {
     "Everything you can do from here, in one place: a trigger — a header Button or a floating round button in the bottom-right corner — opens a panel listing this screen's actions, grouped, and picking one runs it and closes the panel. The panel is a Drawer that comes up from the bottom on a narrow viewport and in from the right on a wide one, and the list is a react-aria Menu built from the library's menu items, with icons, descriptions, shortcut hints, danger intent and link actions. No search field: that is what tells it apart from Command Menu.",
   category: "Overlays",
   tags: ["overlay", "actions", "menu", "fab", "floating", "sheet", "drawer", "mobile", "touch"],
+  messages: ["quickActions"],
   usage: {
     when: [
       "The handful of things that matter on this screen, collected behind one button so the page does not need a toolbar of them.",

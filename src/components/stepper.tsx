@@ -1,3 +1,6 @@
+"use client"
+
+import { useUiMessages } from "@/lib/messages"
 import { cn } from "@/lib/utils"
 
 /**
@@ -45,8 +48,10 @@ export function Stepper({
   steps,
   variant = "admin",
   className,
-  "aria-label": ariaLabel = "Progress",
+  "aria-label": ariaLabelProp,
 }: StepperProps) {
+  const messages = useUiMessages("stepper")
+  const ariaLabel = ariaLabelProp ?? messages.label
   return variant === "kiosk" ? (
     <KioskStepper steps={steps} className={className} ariaLabel={ariaLabel} />
   ) : (

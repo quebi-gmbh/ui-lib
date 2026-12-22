@@ -1,6 +1,7 @@
 "use client"
 
 import { ProgressBar } from "react-aria-components"
+import { useUiMessages } from "@/lib/messages"
 import { cn } from "@/lib/utils"
 
 /**
@@ -84,11 +85,12 @@ export interface LoaderProps
 export function Loader({ isIndeterminate = true, ref, ...props }: LoaderProps) {
   const { className, variant = DEFAULT_SPINNER, ...spinnerProps } = props
   const LoaderPrimitive = LOADERS[variant in LOADERS ? variant : DEFAULT_SPINNER]
+  const messages = useUiMessages("loader")
 
   return (
     <ProgressBar
       data-slot={props["data-slot"] ?? "loader"}
-      aria-label={props["aria-label"] ?? "Loading…"}
+      aria-label={props["aria-label"] ?? messages.label}
       formatOptions={props.formatOptions}
       isIndeterminate={isIndeterminate}
     >
