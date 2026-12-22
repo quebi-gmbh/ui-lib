@@ -242,6 +242,79 @@ export interface SearchFieldMessages {
 // @merge-anchor interfaces calendar
 // @merge-anchor interfaces chrome
 // @merge-anchor interfaces picker
+/**
+ * The pinboard family: `pinboard`, `pinboard-sidebar`, `pinboard-directory`.
+ * `PinboardProvider`'s `labels` prop is laid over this namespace, so a prop
+ * still wins for one pinboard.
+ */
+export interface PinboardMessages {
+  /** The sidebar's `nav` landmark name, when nobody passed an `aria-label`. */
+  label: string
+  /** The directory entry and the window's name. */
+  allAreas: string
+  /** After `allAreas` on the directory entry: things waiting in areas that are not in the bar. */
+  openElsewhere: (args: Count) => string
+  /** The logo link's name. */
+  home: string
+  /** A pin that adds `name` to the bar. */
+  pin: (args: { name: string }) => string
+  /** A pin that takes `name` out of the bar. */
+  unpin: (args: { name: string }) => string
+  /** The confirmation a removal leaves behind, before the undo button. */
+  removed: (args: { name: string }) => string
+  undo: string
+  customise: string
+  done: string
+  cancel: string
+  reset: string
+  moveUp: string
+  moveDown: string
+  remove: string
+  /** The drag handle on a row in customise mode. */
+  drag: (args: { name: string }) => string
+  colour: string
+  /** The swatch of the hue the workspace itself chose. */
+  workspaceDefault: (args: { hue: string }) => string
+  fold: (args: { name: string }) => string
+  unfold: (args: { name: string }) => string
+  /** After `unfold`: how many rows the fold hides. */
+  hidden: (args: Count) => string
+  /** After `hidden`: the open page is among the hidden rows. */
+  currentInside: string
+  resize: string
+  /** After a row's name: the temporary row for an open page that is not pinned. */
+  notPinned: string
+  /** The directory's search field: its name and its placeholder. */
+  search: string
+  /** The key that closes the directory, as its hint beside the search field shows it. */
+  escape: string
+  noResults: string
+  /** Read to a screen reader as the results change: how many, and that enter opens the first. */
+  enterOpens: (args: Count) => string
+  /** Tag on a workflow in search results, and the mark on one outside its group. */
+  workflow: string
+  isNew: string
+  yourPages: string
+  workflows: string
+  workspaces: string
+  records: string
+  recent: string
+  frequent: string
+  allRecords: string
+  /** `PinParentLink`'s name. */
+  backTo: (args: { name: string }) => string
+  /** A workspace's hue, named on its swatch in customise mode. */
+  hues: {
+    blue: string
+    orange: string
+    emerald: string
+    amber: string
+    pink: string
+    violet: string
+    rose: string
+  }
+}
+
 // @merge-anchor interfaces pinboard
 
 export interface UiMessages {
@@ -255,6 +328,7 @@ export interface UiMessages {
   // @merge-anchor catalogue calendar
   // @merge-anchor catalogue chrome
   // @merge-anchor catalogue picker
+  pinboard: PinboardMessages
   // @merge-anchor catalogue pinboard
 }
 
@@ -429,6 +503,55 @@ export const defaultUiMessages: UiMessages = {
   // @merge-anchor defaults calendar
   // @merge-anchor defaults chrome
   // @merge-anchor defaults picker
+  pinboard: {
+    label: "main",
+    allAreas: "all areas",
+    openElsewhere: ({ countText }) => `${countText} open items outside the sidebar`,
+    home: "home",
+    pin: ({ name }) => `pin to sidebar: ${name}`,
+    unpin: ({ name }) => `remove from sidebar: ${name}`,
+    removed: ({ name }) => `${name} · removed from sidebar`,
+    undo: "undo",
+    customise: "customise",
+    done: "done",
+    cancel: "cancel",
+    reset: "reset to default",
+    moveUp: "move up",
+    moveDown: "move down",
+    remove: "remove",
+    drag: ({ name }) => `drag: ${name}`,
+    colour: "colour",
+    workspaceDefault: ({ hue }) => `${hue}, workspace default`,
+    fold: ({ name }) => `fold: ${name}`,
+    unfold: ({ name }) => `unfold: ${name}`,
+    hidden: ({ countText }) => `${countText} hidden`,
+    currentInside: "the open page is inside",
+    resize: "resize sidebar",
+    notPinned: "not pinned",
+    search: "search pages, workflows and records",
+    escape: "esc",
+    noResults: "nothing found",
+    enterOpens: ({ countText }) => `${countText} · enter opens the first result`,
+    workflow: "workflow",
+    isNew: "new",
+    yourPages: "your pages",
+    workflows: "workflows",
+    workspaces: "workspaces",
+    records: "records",
+    recent: "recently opened",
+    frequent: "opened often",
+    allRecords: "all records",
+    backTo: ({ name }) => `back to ${name}`,
+    hues: {
+      blue: "blue",
+      orange: "orange",
+      emerald: "emerald",
+      amber: "amber",
+      pink: "pink",
+      violet: "violet",
+      rose: "rose",
+    },
+  },
   // @merge-anchor defaults pinboard
 }
 

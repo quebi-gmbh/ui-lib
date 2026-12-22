@@ -6,6 +6,7 @@ export const pinboardMeta: ComponentMeta = {
   description:
     "The shared half of a personal, pinnable navigation: a controlled provider holding the catalogue of every area this user may open (pages, workspaces, a workspace's pages, workflows, records) and the bar she composed from it, plus the pin that appears wherever a thing can be kept — PinToggle for a page or record header, PinTile and PinOverview for overview pages, PinParentLink for the way back, and PinboardUndo for the confirmation a removal leaves behind. The state is plain JSON to store per user; the rules (groups, where a new pin lands, what happens to an area the user may no longer see) are pure functions in lib/pinboard. Pinboard Sidebar and Pinboard Directory are the two surfaces that read it.",
   category: "Navigation",
+  messages: ["pinboard"],
   tags: ["navigation", "pin", "favorites", "personalization", "sidebar", "workspace", "provider"],
   usage: {
     when: [
