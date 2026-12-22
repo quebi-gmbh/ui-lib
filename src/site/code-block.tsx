@@ -77,7 +77,7 @@ export function CodeBlock({ html, code, className }: CodeBlockProps) {
       )
       let left = false
       let right = false
-      for (const el of candidates) {
+      for (const el of Array.from(candidates)) {
         if (el.scrollWidth <= el.clientWidth + 1) continue
         left = el.scrollLeft > 1
         right = el.scrollLeft + el.clientWidth < el.scrollWidth - 1
