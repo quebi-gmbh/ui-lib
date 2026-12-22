@@ -6,7 +6,6 @@ import {
   useContext,
   useEffect,
   useMemo,
-  useRef,
   useState,
 } from "react"
 import { createPortal } from "react-dom"
@@ -239,13 +238,13 @@ export function ToastProvider({
 }: ToastProviderProps) {
   const [toasts, setToasts] = useState<ToastRecord[]>([])
   const messages = useUiMessages("toast")
-  const mounted = useRef(false)
-
+  // The stack is portalled into <body>, which the server never renders into:
+  // rendering it during hydration would not match the server HTML, and React
+  // would throw the whole server-rendered tree away and render it again. So
+  // the portal appears only once mounted, in the effect after hydration.
+  const [mounted, setMounted] = useState(false)
   useEffect(() => {
-    mounted.current = true
-    return () => {
-      mounted.current = false
-    }
+    setMounted(true)
   }, [])
 
   const dismiss = useCallback((id: string) => {
@@ -279,9 +278,8 @@ export function ToastProvider({
 
   const isTop = position.startsWith("top")
 
-  const viewport =
-    typeof document !== "undefined"
-      ? createPortal(
+  const viewport = mounted
+    ? createPortal(
           // A named <section> is the region landmark, so the role is the
           // element rather than an attribute on a div.
           <section
