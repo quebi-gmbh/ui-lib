@@ -203,6 +203,10 @@ export const miniMonthExamples: ComponentExample[] = [
     title: "With the picked day's agenda",
     description:
       "The dashboard card. The grid reports the picked day through onDayChange and the page lists what is on it — beside the grid when the card is wide, under it when it is not.",
+    // The example is a Card itself; inside the gallery's frame it was a card
+    // in a card, and on a phone the frame's padding left the grid too little
+    // room — its Sunday column hung past the inner card's edge.
+    frame: "none",
     render: () => <WithAgenda />,
   },
   {
