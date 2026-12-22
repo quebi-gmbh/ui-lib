@@ -40,6 +40,7 @@ import {
   withAlpha,
 } from "@/site/theme-color"
 import { DARK_SELECTORS, TOKEN_BY_KEY, TOKENS } from "@/site/theme-tokens"
+import { DATA_HUES, inkGrounds } from "@/site/theme-tokens-data"
 
 export * from "@/site/theme-color"
 export { DARK_SELECTORS, GROUP_LABEL, TOKEN_BY_KEY, TOKENS } from "@/site/theme-tokens"
@@ -315,7 +316,7 @@ export const themeOf = (values: ThemeValues, theme: ThemeName): Record<string, s
 function colorOf(t: Record<string, string>, key: string, parse: Parse, depth = 0): RGBA | null {
   const v = t[key]?.trim()
   if (!v || depth > 4) return null
-  const ref = v.match(/^var\(--q-([a-z-]+)\)$/)
+  const ref = v.match(/^var\(--q-([a-z0-9-]+)\)$/)
   if (ref) return colorOf(t, ref[1], parse, depth + 1)
   return parse(v)
 }
@@ -349,6 +350,19 @@ export function checks(values: ThemeValues, parse: Parse = parseColor): Check[] 
     add("rule on bg (non-text, 3:1)", c.rule, c.bg, 3)
     add("focus on bg (non-text, 3:1)", c.focus, c.bg, 3)
     for (const state of ["danger", "warn", "success"]) add(`${state} on bg`, c[state], c.bg)
+    // The data hues' two promises (tests/data-hues.test.ts), one line per hue:
+    // the mark is a graphic, the ink is text on every ground it is read on —
+    // reported at the worst of them.
+    const pageGrounds = [c.bg, c.raised, c.elevated].filter((g): g is RGBA => g !== null)
+    for (const hue of DATA_HUES) {
+      const mark = c[hue]
+      add(`${hue} on bg (non-text, 3:1)`, mark, c.bg, 3)
+      const ink = c[`${hue}-ink`]
+      if (!mark || !ink || pageGrounds.length < 3) continue
+      const grounds = inkGrounds(mark, pageGrounds)
+      const ratio = Math.min(...grounds.map((g) => contrast(ink, g)))
+      out.push({ theme, label: `${hue}-ink on bg, raised, elevated and its tint`, ratio, min: 4.5, pass: ratio >= 4.5 })
+    }
   }
   return out
 }

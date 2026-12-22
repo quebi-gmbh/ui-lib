@@ -3,7 +3,7 @@
  * WCAG contrast, on plain sRGB values. See `theme-import.ts`.
  */
 export type ThemeName = "light" | "dark"
-export type TokenKind = "color" | "font" | "length" | "shadow" | "choice" | "image"
+export type TokenKind = "color" | "font" | "length" | "percentage" | "shadow" | "choice" | "image"
 
 export interface RGBA {
   r: number
@@ -24,7 +24,18 @@ export interface SourceValues {
 
 export type Lookup = (key: string) => RGBA
 
-export type TokenGroup = "ground" | "ink" | "line" | "action" | "signal" | "state" | "stage" | "shape" | "type"
+export type TokenGroup =
+  | "ground"
+  | "ink"
+  | "line"
+  | "action"
+  | "signal"
+  | "state"
+  | "data"
+  | "chart"
+  | "stage"
+  | "shape"
+  | "type"
 
 export interface TokenSpec {
   /** The quebi token, as the page and the report name it. */

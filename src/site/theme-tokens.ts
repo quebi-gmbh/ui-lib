@@ -8,6 +8,7 @@
  * quebi-theme.css.
  */
 import { type Lookup, luminance, mix, type TokenSpec, withAlpha } from "@/site/theme-color"
+import { DATA_TOKENS } from "@/site/theme-tokens-data"
 import { SHAPE_AND_TYPE_TOKENS } from "@/site/theme-tokens-shape"
 
 const isDark = (get: Lookup) => luminance(get("bg")) < 0.2
@@ -301,6 +302,8 @@ export const TOKENS: TokenSpec[] = [
     perTheme: true,
     default: { light: "#065f46", dark: "#4ade80" },
   },
+  // ---- data hues and the chart ring (theme-tokens-data.ts) ------------------------
+  ...DATA_TOKENS,
   // ---- stage --------------------------------------------------------------------
   {
     key: "glyph",
@@ -369,6 +372,8 @@ export const GROUP_LABEL: Record<TokenSpec["group"], string> = {
   action: "action & focus",
   signal: "signal & overlay",
   state: "state",
+  data: "data hues",
+  chart: "chart ring",
   stage: "stage & page",
   shape: "shape",
   type: "type",

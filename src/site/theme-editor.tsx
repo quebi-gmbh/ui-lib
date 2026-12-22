@@ -30,6 +30,7 @@ import {
   type TokenSpec,
 } from "@/site/theme-import"
 import { InlineMarkdown } from "@/site/inline-markdown"
+import { DATA_HUES } from "@/site/theme-tokens-data"
 
 const pad = (n: number) => String(n).padStart(2, "0")
 
@@ -37,6 +38,7 @@ const KIND_LABEL: Record<TokenSpec["kind"], string> = {
   color: "colour",
   font: "font stack",
   length: "length",
+  percentage: "percentage",
   shadow: "box-shadow",
   choice: "choice",
   image: "background-image",
@@ -61,7 +63,8 @@ function originText(origin?: Origin) {
 /** Whether a typed value is usable for its token: a colour the browser reads, or safe CSS. */
 function valid(spec: TokenSpec, value: string) {
   if (!isSafeValue(value)) return false
-  if (spec.kind === "color") return /^var\(--q-[a-z-]+\)$/.test(value.trim()) || canvasColor(value) !== null
+  if (spec.kind === "color") return /^var\(--q-[a-z0-9-]+\)$/.test(value.trim()) || canvasColor(value) !== null
+  if (spec.kind === "percentage") return /^\d+(\.\d+)?%$/.test(value.trim())
   if (spec.kind === "choice") return spec.choices?.includes(value) ?? false
   return value.trim().length > 0
 }
@@ -214,9 +217,26 @@ export function Preview({ values, theme }: { values: ThemeValues; theme: ThemeNa
         <Badge>typescript</Badge>
         <Badge intent="danger">overdue</Badge>
       </div>
+      <div className="flex flex-wrap items-center gap-2">
+        {DATA_HUES.map((hue) => (
+          <Badge key={hue} intent={hue}>
+            {hue}
+          </Badge>
+        ))}
+      </div>
+      <div className="flex flex-col gap-2">
+        <Eyebrow>chart ring</Eyebrow>
+        <div className="flex h-6 max-w-96">
+          {CHART_SLOTS.map((slot) => (
+            <span key={slot} className="flex-1" style={{ background: `var(--q-chart-${slot})` }} />
+          ))}
+        </div>
+      </div>
     </div>
   )
 }
+
+const CHART_SLOTS = Array.from({ length: 10 }, (_, i) => i + 1)
 
 export function Checks({ checks }: { checks: Check[] }) {
   const failing = checks.filter((c) => !c.pass)

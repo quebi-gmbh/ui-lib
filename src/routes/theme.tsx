@@ -347,7 +347,11 @@ export default function ThemePage() {
           <p>
             <strong className="font-medium text-quebi-fg">Otherwise:</strong> only <Code>bg</Code> and{" "}
             <Code>fg</Code> are required. A missing colour is derived from them; anything else keeps
-            quebi's value. The editor shows where each value came from.
+            quebi's value. The data hues and the chart ring are the exception: they were chosen as a
+            set, so a missing one is quebi's own — Daylight's on a light ground, Cinematic's on a dark
+            one — and a hue is then moved towards <Code>fg</Code> until its mark clears 3:1 on the page
+            and its ink 4.5:1 on every ground it is read on. The editor shows where each value came
+            from.
           </p>
           <p>
             The dark theme is read with each of these switched on:{" "}
