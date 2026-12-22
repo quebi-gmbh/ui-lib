@@ -29,6 +29,7 @@ export const colorSliderExamples: ComponentExample[] = [
   },
   {
     title: "Disabled",
+    description: "The track keeps its gradient and dims with the thumb; it takes no input.",
     render: () => (
       <div className="w-64">
         <ColorSlider label="Hue" defaultValue="hsl(280, 100%, 50%)" channel="hue" isDisabled />
@@ -49,6 +50,7 @@ export const colorSliderExamples: ComponentExample[] = [
   },
   {
     title: "Controlled",
+    description: "value and onChange with a parsed Color; the line below prints it back as HSL.",
     render: () => {
       const ControlledExample = () => {
         const [color, setColor] = useState(parseColor("hsl(200, 100%, 50%)"))
