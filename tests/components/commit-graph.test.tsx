@@ -38,7 +38,9 @@ describe("CommitGraph", () => {
 
     expect(screen.getAllByRole("row")).toHaveLength(2)
     expect(screen.getByText("Cache the parsed locale between renders")).toBeInTheDocument()
-    expect(screen.getByText("9f1c0a4")).toBeInTheDocument()
+    // Twice in the DOM: plain text on the narrow layout's second line, the
+    // copyable Snippet on the wide one. A container query shows one of them.
+    expect(screen.getAllByText("9f1c0a4")).toHaveLength(2)
     expect(screen.getByText("main")).toBeInTheDocument()
   })
 

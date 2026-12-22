@@ -122,7 +122,9 @@ export function FormattedNumber({
   const numericValue = typeof value === "string" ? parseFloat(value) : value
 
   if (Number.isNaN(numericValue)) {
-    return <span className={className}>-</span>
+    // An em dash, the placeholder every empty cell in the library uses: a
+    // hyphen-minus beside a column of numbers reads as a sign.
+    return <span className={className}>—</span>
   }
 
   const formatter = getNumberFormat(resolvedLocale, options)

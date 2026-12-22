@@ -5,10 +5,16 @@ import {
   CarouselHandler,
   CarouselItem,
 } from "@/components/carousel"
+import { cn } from "@/lib/utils"
 import type { ComponentExample } from "./types"
 
-const Slide = ({ n }: { n: number }) => (
-  <div className="flex aspect-video items-center justify-center border border-quebi-hairline font-display font-extralight text-quebi-display-s text-quebi-fg">
+const Slide = ({ n, className }: { n: number; className?: string }) => (
+  <div
+    className={cn(
+      "flex aspect-video items-center justify-center border border-quebi-hairline font-display font-extralight text-quebi-display-s text-quebi-fg",
+      className,
+    )}
+  >
     {String(n).padStart(2, "0")}
   </div>
 )
@@ -60,7 +66,10 @@ export const carouselExamples: ComponentExample[] = [
         <CarouselContent className="h-64">
           {[1, 2, 3, 4].map((n) => (
             <CarouselItem key={n} className="basis-1/2">
-              <Slide n={n} />
+              {/* The slide fills its half of the track rather than keeping a
+                  16:9 box, which was taller than the half and left the second
+                  slide cut off below its border. */}
+              <Slide n={n} className="aspect-auto h-full" />
             </CarouselItem>
           ))}
         </CarouselContent>

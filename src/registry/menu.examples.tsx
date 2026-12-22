@@ -117,10 +117,10 @@ export const menuExamples: ComponentExample[] = [
   {
     title: "Plain text trigger and submenu",
     description:
-      "Use `MenuTrigger` for an unstyled inline trigger, and `MenuSubMenu` to nest a submenu.",
+      "Use `MenuTrigger` for an unstyled inline trigger — here a plain word, underlined like a link — and `MenuSubMenu` to nest a submenu.",
     render: () => (
       <Menu>
-        <MenuTrigger className="border border-quebi-rule px-3 py-1.5 font-medium text-quebi-fg text-sm transition-colors duration-150 hover:bg-quebi-raised">
+        <MenuTrigger className="font-medium text-quebi-fg text-sm underline decoration-quebi-hairline underline-offset-4 transition-colors duration-150 hover:decoration-current">
           more
         </MenuTrigger>
         <MenuContent placement="bottom start" className="min-w-48">

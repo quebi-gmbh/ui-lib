@@ -68,7 +68,8 @@ export const formattedDateExamples: ComponentExample[] = [
   },
   {
     title: "Relative time",
-    description: "Human-friendly relative output via Intl.RelativeTimeFormat.",
+    description:
+      "Human-friendly relative output via Intl.RelativeTimeFormat, in the locale of the nearest I18nProvider (on this site, English); pass `locale` to pin one, as the Locales example below does. The reference point is a fixed `now` here so the prerendered page and the hydrated one agree.",
     render: () => (
       <Stack>
         <div>

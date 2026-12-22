@@ -34,8 +34,8 @@ export const loaderExamples: ComponentExample[] = [
     render: () => (
       <Row>
         <Loader className="size-6 text-quebi-fg" />
-        <Loader className="size-6 text-quebi-fg-muted" />
-        <Loader className="size-6 text-quebi-fg-subtle" />
+        <Loader className="size-6 text-quebi-blue" />
+        <Loader className="size-6 text-quebi-warn" />
         <Loader variant="ring" className="size-6 text-quebi-danger" />
       </Row>
     ),

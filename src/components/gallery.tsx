@@ -2,6 +2,7 @@
 
 import { ChevronLeft, ChevronRight, ImageIcon, ZoomIn } from "lucide-react"
 import { useState } from "react"
+import { SCROLL_EDGE_FADE, useScrollEdges } from "@/lib/scroll-edges"
 import { cn } from "@/lib/utils"
 import { ModalContent } from "@/components/modal"
 import { Button } from "react-aria-components"
@@ -36,6 +37,9 @@ export interface GalleryProps {
 export function Gallery({ items, className, emptyState }: GalleryProps) {
   const [selectedIndex, setSelectedIndex] = useState(0)
   const [lightboxOpen, setLightboxOpen] = useState(false)
+  // The thumbnail strip scrolls sideways; at phone width the fifth thumbnail
+  // stopped at the edge and read as the last one.
+  const thumbnailEdges = useScrollEdges<HTMLUListElement>()
 
   if (items.length === 0) {
     return (
@@ -87,7 +91,11 @@ export function Gallery({ items, className, emptyState }: GalleryProps) {
           // p-1 (not just pb-1): overflow-x-auto also clips vertically, so the
           // selected thumbnail's ring needs room on every side or it's cut off.
           data-slot="gallery-thumbnails"
-          className="relative m-0 flex list-none gap-2 overflow-x-auto overflow-y-hidden p-1"
+          ref={thumbnailEdges}
+          className={cn(
+            "relative m-0 flex list-none gap-2 overflow-x-auto overflow-y-hidden p-1",
+            SCROLL_EDGE_FADE,
+          )}
         >
           {items.map((item, index) => (
             <li key={item.id}>

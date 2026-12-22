@@ -83,7 +83,10 @@ function componentContents(
 }
 
 function usageHeading(name: string) {
-  return `use a ${name.toLowerCase()} when`
+  // "an index list", "an avatar": the article follows the sound, and every
+  // name in the library that starts with a vowel letter starts with a vowel.
+  const article = /^[aeiou]/i.test(name) ? "an" : "a"
+  return `use ${article} ${name.toLowerCase()} when`
 }
 
 function isAlternative(example: ComponentExample) {

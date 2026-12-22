@@ -67,26 +67,26 @@ export const elapsedTimeExamples: ComponentExample[] = [
     description:
       "`clock` is the shape to put next to a running Activity Pulse: compact, tabular, and only the digits that changed appear to change. `units` spells the units through `Intl` in the I18nProvider's locale, for prose and for a duration that is read once rather than watched. The third column passes `locale=\"de\"`, to show the same duration in a locale other than the page's.",
     render: () => (
-      <div className="flex flex-col gap-2">
+      <div className="grid grid-cols-1 gap-x-6 gap-y-3 sm:grid-cols-[auto_auto_auto] sm:gap-y-2">
         {DURATIONS.map(({ seconds }) => (
-          <div key={seconds} className="flex items-baseline gap-6">
+          <div key={seconds} className="flex flex-wrap items-baseline gap-x-4 sm:contents">
             <ElapsedTime
               start={STARTED_AT}
               now={at(seconds)}
-              className="w-20 text-quebi-fg-muted"
+              className="text-quebi-fg-muted"
             />
             <ElapsedTime
               start={STARTED_AT}
               now={at(seconds)}
               format="units"
-              className="w-32 text-quebi-fg-muted"
+              className="text-quebi-fg-muted"
             />
             <ElapsedTime
               start={STARTED_AT}
               now={at(seconds)}
               format="units"
               locale="de"
-              className="w-32 text-quebi-fg-muted"
+              className="text-quebi-fg-muted"
             />
           </div>
         ))}

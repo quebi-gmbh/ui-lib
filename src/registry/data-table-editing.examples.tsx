@@ -311,7 +311,7 @@ const VirtualTable = () => (
       Virtualization is react-aria's <code>Virtualizer</code> with{" "}
       <code>TableLayout</code>, which keeps the ARIA grid and the keyboard model
       intact. Note what it does not do: the collection is still complete, so the
-      cell renderers run for every row — which is why <code>stackOnMobile</code>
+      cell renderers run for every row — which is why <code>stackOnMobile</code>{" "}
       is off here and on the ten-row example instead.
     </Note>
   </div>

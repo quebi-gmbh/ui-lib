@@ -183,7 +183,7 @@ export const filterRailExamples: ComponentExample[] = [
   {
     title: "A zero is a row, not an absence",
     description:
-      "Filtered to cables under €100, which leaves four of the six categories with nothing. They stay listed at 0 and disabled, so you can see that the choice exists and that taking it would empty the result — and the list stops rearranging itself under the cursor. A value you have already applied stays checkable whatever its count, because this is the only place it comes off again.",
+      "Filtered to cables under €100, which leaves three of the six categories with nothing. They stay listed at 0 and disabled, so you can see that the choice exists and that taking it would empty the result — and the list stops rearranging itself under the cursor. A value you have already applied stays checkable whatever its count, because this is the only place it comes off again.",
     render: () => <Catalogue initial={{ category: ["cable"], price: [39, 99] }} />,
   },
   {

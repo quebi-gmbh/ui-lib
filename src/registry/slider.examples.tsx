@@ -14,7 +14,7 @@ export const sliderExamples: ComponentExample[] = [
     title: "Default",
     description: "A single-value slider with a label and live value output.",
     render: () => (
-      <Slider defaultValue={40} className="w-72">
+      <Slider defaultValue={40} className="w-full max-w-72">
         <div className="flex items-center justify-between">
           <Label className="text-sm text-quebi-fg">Volume</Label>
           <SliderOutput />
@@ -30,7 +30,7 @@ export const sliderExamples: ComponentExample[] = [
     title: "Range",
     description: "Two thumbs select a range; the fill spans between them.",
     render: () => (
-      <Slider defaultValue={[25, 75]} className="w-72">
+      <Slider defaultValue={[25, 75]} className="w-full max-w-72">
         <div className="flex items-center justify-between">
           <Label className="text-sm text-quebi-fg">Price</Label>
           <SliderOutput>
@@ -51,7 +51,7 @@ export const sliderExamples: ComponentExample[] = [
     title: "Disabled",
     description: "Non-interactive, dimmed state.",
     render: () => (
-      <Slider defaultValue={60} isDisabled className="w-72">
+      <Slider defaultValue={60} isDisabled className="w-full max-w-72">
         <div className="flex items-center justify-between">
           <Label className="text-sm text-quebi-fg">Brightness</Label>
           <SliderOutput />
@@ -84,7 +84,7 @@ export const sliderExamples: ComponentExample[] = [
       const ControlledExample = () => {
         const [value, setValue] = useState(30)
         return (
-          <Slider value={value} onChange={(v) => setValue(v as number)} className="w-72">
+          <Slider value={value} onChange={(v) => setValue(v as number)} className="w-full max-w-72">
             <div className="flex items-center justify-between">
               <Label className="text-sm text-quebi-fg">Opacity</Label>
               <SliderOutput />

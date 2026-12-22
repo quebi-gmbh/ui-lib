@@ -120,7 +120,9 @@ export function SignalBars({
             data-filled={index < filled ? "true" : undefined}
             className={cn(
               "shrink-0 bg-current transition-opacity duration-200 motion-reduce:transition-none",
-              index < filled ? "opacity-100" : "opacity-20",
+              // 30%, not less: at a level of 0 every step is unfilled, and the
+              // strip still has to read as four steps, not as nothing drawn.
+              index < filled ? "opacity-100" : "opacity-30",
             )}
             style={{
               width: spec.bar,

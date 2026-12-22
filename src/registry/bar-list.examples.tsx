@@ -1,3 +1,4 @@
+import { useState } from "react"
 import { BarList } from "@/components/bar-list"
 import { useFormatNumber } from "@/components/formatted-number"
 import type { ComponentExample } from "./types"
@@ -41,14 +42,19 @@ export const barListExamples: ComponentExample[] = [
   },
   {
     title: "Clickable rows",
-    description: "Provide onValueChange to make rows interactive — the bar brightens on hover.",
-    render: () => (
-      <BarList
-        data={pages.slice(0, 4)}
-        onValueChange={() => {}}
-        className="w-full max-w-md"
-      />
-    ),
+    description:
+      "Provide onValueChange to make rows interactive — the bar brightens on hover, and a press hands you the row.",
+    render: function ClickableRows() {
+      const [picked, setPicked] = useState<string | null>(null)
+      return (
+        <div className="flex w-full max-w-md flex-col gap-3">
+          <BarList data={pages} onValueChange={(bar) => setPicked(bar.name)} />
+          <p className="text-quebi-body-s text-quebi-fg-muted">
+            Picked: <span className="font-mono text-quebi-fg">{picked ?? "none"}</span>
+          </p>
+        </div>
+      )
+    },
   },
   {
     title: "Linked names",
@@ -66,6 +72,8 @@ export const barListExamples: ComponentExample[] = [
   },
   {
     title: "Ascending order",
+    description:
+      'sortOrder="ascending" puts the smallest value first — for a list read as "what is lagging" rather than "what leads". The default is descending; "none" keeps the order you pass.',
     render: () => (
       <BarList
         data={pages}

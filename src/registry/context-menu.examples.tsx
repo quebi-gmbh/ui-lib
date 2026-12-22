@@ -20,11 +20,12 @@ const ContextMenuTriggerArea = ({ children }: { children: React.ReactNode }) => 
 
 export const contextMenuExamples: ComponentExample[] = [
   {
-    title: "Right-click target",
-    description: "Right-click the surface to open the menu anchored at the pointer.",
+    title: "Right-click or long-press",
+    description:
+      "Right-click the surface — or, on a touch screen, press and hold it — to open the menu anchored where you pressed.",
     render: () => (
       <ContextMenu>
-        <ContextMenuTriggerArea>Right-click here</ContextMenuTriggerArea>
+        <ContextMenuTriggerArea>Right-click or long-press here</ContextMenuTriggerArea>
         <ContextMenuContent>
           <ContextMenuItem>edit</ContextMenuItem>
           <ContextMenuItem>duplicate</ContextMenuItem>
@@ -39,7 +40,7 @@ export const contextMenuExamples: ComponentExample[] = [
     description: "Items can carry leading icons and trailing keyboard shortcut hints.",
     render: () => (
       <ContextMenu>
-        <ContextMenuTriggerArea>Right-click for actions</ContextMenuTriggerArea>
+        <ContextMenuTriggerArea>Right-click or hold for actions</ContextMenuTriggerArea>
         <ContextMenuContent className="min-w-52">
           <ContextMenuItem>
             <Pencil data-slot="icon" />
@@ -70,7 +71,7 @@ export const contextMenuExamples: ComponentExample[] = [
     description: "Group related items under labelled sections with a leading header.",
     render: () => (
       <ContextMenu>
-        <ContextMenuTriggerArea>Right-click the file</ContextMenuTriggerArea>
+        <ContextMenuTriggerArea>Right-click or hold the file</ContextMenuTriggerArea>
         <ContextMenuContent className="min-w-56">
           <ContextMenuHeader separator>report.pdf</ContextMenuHeader>
           <ContextMenuSection label="File">

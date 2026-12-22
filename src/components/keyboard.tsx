@@ -7,8 +7,12 @@ import { cn } from "@/lib/utils"
  * Keyboard — quebi design system
  *
  * Renders a keyboard shortcut hint (`<kbd>`) inside menu items, buttons, and
- * tooltips. Mono in the subtle ink, so it sits quietly next to the label.
- * Hidden below `lg` so it never crowds compact layouts. Inherits state from a
+ * tooltips. Mono in the muted ink, so it sits quietly next to the label and
+ * still reads at caption size.
+ * Shown only where the primary pointer is fine — a mouse or trackpad, which is
+ * where a keyboard is — and hidden on a touch screen, where a shortcut is a
+ * promise nobody can keep. It used to hide below `lg`, which dropped the hints
+ * from a narrow desktop window and was a guess at touch. Inherits state from a
  * `group` parent (hover/focus/disabled).
  */
 export function Keyboard({
@@ -19,9 +23,9 @@ export function Keyboard({
     <KeyboardPrimitive
       data-slot="keyboard"
       className={cn(
-        "hidden font-mono text-quebi-caption text-quebi-fg-subtle",
+        "hidden font-mono text-quebi-caption text-quebi-fg-muted",
         "group-hover:text-quebi-fg group-focus:text-quebi-fg group-disabled:opacity-45",
-        "lg:inline forced-colors:group-focus:text-[HighlightText]",
+        "pointer-fine:inline forced-colors:group-focus:text-[HighlightText]",
         className,
       )}
       {...props}

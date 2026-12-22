@@ -253,9 +253,8 @@ export const timelineExamples: ComponentExample[] = [
     title: "Proportional, with lanes",
     description:
       "`spacing=\"proportional\"`: position follows real time, ranges are bars, overlapping items take lanes, and the empty years between 2013 and 2018 are compressed behind a break instead of drawn to scale.",
-    frame: "none",
     render: () => (
-      <Timeline aria-label="Projects" spacing="proportional" now="2026-09">
+      <Timeline aria-label="Projects" spacing="proportional" now="2026-09" className="w-full">
         <TimelineItem start="2011-03" end="2013-06" tone="muted">
           <TimelineTitle>Apprenticeship</TimelineTitle>
         </TimelineItem>
