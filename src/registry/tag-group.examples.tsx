@@ -87,6 +87,7 @@ export const tagGroupExamples: ComponentExample[] = [
   },
   {
     title: "Multiple selection",
+    description: "selectionMode=\"multiple\" with selectedKeys and onSelectionChange; any number of tags can be on.",
     render: () => {
       const MultiExample = () => {
         const [selected, setSelected] = useState<Selection>(new Set(["js"]))
@@ -111,6 +112,7 @@ export const tagGroupExamples: ComponentExample[] = [
   },
   {
     title: "Disabled",
+    description: "disabledKeys fades a tag and takes it out of selection and focus.",
     render: () => (
       <TagGroup aria-label="Statuses" selectionMode="single" disabledKeys={["pending"]}>
         <TagList>
