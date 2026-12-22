@@ -28,10 +28,11 @@ export const containerExamples: ComponentExample[] = [
   },
   {
     title: "Custom max-width",
-    description: "Override the breakpoint variable inline to cap the content narrower.",
+    description:
+      "Override the breakpoint variable inline to cap the content narrower — here at sm (40rem), well inside the xl default above.",
     render: () => (
-      <Container className="[--container-breakpoint:var(--breakpoint-md)]">
-        <Fill label="Capped at md" />
+      <Container className="[--container-breakpoint:var(--breakpoint-sm)]">
+        <Fill label="Capped at sm" />
       </Container>
     ),
   },

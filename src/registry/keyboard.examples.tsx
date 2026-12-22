@@ -8,18 +8,21 @@ const Row = ({ children }: { children: React.ReactNode }) => (
 export const keyboardExamples: ComponentExample[] = [
   {
     title: "Default",
-    description: "A muted shortcut hint. Hidden below the lg breakpoint.",
+    description:
+      "A muted shortcut hint beside the action it triggers. Hidden below the lg breakpoint, where there is rarely a keyboard to press it — on a phone this frame shows the label alone, which is the point.",
     render: () => (
       <Row>
+        <span className="text-quebi-fg">search</span>
         <Keyboard>⌘K</Keyboard>
       </Row>
     ),
   },
   {
     title: "Individual keys",
-    description: "Compose individual keys with Kbd.",
+    description:
+      "Compose individual keys with Kbd. `className=\"inline\"` keeps the hint at every width — for a page that documents a shortcut rather than offering one.",
     render: () => (
-      <Keyboard>
+      <Keyboard className="inline">
         <Kbd>⌘</Kbd>
         <Kbd>⇧</Kbd>
         <Kbd>P</Kbd>

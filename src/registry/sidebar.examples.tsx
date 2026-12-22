@@ -90,9 +90,22 @@ const SettingsIcon = () => (
 // `inset-y-0` spans the card, `left-0` is the card's left edge, and `overflow-hidden`
 // clips the remainder. `h-full` on the provider keeps the row the card's height — the
 // gap spacer is `h-svh`, sized for a viewport-tall shell.
+//
+// Below md the sidebar is not in the card at all: it is a drawer over the page,
+// opened by the SidebarTrigger. So the card is only as tall as the content it
+// still holds there, and the content says where the sidebar went.
 const Shell = ({ children }: { children: React.ReactNode }) => (
-  <div className="contain-layout h-112 w-full overflow-hidden border border-quebi-hairline">
+  <div className="contain-layout h-56 w-full overflow-hidden border border-quebi-hairline md:h-112">
     {children}
+  </div>
+)
+
+const Main = ({ children }: { children: React.ReactNode }) => (
+  <div className="flex flex-col gap-2 p-6 text-quebi-fg-muted">
+    <p>{children}</p>
+    <p className="text-quebi-body-s md:hidden">
+      On a narrow screen the sidebar is a drawer — open it with the button above.
+    </p>
   </div>
 )
 
@@ -139,7 +152,7 @@ export const sidebarExamples: ComponentExample[] = [
               <SidebarTrigger />
               <span className="text-quebi-body-s text-quebi-fg-muted">dashboard</span>
             </SidebarNav>
-            <div className="p-6 text-quebi-fg-muted">Main content area.</div>
+            <Main>Main content area.</Main>
           </SidebarInset>
         </SidebarProvider>
       </Shell>
@@ -177,7 +190,7 @@ export const sidebarExamples: ComponentExample[] = [
               <SidebarTrigger />
               <span className="text-quebi-body-s text-quebi-fg-muted">collapse me</span>
             </SidebarNav>
-            <div className="p-6 text-quebi-fg-muted">Toggle the rail with the button.</div>
+            <Main>Toggle the rail with the button.</Main>
           </SidebarInset>
         </SidebarProvider>
       </Shell>
@@ -233,7 +246,7 @@ export const sidebarExamples: ComponentExample[] = [
               <SidebarTrigger />
               <span className="text-quebi-body-s text-quebi-fg-muted">team</span>
             </SidebarNav>
-            <div className="p-6 text-quebi-fg-muted">Expand the groups in the sidebar.</div>
+            <Main>Expand the groups in the sidebar.</Main>
           </SidebarInset>
         </SidebarProvider>
       </Shell>
@@ -267,7 +280,7 @@ export const sidebarExamples: ComponentExample[] = [
               <SidebarTrigger />
               <span className="text-quebi-body-s text-quebi-fg-muted">floating</span>
             </SidebarNav>
-            <div className="p-6 text-quebi-fg-muted">A floating sidebar surface.</div>
+            <Main>A floating sidebar surface.</Main>
           </SidebarInset>
         </SidebarProvider>
       </Shell>
