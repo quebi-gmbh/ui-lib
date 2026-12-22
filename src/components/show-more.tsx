@@ -20,7 +20,7 @@ const showMoreStyles = tv({
   variants: {
     orientation: {
       vertical: "mx-1 h-auto self-stretch",
-      horizontal: "my-0.5 h-px w-full self-stretch",
+      horizontal: "my-0.5 w-full self-stretch",
     },
   },
   compoundVariants: [
