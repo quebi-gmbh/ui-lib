@@ -29,6 +29,7 @@ describe("cn merges the quebi token scales", () => {
     ["shadow-quebi-float shadow-none", "shadow-none"],
     ["max-w-quebi-content max-w-4xl", "max-w-4xl"],
     ["max-w-quebi-shell max-w-quebi-content", "max-w-quebi-content"],
+    ["max-w-quebi-measure max-w-full", "max-w-full"],
     // The type scale is a *size*: a colour beside it must survive, and a
     // second size must replace it.
     ["text-quebi-title text-quebi-fg", "text-quebi-title text-quebi-fg"],

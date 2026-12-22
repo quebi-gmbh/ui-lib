@@ -43,7 +43,7 @@ export function OnThisPage({
 }) {
   return (
     <div className="xl:grid xl:grid-cols-[minmax(0,1fr)_13rem] xl:gap-10">
-      <div className="min-w-0">{children}</div>
+      <div className="min-w-0 max-w-full">{children}</div>
       <aside data-slot="on-this-page" className="hidden xl:block">
         <TableOfContents
           items={withBreakableTitles(contents)}

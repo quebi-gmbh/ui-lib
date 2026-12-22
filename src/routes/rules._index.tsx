@@ -46,10 +46,10 @@ export default function Rules() {
   const numberOf = (id: string) => pad(numbered.findIndex((r) => r.id === id) + 1)
 
   return (
-    <div>
+    <div className="max-w-full">
       <p className="quebi-eyebrow">guidelines — {rulesRegistry.length} rules</p>
       <h1 className="mt-3 font-display text-quebi-display-l text-quebi-fg">rules</h1>
-      <p className="mt-5 max-w-[60ch] text-quebi-body text-quebi-fg-muted">
+      <p className="mt-5 max-w-quebi-measure text-quebi-body text-quebi-fg-muted">
         {rulesRegistry.length} rule{rulesRegistry.length === 1 ? "" : "s"} for building an app with
         ui-lib components. Each one names what to import instead of what it forbids, shows a real
         wrong/right pair, and ships a check you can run in your own project. Agents can read the
@@ -58,7 +58,7 @@ export default function Rules() {
 
       <section className="mt-quebi-10">
         <SectionHead title="why these exist" count={`${pad(failureModes.length)} failure modes`} />
-        <p className="max-w-[60ch] text-quebi-body text-quebi-fg-muted">{RULES_LEDE}</p>
+        <p className="max-w-quebi-measure text-quebi-body text-quebi-fg-muted">{RULES_LEDE}</p>
         {/* The design's ruled columns: a strong rule on top, hairlines between. */}
         <div className="mt-6 grid border-quebi-rule border-t sm:grid-cols-2">
           {failureModes.map((mode) => (
@@ -67,7 +67,7 @@ export default function Rules() {
               className="border-quebi-hairline border-b py-5 sm:odd:me-5 sm:odd:border-e sm:odd:pe-5"
             >
               <h3 className="font-display text-quebi-fg text-quebi-title">{mode.title}</h3>
-              <p className="mt-2 max-w-[60ch] text-quebi-body-s text-quebi-fg-muted">{mode.body}</p>
+              <p className="mt-2 max-w-quebi-measure text-quebi-body-s text-quebi-fg-muted">{mode.body}</p>
               <ul className="mt-4 flex flex-wrap gap-1.5">
                 {mode.ruleIds.map((id) => (
                   <li key={id}>
@@ -107,10 +107,10 @@ export default function Rules() {
             title={group.title.toLowerCase()}
             count={`${pad(rules.length)} rule${rules.length === 1 ? "" : "s"}`}
           />
-          <p className="max-w-[60ch] font-display text-quebi-fg text-quebi-title">
+          <p className="max-w-quebi-measure font-display text-quebi-fg text-quebi-title">
             <InlineMarkdown>{group.principle}</InlineMarkdown>
           </p>
-          <p className="mt-3 max-w-[60ch] text-quebi-body-s text-quebi-fg-muted">
+          <p className="mt-3 max-w-quebi-measure text-quebi-body-s text-quebi-fg-muted">
             <InlineMarkdown>{group.description}</InlineMarkdown>
           </p>
           <IndexLinkList
@@ -133,7 +133,7 @@ export default function Rules() {
         <h2 className="mt-3 font-display text-quebi-display-s text-quebi-fg">
           run these in your own project
         </h2>
-        <p className="mt-3 max-w-[60ch] text-quebi-body-s text-quebi-fg-muted">
+        <p className="mt-3 max-w-quebi-measure text-quebi-body-s text-quebi-fg-muted">
           All {rulesRegistry.length} rules as one Biome config, with a GritQL plugin for each rule
           Biome has no built-in for and the documented exceptions already applied.
         </p>

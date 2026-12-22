@@ -71,7 +71,7 @@ export function SectionLayout({
         </aside>
 
         {/* The skip link's target: past the sidebar, not just the header. */}
-        <div {...SKIP_TARGET} tabIndex={-1} className="min-w-0 outline-hidden">
+        <div {...SKIP_TARGET} tabIndex={-1} className="min-w-0 max-w-full outline-hidden">
           <Outlet />
         </div>
       </div>

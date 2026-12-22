@@ -40,7 +40,7 @@ export const noHardcodedDesignValuesRule: RuleMeta = {
       "rounded-md, rounded-lg (Tailwind's default radii — quebi is square; the exceptions are rounded-quebi-s and rounded-full)",
       "brand-*, ink-*, text-body-* (legacy Cellestial tokens)",
     ],
-    note: "The spacing and type scales are tokens too — p-4 and text-sm are fine. It is colour, radius, elevation, and off-scale sizes that must resolve to quebi tokens.",
+    note: "The spacing and type scales are tokens too — p-4 and text-sm are fine. It is colour, radius, elevation, and off-scale sizes that must resolve to quebi tokens. A page's max-width is the same species — max-w-6xl is a Tailwind default standing in for max-w-quebi-shell — but it has an argument of its own and a record of its own: declared-width-is-a-token.",
   },
   examples: [
     {

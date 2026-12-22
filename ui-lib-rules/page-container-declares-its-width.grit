@@ -1,0 +1,45 @@
+// A page container says where its width comes from
+// AUTO-GENERATED from https://ui-lib.quebi.de/api/rules/page-container-declares-its-width.json — do not edit by hand.
+//
+// https://ui-lib.quebi.de/rules/page-container-declares-its-width
+//
+// This file says what the rule is, not where it applies. A plugin listed in
+// the top-level `plugins` runs against every file Biome lints, so scope it
+// with an `overrides` entry — Biome resolves `includes` against the project
+// root, which is the one thing a $filename regex in here could not do:
+//
+//   {
+//     "overrides": [
+//       {
+//         "includes": [
+//           "app/routes/**/*.{tsx,jsx}",
+//           "src/routes/**/*.{tsx,jsx}"
+//         ],
+//         "plugins": [
+//           "./ui-lib-rules/page-container-declares-its-width.grit"
+//         ]
+//       }
+//     ]
+//   }
+
+language js;
+
+JsReturnStatement(argument = $returned) as $return where {
+  $return <: within JsExportDefaultDeclarationClause(),
+  $return <: not within or { JsArrowFunctionExpression(), JsFunctionExpression(), JsFunctionDeclaration() },
+  $returned <: or {
+    JsxTagExpression(tag = $root),
+    JsParenthesizedExpression(expression = JsxTagExpression(tag = $root))
+  },
+  $root <: or {
+    JsxElement(opening_element = JsxOpeningElement(name = $element, attributes = $attributes)),
+    JsxSelfClosingElement(name = $element, attributes = $attributes)
+  },
+  $element <: r"^[a-z][a-z0-9]*$",
+  $attributes <: not contains r"(?s).*(?:\bmax-w-|\bquebi-(?:shell|section)\b).*",
+  register_diagnostic(
+    span = $return,
+    message = "A page container declares its width, because from inside this file you cannot see what caps it. Add max-w-full if the width comes from a parent (a layout route, a grid track), or quebi-shell / max-w-quebi-content if this page owns it. See https://ui-lib.quebi.de/rules/page-container-declares-its-width",
+    severity = "error"
+  )
+}

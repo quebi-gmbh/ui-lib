@@ -18,10 +18,10 @@ export default function Components() {
   const groups = groupByCategory(metaRegistry)
 
   return (
-    <div>
+    <div className="max-w-full">
       <p className="quebi-eyebrow">catalog — {metaRegistry.length} components</p>
       <h1 className="mt-3 font-display text-quebi-display-l text-quebi-fg">components</h1>
-      <p className="mt-5 max-w-[60ch] text-quebi-body text-quebi-fg-muted">
+      <p className="mt-5 max-w-quebi-measure text-quebi-body text-quebi-fg-muted">
         {metaRegistry.length} component{metaRegistry.length === 1 ? "" : "s"} and counting. Each
         renders live and ships as copy-paste source.
       </p>

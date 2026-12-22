@@ -77,7 +77,7 @@ If your PR is green and nothing merges it, run the check before looking for a to
 
 ## The rules are not advice, they are lint
 
-`/rules` publishes seventeen rules about using this library. They are enforced here too, so the same
+`/rules` publishes nineteen rules about using this library. They are enforced here too, so the same
 messages you would give a consumer are the ones you get:
 
 - **Layout is yours. Appearance is the library's.** Raw `button`, `a`, `input`, `select`,
@@ -236,7 +236,8 @@ small. No route needs a `HydrateFallback`: every one of them is prerendered with
 
 - `bun run lint` is Biome's recommended set *plus* the rules this repo publishes, over `src/**`,
   `scripts/**`, `tests/**` and the root config files — including `src/components/**`. The
-  library source is excepted from nine of the seventeen by the records themselves; what still
+  library source is excepted from nine of the nineteen by the records themselves, and two more —
+  the page-width rules — read only route modules; what still
   applies there is the element ban minus `<input>`, the three platform-defaults rules,
   `no-nested-card` and `scroll-on-one-axis-names-the-other`, which the library has no reason to break and so no reason to be excused from.
   `position-scroll-containers` is the one that was written *because* of the library: an

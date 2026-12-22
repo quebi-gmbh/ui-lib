@@ -28,7 +28,7 @@ const QUEBI_MERGE = {
     theme: {
       radius: ["quebi-s", "quebi-l"],
       shadow: ["quebi-float", "quebi-overlay"],
-      container: ["quebi-content", "quebi-shell"],
+      container: ["quebi-measure", "quebi-content", "quebi-shell"],
       // The type scale. Without this entry `text-quebi-title` is an unknown
       // value in a `text-` position, which tailwind-merge files as a *colour* —
       // so `text-quebi-title text-quebi-fg` would silently drop one of the two.
