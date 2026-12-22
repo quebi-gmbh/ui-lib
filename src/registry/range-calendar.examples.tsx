@@ -30,7 +30,8 @@ export const rangeCalendarExamples: ComponentExample[] = [
   },
   {
     title: "Two months",
-    description: "Show two months side by side with visibleDuration.",
+    description:
+      "Show two months with visibleDuration: side by side on a wide screen, stacked on a narrow one, each grid under its own month name.",
     render: () => <RangeCalendar aria-label="Booking range" visibleDuration={{ months: 2 }} />,
   },
   {
