@@ -67,7 +67,6 @@ const ValuesAndBranchColours = () => {
       config={brandedConfig}
       data={nested}
       dataKey="size"
-      nodeInset={14}
       showValues
       valueFormatter={format}
       containerHeight={320}
@@ -93,7 +92,6 @@ export const treemapExamples: ComponentExample[] = [
         config={emptyConfig}
         data={nested}
         dataKey="size"
-        nodeInset={14}
         nodeGap={2}
         containerHeight={320}
       />

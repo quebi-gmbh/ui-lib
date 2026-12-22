@@ -67,8 +67,20 @@ export const chartExamples: ComponentExample[] = [
           <YAxis />
           <ChartTooltip content={<ChartTooltipContent />} />
           <ChartLegend content={<ChartLegendContent />} />
-          <Line type="monotone" dataKey="desktop" stroke="var(--color-desktop)" strokeWidth={2} />
-          <Line type="monotone" dataKey="mobile" stroke="var(--color-mobile)" strokeWidth={2} />
+          <Line
+            type="monotone"
+            dataKey="desktop"
+            stroke="var(--color-desktop)"
+            strokeWidth={2}
+            dot={false}
+          />
+          <Line
+            type="monotone"
+            dataKey="mobile"
+            stroke="var(--color-mobile)"
+            strokeWidth={2}
+            dot={false}
+          />
         </LineChart>
       </Chart>
     ),
@@ -123,8 +135,20 @@ export const chartExamples: ComponentExample[] = [
           <YAxis />
           <ChartTooltip content={<ChartTooltipContent />} />
           <ChartLegend content={<StaticLegend />} />
-          <Line type="monotone" dataKey="desktop" stroke="var(--color-desktop)" strokeWidth={2} />
-          <Line type="monotone" dataKey="mobile" stroke="var(--color-mobile)" strokeWidth={2} />
+          <Line
+            type="monotone"
+            dataKey="desktop"
+            stroke="var(--color-desktop)"
+            strokeWidth={2}
+            dot={false}
+          />
+          <Line
+            type="monotone"
+            dataKey="mobile"
+            stroke="var(--color-mobile)"
+            strokeWidth={2}
+            dot={false}
+          />
         </LineChart>
       </Chart>
     ),
@@ -141,7 +165,13 @@ export const chartExamples: ComponentExample[] = [
             <XAxis hide />
             <YAxis />
             <ChartTooltip content={<ChartTooltipContent />} />
-            <Line type="monotone" dataKey="desktop" stroke="var(--color-desktop)" strokeWidth={2} />
+            <Line
+              type="monotone"
+              dataKey="desktop"
+              stroke="var(--color-desktop)"
+              strokeWidth={2}
+              dot={false}
+            />
           </LineChart>
         </Chart>
         <Chart config={config} data={data} dataKey="month" containerHeight={160}>
@@ -182,7 +212,7 @@ export const chartExamples: ComponentExample[] = [
           <AreaChart data={data} accessibilityLayer>
             <CartesianGrid />
             <XAxis displayEdgeLabelsOnly />
-            <YAxis hide />
+            <YAxis />
             <ChartTooltip content={<ChartTooltipContent />} />
             <Area
               type="monotone"

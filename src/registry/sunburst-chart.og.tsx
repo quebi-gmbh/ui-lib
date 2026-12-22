@@ -40,7 +40,7 @@ export const sunburstChartOgScene: OgScene = {
   scale: 1.5,
   render: () => (
     <div className="w-144">
-      <SunburstChart config={config} data={traffic} containerHeight={240} />
+      <SunburstChart config={config} data={traffic} containerHeight={240} legend={false} />
     </div>
   ),
 }

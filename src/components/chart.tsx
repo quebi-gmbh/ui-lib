@@ -15,6 +15,7 @@ import {
   ToggleButton,
   ToggleButtonGroup,
   type ToggleButtonGroupProps,
+  useLocale,
 } from "react-aria-components"
 import type {
   CartesianGridProps as CartesianGridPrimitiveProps,
@@ -42,6 +43,7 @@ import type {
   TooltipProps as RechartsTooltipProps,
   ContentType as TooltipContentType,
 } from "recharts/types/component/Tooltip"
+import { getNumberFormat } from "@/lib/intl"
 import { cn } from "@/lib/utils"
 
 /**
@@ -157,6 +159,19 @@ export function valueToPercent(value: number) {
   return `${(value * 100).toFixed(0)}%`
 }
 
+/**
+ * The default value formatter of every chart: the number in the locale of the
+ * nearest react-aria `I18nProvider`, with `Intl`'s own defaults — grouping, and
+ * at most three fraction digits. A bare `value.toString()` printed "18600" to
+ * every reader; a prerendered page needs the locale to come from the provider,
+ * not from the runtime. Pass `valueFormatter` for units, currency or a fixed
+ * precision.
+ */
+export function useChartValueFormatter(): (value: number) => string {
+  const { locale } = useLocale()
+  return useCallback((value: number) => getNumberFormat(locale).format(value), [locale])
+}
+
 const constructCategoryColors = (
   categories: string[],
   colors: readonly ChartColorKeys[],
@@ -216,6 +231,11 @@ interface BaseChartProps<TValue extends ValueType, TName extends NameType>
   type?: ChartType
   intervalType?: IntervalType
   layout?: ChartLayout
+  /**
+   * Formats the value axis and the tooltip values. Defaults to the number in the
+   * locale of the nearest `I18nProvider`, with `Intl`'s defaults (grouping, at
+   * most three fraction digits) — see `useChartValueFormatter`.
+   */
   valueFormatter?: (value: number) => string
 
   tooltip?: TooltipContentType<TValue, TName> | boolean
@@ -394,7 +414,10 @@ const ChartTooltip = <TValue extends ValueType, TName extends NameType>(
 type ChartLegendProps = Omit<React.ComponentProps<typeof LegendPrimitive>, "ref">
 
 const ChartLegend = (props: ChartLegendProps) => {
-  return <LegendPrimitive align="center" verticalAlign="bottom" {...props} />
+  // `itemSorter={null}` keeps the series in the order they were declared — the
+  // order the colours were assigned in. Recharts sorts by name by default, which
+  // put "Other" in the middle of a ranking and the legend out of step with it.
+  return <LegendPrimitive align="center" verticalAlign="bottom" itemSorter={null} {...props} />
 }
 
 interface XAxisProps extends Omit<XAxisPropsPrimitive, "ref"> {
@@ -402,16 +425,21 @@ interface XAxisProps extends Omit<XAxisPropsPrimitive, "ref"> {
   intervalType?: IntervalType
 }
 
-const tickHorizontal = {
-  transform: "translate(32, 6)",
-} as const
+// Room for half a short category label ("Jun", "Q4") at each end of a category
+// axis. Recharts drops a tick whose label would cross the edge of the chart, and
+// with the first and last points on the edge of the plot that was every chart's
+// last month. (The ticks used to be shifted 32px right instead, which put each
+// label under the point after its own.)
+const categoryPadding = { left: 16, right: 16 } as const
 
 const XAxis = ({
   displayEdgeLabelsOnly,
   className,
   intervalType = "preserveStartEnd",
-  minTickGap = 5,
+  minTickGap = 4,
   domain,
+  type,
+  padding,
   ...props
 }: XAxisProps) => {
   const { dataKey, data, layout } = useChart()
@@ -421,7 +449,8 @@ const XAxis = ({
       ? ([data[0]?.[dataKey], data[data.length - 1]?.[dataKey]] as (string | number)[])
       : undefined
 
-  const tick = layout === "horizontal" ? tickHorizontal : undefined
+  const isCategory = (type ?? (layout === "vertical" ? "number" : "category")) === "category"
+
   return (
     <XAxisPrimitive
       className={cn(
@@ -429,8 +458,10 @@ const XAxis = ({
         className,
       )}
       interval={displayEdgeLabelsOnly ? "preserveStartEnd" : intervalType}
-      tick={tick}
       ticks={ticks}
+      tickMargin={6}
+      type={type}
+      padding={padding ?? (isCategory && layout === "horizontal" ? categoryPadding : undefined)}
       tickLine={false}
       axisLine={false}
       // Destructured but never forwarded before this line, so a numeric X axis
@@ -443,24 +474,14 @@ const XAxis = ({
   )
 }
 
-const yAxisTickHorizontal = {
-  transform: "translate(-3, 0)",
-} as const
-
-const yAxisTickVertical = {
-  transform: "translate(0, 0)",
-} as const
-
 const YAxis = ({
   className,
   width,
-  domain = ["auto", "auto"],
+  domain,
   type,
   ...props
 }: Omit<YAxisPrimitiveProps, "ref">) => {
   const { layout, dataKey } = useChart()
-
-  const tick = layout === "horizontal" ? yAxisTickHorizontal : yAxisTickVertical
 
   return (
     <YAxisPrimitive
@@ -472,9 +493,16 @@ const YAxis = ({
       // "horizontal"` is a boolean, so an explicit `width` was always discarded,
       // and `type || layout === "horizontal"` made every axis numeric, so
       // `type="category"` could not be asked for. The parentheses are the fix.
-      width={width ?? (layout === "horizontal" ? 40 : 80)}
+      //
+      // `"auto"` measures the rendered ticks: a fixed 40px cut "32.000" down to
+      // "2.000". The domain is left to recharts, whose default for a numeric
+      // axis is `[0, "auto"]` — a bar starts at zero or its length is a lie, and
+      // the old `["auto", "auto"]` started them at 65. The gap between label and
+      // plot is `tickMargin`, which the measurement counts; a `transform` on the
+      // tick (what this used to be) moves the text out of the measured box.
+      width={width ?? "auto"}
       domain={domain}
-      tick={tick}
+      tickMargin={6}
       dataKey={layout === "horizontal" ? undefined : dataKey}
       type={type ?? (layout === "horizontal" ? "number" : "category")}
       interval={layout === "horizontal" ? undefined : "equidistantPreserveStart"}
@@ -511,6 +539,7 @@ const ChartTooltipContent = <TValue extends ValueType, TName extends NameType>({
   color,
   nameKey,
   labelKey,
+  valueFormatter,
   ref,
 }: TooltipContentProps<TValue, TName> &
   React.ComponentProps<"div"> & {
@@ -520,8 +549,13 @@ const ChartTooltipContent = <TValue extends ValueType, TName extends NameType>({
     indicator?: "line" | "dot" | "dashed"
     nameKey?: string
     labelKey?: string
+    /** Formats a numeric value. Defaults to the locale's number format. */
+    valueFormatter?: (value: number) => string
   }) => {
   const { config } = useChart()
+  const defaultFormatter = useChartValueFormatter()
+  const formatValue = (value: unknown) =>
+    typeof value === "number" ? (valueFormatter ?? defaultFormatter)(value) : String(value)
 
   const tooltipLabel = useMemo(() => {
     if (hideLabel || !payload?.length) {
@@ -626,9 +660,10 @@ const ChartTooltipContent = <TValue extends ValueType, TName extends NameType>({
                       <span className="text-quebi-fg-muted">{itemConfig?.label || item.name}</span>
                     </div>
 
-                    {item.value && (
+                    {/* A zero is a value; only a missing one is not shown. */}
+                    {item.value !== undefined && item.value !== null && (
                       <span className="font-mono text-quebi-fg tabular-nums">
-                        {item.value.toString()}
+                        {formatValue(item.value)}
                       </span>
                     )}
                   </div>
@@ -668,8 +703,15 @@ const ChartLegendContent = ({
   // `item.value` is the fallback for a series identified by name rather than by
   // data key — a Scatter carries its points in its own `data`, so every scatter
   // series would otherwise land on the literal "value" and collide with the
-  // others on both the React key and the toggle id.
-  const keyFor = (item: LegendPayload) => `${nameKey || item.dataKey || item.value || "value"}`
+  // others on both the React key and the toggle id. `nameKey` names a field of
+  // the row, as it does on the tooltip: a pie's legend has one item per row and
+  // every one of them carries the same `dataKey`, so the row's own name is the
+  // only thing that tells them apart.
+  const keyFor = (item: LegendPayload) => {
+    const row = item.payload as Record<string, unknown> | undefined
+    const named = nameKey ? row?.[nameKey] : undefined
+    return `${typeof named === "string" ? named : nameKey || item.dataKey || item.value || "value"}`
+  }
 
   // Recharts can report one entry several times: a radial bar chart builds its
   // legend from the rows, and registers all of them once per series. Two items
@@ -716,7 +758,6 @@ const ChartLegendContent = ({
               "outline-hidden focus-visible:ring-2 focus-visible:ring-quebi-focus focus-visible:ring-inset",
               "cursor-pointer transition-colors duration-150",
             )}
-            aria-label={"Legend Item"}
           >
             {itemConfig?.icon && !hideIcon ? (
               <itemConfig.icon data-slot="icon" />
@@ -729,7 +770,7 @@ const ChartLegendContent = ({
                 }}
               />
             )}
-            {itemConfig?.label}
+            {itemConfig?.label ?? item.value}
           </ToggleButton>
         )
       })}

@@ -7,24 +7,28 @@ import type { ComponentExample } from "./types"
 // NOTE: these examples require the `recharts` npm package to be installed.
 
 const data = [
-  { month: "Jan", revenue: 18600, orders: 186, refunds: 24, conversion: 3.2 },
-  { month: "Feb", revenue: 30500, orders: 305, refunds: 41, conversion: 4.1 },
-  { month: "Mar", revenue: 23700, orders: 237, refunds: 18, conversion: 3.6 },
-  { month: "Apr", revenue: 17300, orders: 173, refunds: 31, conversion: 2.8 },
-  { month: "May", revenue: 20900, orders: 209, refunds: 22, conversion: 3.4 },
-  { month: "Jun", revenue: 26400, orders: 264, refunds: 15, conversion: 4.6 },
+  { month: "Jan", revenue: 18600, costs: 14200, orders: 186, refunds: 24, conversion: 3.2 },
+  { month: "Feb", revenue: 30500, costs: 19800, orders: 305, refunds: 41, conversion: 4.1 },
+  { month: "Mar", revenue: 23700, costs: 17100, orders: 237, refunds: 18, conversion: 3.6 },
+  { month: "Apr", revenue: 17300, costs: 15600, orders: 173, refunds: 31, conversion: 2.8 },
+  { month: "May", revenue: 20900, costs: 16300, orders: 209, refunds: 22, conversion: 3.4 },
+  { month: "Jun", revenue: 26400, costs: 18900, orders: 264, refunds: 15, conversion: 4.6 },
 ]
 
 const config: ChartConfig = {
   revenue: { label: "Revenue (€)", color: "chart-1" },
+  costs: { label: "Costs (€)", color: "chart-3" },
   orders: { label: "Orders", color: "chart-2" },
   refunds: { label: "Refunds", color: "chart-5" },
   conversion: { label: "Conversion %", color: "chart-4" },
 }
 
+// Every series on one axis is in that axis's unit. Orders (a few hundred) on
+// the revenue axis (tens of thousands) draw as a flat line along zero — a series
+// of another magnitude goes on the right-hand axis, as in the examples below.
 const barAndLine: ComposedSeries[] = [
   { key: "revenue", type: "bar" },
-  { key: "orders", type: "line" },
+  { key: "costs", type: "line" },
 ]
 
 const dualAxis: ComposedSeries[] = [
@@ -34,7 +38,7 @@ const dualAxis: ComposedSeries[] = [
 
 const allThree: ComposedSeries[] = [
   { key: "revenue", type: "area" },
-  { key: "orders", type: "bar" },
+  { key: "costs", type: "bar" },
   { key: "conversion", type: "line", yAxisId: "right" },
 ]
 
@@ -52,7 +56,7 @@ const stackedWithTotal: ComposedSeries[] = [
 // `formatNumber` rounds to whole numbers, so the rate axis is given whole-number
 // ticks to format rather than whatever nice-looking fractions recharts would
 // otherwise pick and this formatter would then flatten.
-const rateAxis = { width: 48, domain: [0, 6] as [number, number], ticks: [0, 2, 4, 6] }
+const rateAxis = { domain: [0, 6] as [number, number], ticks: [0, 2, 4, 6] }
 
 const DualYAxis = () => {
   const format = useFormatNumber()
@@ -96,7 +100,6 @@ const StackedWithTarget = () => {
       series={stackedWithTotal}
       valueFormatter={format}
       rightValueFormatter={format}
-      rightYAxisProps={{ width: 64 }}
       overlays={
         <ReferenceLine
           y={250}

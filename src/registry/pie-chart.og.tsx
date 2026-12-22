@@ -31,6 +31,9 @@ export const pieChartOgScene: OgScene = {
         nameKey="name"
         containerHeight={260}
         pieProps={NO_ANIMATION}
+        // A thumbnail is a glyph, and a legend at caption size is under the
+        // share image's type floor.
+        legend={false}
       />
     </div>
   ),

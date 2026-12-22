@@ -19,6 +19,7 @@ import {
   constructCategoryColors,
   DEFAULT_COLORS,
   getColorValue,
+  useChartValueFormatter,
 } from "@/components/chart"
 
 /**
@@ -31,6 +32,8 @@ import {
  *
  * Requires the `recharts` npm package as a peer dependency.
  */
+
+const levelTick = { transform: "rotate(0)" } as const
 
 export interface RadarChartProps<TValue extends ValueType, TName extends NameType>
   extends Omit<
@@ -80,11 +83,11 @@ export function RadarChart<TValue extends ValueType, TName extends NameType>({
   showRadiusAxis = false,
   fillOpacity = 0.2,
   gridType = "polygon",
-  outerRadius = "72%",
+  outerRadius = "80%",
   startAngle,
   endAngle,
 
-  valueFormatter = (value: number) => value.toString(),
+  valueFormatter: valueFormatterProp,
 
   polarGridProps,
   polarAngleAxisProps,
@@ -94,12 +97,20 @@ export function RadarChart<TValue extends ValueType, TName extends NameType>({
   overlays,
   ...props
 }: RadarChartProps<TValue, TName>) {
+  const defaultValueFormatter = useChartValueFormatter()
+  const valueFormatter = valueFormatterProp ?? defaultValueFormatter
   const configKeys = useMemo(() => Object.keys(config), [config])
   const categoryColors = useMemo(
     () => constructCategoryColors(configKeys, colors),
     [configKeys, colors],
   )
   const configEntries = useMemo(() => Object.entries(config), [config])
+
+  // The radius axis runs between the first two spokes rather than along one, so
+  // its numbers sit on neither a spoke nor a spoke's label.
+  const firstAngle = startAngle ?? 90
+  const sweep = (endAngle ?? firstAngle - 360) - firstAngle
+  const radiusAxisAngle = data.length > 0 ? firstAngle + sweep / data.length / 2 : firstAngle
 
   return (
     <Chart config={config} data={data} dataKey={dataKey} layout="radial" {...props}>
@@ -113,10 +124,12 @@ export function RadarChart<TValue extends ValueType, TName extends NameType>({
           startAngle={startAngle}
           endAngle={endAngle}
           margin={{
-            bottom: 0,
-            left: 0,
-            right: 0,
-            top: 0,
+            bottom: 8,
+            // Room for the spoke labels either side of the web: on a narrow
+            // chart, 72% of the radius left none, and "Reliability" was cut.
+            left: 48,
+            right: 48,
+            top: 8,
           }}
           {...chartProps}
         >
@@ -135,7 +148,10 @@ export function RadarChart<TValue extends ValueType, TName extends NameType>({
           />
           <PolarRadiusAxis
             className="text-quebi-caption **:[text]:fill-quebi-fg-subtle"
-            tick={showRadiusAxis}
+            angle={radiusAxisAngle}
+            // Recharts turns every tick to lie along its axis, which stood the
+            // numbers on their side. Level, they read across.
+            tick={showRadiusAxis ? levelTick : false}
             axisLine={false}
             tickFormatter={valueFormatter}
             {...polarRadiusAxisProps}
@@ -151,7 +167,7 @@ export function RadarChart<TValue extends ValueType, TName extends NameType>({
           {tooltip && (
             <ChartTooltip
               content={
-                typeof tooltip === "boolean" ? <ChartTooltipContent accessibilityLayer /> : tooltip
+                typeof tooltip === "boolean" ? <ChartTooltipContent valueFormatter={valueFormatter} accessibilityLayer /> : tooltip
               }
               {...tooltipProps}
             />
