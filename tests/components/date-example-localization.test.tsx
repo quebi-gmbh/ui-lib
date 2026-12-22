@@ -47,8 +47,10 @@ describe("the Controlled description reads like the field, not like the wire", (
   })
 
   test("date-field", () => {
+    // The short style, which is the spelling the segments above it show —
+    // `dateStyle="medium"` here put "30 Jun 2026" under "30/06/2026" (#245).
     const text = descriptionOf(controlled(dateFieldExamples))
-    expect(text).toBe("30 Jun 2026")
+    expect(text).toBe("30/06/2026")
     expect(text).not.toContain("2026-06-30")
   })
 
