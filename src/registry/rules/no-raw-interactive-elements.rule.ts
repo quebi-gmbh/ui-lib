@@ -165,7 +165,7 @@ export const noRawInteractiveElementsRule: RuleMeta = {
 <SearchField aria-label="Search components" value={query} onChange={setQuery}>
   <SearchInput placeholder="Search components" />
 </SearchField>`,
-      note: "Eleven lines become three, and the field gains what the raw input never had: a clear button, Escape-to-clear, and an icon the component positions instead of an absolutely-positioned sibling that has to be kept in sync with the padding. onChange hands you the value rather than an event. The <input> carve-out below is about the layer that owns a control's value, not about a directory name — a sidebar that happens to sit next to the library source is still app code. This one used to sit in src/components/ and was excused by that address until it was moved out; if your app keeps its own chrome next to the vendored library, keep the two apart the same way.",
+      note: "Eleven lines become three, and the field gains what the raw input never had: a clear button, Escape-to-clear, and an icon the component positions instead of an absolutely-positioned sibling that has to be kept in sync with the padding. onChange hands you the value rather than an event. The <input> carve-out below is about the layer that owns a control's value, not about a directory name — a sidebar that happens to sit next to the library source is still app code. This one used to sit in src/components/ and was excused by that address until it was moved out; if your app keeps its own chrome next to its components, keep the two apart the same way.",
     },
     {
       title: "An unstyled button is not the safe case",
@@ -180,7 +180,7 @@ export const noRawInteractiveElementsRule: RuleMeta = {
   ],
   exceptions: [
     {
-      scope: "<input> inside the ui-lib component source (components/ui/**)",
+      scope: "<input> inside the component layer (components/ui/**)",
       paths: ["src/components/**", "components/ui/**"],
       elements: ["input"],
       reason:
@@ -201,7 +201,7 @@ export const noRawInteractiveElementsRule: RuleMeta = {
     message:
       "Raw interactive/semantic elements are the library's. Import the ui-lib component instead. See https://ui-lib.quebi.de/rules/no-raw-interactive-elements",
     grep: "<(a|button|dialog|form|input|label|select|table|textarea)($|[\\s/>])",
-    note: "Biome reports one message per element, naming that element's own replacement — so <a> tells you about Link and LinkButton rather than listing all nine. The rule also fires inside your copy of the ui-lib components, which is why the documented exception scopes it away; point it at wherever you pasted the source (components/ui by shadcn convention).",
+    note: "Biome reports one message per element, naming that element's own replacement — so <a> tells you about Link and LinkButton rather than listing all nine. The rule would also fire on the <input> a component submits its value through, which is why the documented exception scopes that one element away in the component layer; point it at wherever your components live (components/ui by shadcn convention).",
   },
   tags: ["elements", "accessibility", "react-aria", "tier-1"],
 }

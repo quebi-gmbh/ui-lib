@@ -8,7 +8,7 @@ export const importComponentsNotPrimitivesRule: RuleMeta = {
   title: "Import the library's components, not the primitives underneath them",
   navTitle: "Primitive imports",
   summary:
-    "react-aria-components is ui-lib's dependency, not yours. In app code import <Button> from @/components/button, never from react-aria-components — the primitive is unstyled and knows nothing about the quebi variants.",
+    "react-aria-components is what the components are built on; app code uses the components. In app code import <Button> from @/components/button, never from react-aria-components — the primitive is unstyled and knows nothing about the quebi variants.",
   severity: "error",
   category: "element-usage",
   tier: 4,
@@ -76,10 +76,10 @@ import { ColorSwatch } from "@/components/color-swatch"`,
   ],
   exceptions: [
     {
-      scope: "The ui-lib component source itself, wherever you pasted it (components/ui/**)",
+      scope: "The component layer: your components, copied from ui-lib or written alike (components/ui/**)",
       paths: ["src/components/**", "components/ui/**"],
       reason:
-        "This is the layer that imports the primitives — it is what makes the components components. The rule governs the code above it.",
+        "This is the layer that imports the primitives — it is what makes the components components, whether they came from ui-lib or you wrote them alike. The rule governs the code above it.",
     },
     {
       scope: "A primitive the library genuinely does not wrap",
@@ -95,7 +95,7 @@ import { ColorSwatch } from "@/components/color-swatch"`,
     // over legitimate app code.
     biome: { via: "rule", rule: "style/noRestrictedImports" },
     message:
-      "react-aria-components is ui-lib's dependency, not yours: import the quebi component instead (Button -> @/components/button, TextField -> @/components/text-field, and so on). Helpers the library does not wrap, like parseColor, and type-only imports stay allowed. See https://ui-lib.quebi.de/rules/import-components-not-primitives",
+      "In app code, import the quebi component rather than the react-aria-components primitive under it (Button -> @/components/button, TextField -> @/components/text-field, and so on). Helpers the library does not wrap, like parseColor, and type-only imports stay allowed. See https://ui-lib.quebi.de/rules/import-components-not-primitives",
     grep: 'from "react-aria-components"',
     note: "The check reads the import list, so it says nothing about what you do with the primitive — and it cannot see a re-export chain that reaches react-aria by another name. The ripgrep version finds every react-aria import including the legitimate ones, so read it as a list to review rather than a list of violations.",
   },

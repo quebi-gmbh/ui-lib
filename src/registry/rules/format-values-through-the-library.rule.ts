@@ -144,7 +144,7 @@ import { FormattedDate } from "@/components/formatted-date"
   ],
   exceptions: [
     {
-      scope: "Your copy of the ui-lib component source (components/ui/**)",
+      scope: "The component layer: your components, copied from ui-lib or written alike (components/ui/**)",
       paths: ["src/components/**", "components/ui/**"],
       reason:
         "The formatters this rule points at are implemented there: FormattedNumber, FormattedDate and the Calendar's month/year labels format through Intl themselves — via the cached constructors in `@/lib/intl`, which build one formatter per (locale, options) pair instead of one per rendered value — which is what makes the rest of the codebase able not to.",

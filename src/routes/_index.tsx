@@ -76,7 +76,7 @@ const features = [
   {
     label: "a",
     title: "own your components",
-    body: "Every component ships as plain source you drop into your project. Read it, edit it, keep it.",
+    body: "Every component ships as plain source you drop into your project. Restyle it, add or remove parts, write new ones the same way — the copy is yours, not a mirror of the registry.",
   },
   {
     label: "b",

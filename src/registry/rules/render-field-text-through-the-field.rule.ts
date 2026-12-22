@@ -84,7 +84,7 @@ export const renderFieldTextThroughTheFieldRule: RuleMeta = {
   ],
   exceptions: [
     {
-      scope: "Your copy of the ui-lib component source (components/ui/**)",
+      scope: "The component layer: your components, copied from ui-lib or written alike (components/ui/**)",
       paths: ["components/ui/**", "src/components/**"],
       reason:
         "The conform-* variants and the field primitives are where this markup is supposed to live — they are the layer that renders the label, the description, and the error, and wires the ids between them.",

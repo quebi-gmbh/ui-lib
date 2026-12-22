@@ -80,10 +80,10 @@ const [form, fields] = useForm<SignupSchema>({
   ],
   exceptions: [
     {
-      scope: "Your copy of the ui-lib component source (components/ui/**)",
+      scope: "The component layer: your components, copied from ui-lib or written alike (components/ui/**)",
       paths: ["src/components/**", "components/ui/**"],
       reason:
-        "A ui-lib form is a control surface, not a submission. table-controls.tsx builds six of them — the search box, the column picker, a column's filter panel, the page-size picker, the row editor and the cell editor — and every one ends in onSubmit: event.preventDefault(). They use Conform for field metadata and validation, not for a round trip; the query they produce goes back to the caller through onQueryChange, and it is the caller's route that has an action to validate against. There is no lastResult for them to carry and nowhere for one to come from — which is the \"no server side at all\" exception below, arriving at an address. It is on the record rather than in this repo's local scopes because the file is vendored verbatim: a consumer who installs table-controls owns the same six calls under their own components/ui/, and a rule that reports them there is reporting the library's shape, not their code. (Nobody noticed until task #163: all six are written useForm<T>({ … }) and the check matched only the untyped call.)",
+        "A ui-lib form is a control surface, not a submission. table-controls.tsx builds six of them — the search box, the column picker, a column's filter panel, the page-size picker, the row editor and the cell editor — and every one ends in onSubmit: event.preventDefault(). They use Conform for field metadata and validation, not for a round trip; the query they produce goes back to the caller through onQueryChange, and it is the caller's route that has an action to validate against. There is no lastResult for them to carry and nowhere for one to come from — which is the \"no server side at all\" exception below, arriving at an address. It is on the record rather than in this repo's local scopes because the same six calls arrive with the file: a consumer who installs table-controls has them under their own components/ui/, and a rule that reports them there is reporting the component's shape, not a mistake in the code that uses it. (Nobody noticed until task #163: all six are written useForm<T>({ … }) and the check matched only the untyped call.)",
     },
     {
       scope: "Gallery, story and example files",

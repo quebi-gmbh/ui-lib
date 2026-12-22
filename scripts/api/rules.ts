@@ -25,6 +25,7 @@ import {
   renderGritPlugin,
 } from "../../src/registry/rules/checks"
 import type { RuleCheck } from "../../src/registry/rules/types"
+import { PRINCIPLES_SCOPE } from "../../src/registry/ownership"
 import { API, BASE_URL, type Highlight, RULE_PLUGINS_OUT, RULES_OUT, SRC_DIR } from "./context"
 
 /**
@@ -238,6 +239,8 @@ export function rulesLlmsSection(): string[] {
       .map((p) => p.title)
       .join("; ")}. Every message names the replacement, so the correction arrives with the error.`,
     "",
+    PRINCIPLES_SCOPE,
+    "",
     ...ruleGroups.flatMap((group) => {
       const groupRules = rulesRegistry.filter((r) => r.category === group.id)
       if (groupRules.length === 0) return []
@@ -270,7 +273,7 @@ export function rulesLlmsSection(): string[] {
 
 /** The same rules, condensed for the Claude skill. */
 export function rulesSkillSection(): string {
-  return ruleGroups
+  return `${PRINCIPLES_SCOPE}\n\n${ruleGroups
     .flatMap((group) => {
       const groupRules = rulesRegistry.filter((r) => r.category === group.id)
       if (groupRules.length === 0) return []
@@ -283,5 +286,5 @@ export function rulesSkillSection(): string {
         "",
       ]
     })
-    .join("\n")
+    .join("\n")}`
 }

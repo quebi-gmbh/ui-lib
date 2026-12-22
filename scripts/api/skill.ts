@@ -7,6 +7,7 @@
  */
 import { mkdir, writeFile } from "node:fs/promises"
 import { join } from "node:path"
+import { ownershipMarkdown } from "../../src/registry/ownership"
 import { failureModes, RULES_LEDE } from "../../src/registry/rules"
 import { BASE_URL, type Highlight, HOST, PUBLIC, SRC_DIR } from "./context"
 import { rulesSkillSection } from "./rules"
@@ -56,6 +57,7 @@ and installs the required npm packages.
 
 Always start from **${BASE_URL}/llms.txt**, which documents the workflow and lists every component.
 
+${ownershipMarkdown(2)}
 ## Conventions to preserve
 
 - Components import the shared \`cn\` helper from \`@/lib/utils\` and siblings from \`@/components/<name>\`.

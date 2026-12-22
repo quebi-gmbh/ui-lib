@@ -50,10 +50,10 @@ export default function Dashboard() { /* … the page, and only the page … */ 
   ],
   exceptions: [
     {
-      scope: "The ui-lib component source itself, wherever you pasted it (components/ui/**)",
+      scope: "The component layer: your components, copied from ui-lib or written alike (components/ui/**)",
       paths: ["src/components/**", "components/ui/**"],
       reason:
-        "You did not write it and cannot split it without forking it. Six of the library's own components are over the limit — sidebar, chart, and the four of the table family — which is a fair criticism of the library, not something a consumer should be asked to act on in their lint run.",
+        "This is the component layer, and the rule is about the code that uses it. A component file holds one component and every part it is assembled from, and six of ui-lib's own are over the limit for that reason — sidebar, chart, and the four of the table family. Your copy is yours: split it, trim the parts you do not use, or keep it whole. The exception only says that the length check is not the tool for deciding which.",
     },
     {
       scope: "Generated files",

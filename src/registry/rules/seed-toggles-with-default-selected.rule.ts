@@ -81,7 +81,7 @@ export const seedTogglesWithDefaultSelectedRule: RuleMeta = {
   ],
   exceptions: [
     {
-      scope: "Your copy of the ui-lib component source (components/ui/**)",
+      scope: "The component layer: your components, copied from ui-lib or written alike (components/ui/**)",
       paths: ["src/components/**", "components/ui/**"],
       reason:
         "That is the layer that reads the metadata off the field and names it onto a control. ConformCheckbox and ConformSwitch are the fix this rule points at, not instances of the problem.",
