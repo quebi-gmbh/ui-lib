@@ -78,6 +78,19 @@ const samples: Samples = {
   // @merge-anchor samples calendar
   // @merge-anchor samples chrome
   // @merge-anchor samples picker
+  pinboard: {
+    openElsewhere: count(),
+    pin: { name: "{name}" },
+    unpin: { name: "{name}" },
+    removed: { name: "{name}" },
+    drag: { name: "{name}" },
+    workspaceDefault: { hue: "{hue}" },
+    fold: { name: "{name}" },
+    unfold: { name: "{name}" },
+    hidden: count(),
+    enterOpens: count(),
+    backTo: { name: "{name}" },
+  },
   // @merge-anchor samples pinboard
 }
 
