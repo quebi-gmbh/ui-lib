@@ -217,7 +217,7 @@ function ExampleList({ examples }: { examples: ComponentExample[] }) {
             {example.title}
           </h2>
           {example.description && (
-            <p className="mt-2 max-w-[60ch] text-quebi-body-s text-quebi-fg-muted">
+            <p className="mt-2 max-w-quebi-measure text-quebi-body-s text-quebi-fg-muted">
               <InlineMarkdown>{example.description}</InlineMarkdown>
             </p>
           )}
@@ -266,7 +266,7 @@ function AlternativeList({ examples }: { examples: ComponentExample[] }) {
             {example.title}
           </h3>
           {example.description && (
-            <p className="mt-2 max-w-[60ch] text-quebi-body-s text-quebi-fg-muted">
+            <p className="mt-2 max-w-quebi-measure text-quebi-body-s text-quebi-fg-muted">
               <InlineMarkdown>{example.description}</InlineMarkdown>
             </p>
           )}
@@ -340,7 +340,7 @@ function UsageLines({ lines }: { lines: string[] }) {
   return (
     <ul className="mt-3 list-disc space-y-2 ps-5 text-quebi-body-s text-quebi-fg-muted marker:text-quebi-fg-subtle">
       {lines.map((line) => (
-        <li key={line} className="max-w-[60ch]">
+        <li key={line} className="max-w-quebi-measure">
           <WithCode text={line} />
         </li>
       ))}
@@ -390,7 +390,7 @@ function MessageKeys({ namespaces }: { namespaces: NonNullable<ComponentMeta["me
         </h2>
         <span className="quebi-eyebrow">{rows.length} keys</span>
       </div>
-      <p className="mt-3 max-w-[60ch] text-quebi-body-s text-quebi-fg-muted">
+      <p className="mt-3 max-w-quebi-measure text-quebi-body-s text-quebi-fg-muted">
         Every text this component draws comes from <Code>UiMessages</Code> in{" "}
         <Code>@/lib/messages</Code>. Set them once at the root with{" "}
         <Code>{"<UiMessagesProvider messages={…}>"}</Code> — any subset, the rest stay English. A key
@@ -447,7 +447,7 @@ export default function ComponentDetail({ loaderData }: Route.ComponentProps) {
       <header className="mt-quebi-8">
         <p className="quebi-eyebrow">component — {component.category.toLowerCase()}</p>
         <h1 className="mt-3 font-display text-quebi-display-l text-quebi-fg">{component.name}</h1>
-        <p className="mt-5 max-w-[60ch] text-quebi-body text-quebi-fg-muted">
+        <p className="mt-5 max-w-quebi-measure text-quebi-body text-quebi-fg-muted">
           <InlineMarkdown>{component.description}</InlineMarkdown>
         </p>
         <ul className="mt-5 flex flex-wrap gap-1.5">
@@ -481,7 +481,7 @@ export default function ComponentDetail({ loaderData }: Route.ComponentProps) {
             </h2>
             <span className="quebi-eyebrow">by job</span>
           </div>
-          <p className="mt-3 max-w-[60ch] text-quebi-body-s text-quebi-fg-muted">
+          <p className="mt-3 max-w-quebi-measure text-quebi-body-s text-quebi-fg-muted">
             By what the {component.name.toLowerCase()} was doing.
           </p>
           <AlternativeTable usage={component.usage} />
@@ -502,7 +502,7 @@ export default function ComponentDetail({ loaderData }: Route.ComponentProps) {
           </h2>
           <span className="quebi-eyebrow">{component.slug}.tsx</span>
         </div>
-        <p className="mt-3 max-w-[60ch] text-quebi-body-s text-quebi-fg-muted">
+        <p className="mt-3 max-w-quebi-measure text-quebi-body-s text-quebi-fg-muted">
           Copy this into your project. Resolve its dependencies from the{" "}
           <Code>registryDependencies</Code> in the component's API entry.
         </p>

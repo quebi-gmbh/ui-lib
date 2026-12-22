@@ -42,12 +42,12 @@ export default function RulesEnforcement() {
   const builtIns = builtInRules(rulesRegistry)
 
   return (
-    <div>
+    <div className="max-w-full">
       <p className="quebi-eyebrow">enforcement — biome</p>
       <h1 className="mt-3 font-display text-quebi-display-l text-quebi-fg">
         run the rules, don't just read them.
       </h1>
-      <p className="mt-5 max-w-[60ch] text-quebi-body text-quebi-fg-muted">
+      <p className="mt-5 max-w-quebi-measure text-quebi-body text-quebi-fg-muted">
         All {rulesRegistry.length} rules as one Biome setup, exceptions included. It is rebuilt from
         the rules whenever they change, so re-download it rather than maintaining a copy by hand —
         that way a rule we sharpen reaches your CI. Enforcing one rule at a time? Each rule's page
@@ -72,7 +72,7 @@ export default function RulesEnforcement() {
 
       <section className="mt-quebi-10">
         <SectionHead title="how biome carries each rule" count="02" />
-        <p className="max-w-[60ch] text-quebi-body-s text-quebi-fg-muted">
+        <p className="max-w-quebi-measure text-quebi-body-s text-quebi-fg-muted">
           Two mechanisms, and the difference decides how a rule's documented exceptions are applied.
         </p>
         <DescriptionList className="mt-5">
@@ -135,7 +135,7 @@ export default function RulesEnforcement() {
 
       <section className="mt-quebi-10 border-quebi-rule border-t pt-6">
         <p className="quebi-eyebrow">{rulesRegistry.length} rules</p>
-        <p className="mt-3 max-w-[60ch] text-quebi-body-s text-quebi-fg-muted">
+        <p className="mt-3 max-w-quebi-measure text-quebi-body-s text-quebi-fg-muted">
           Every rule names what to import instead of what it forbids, shows a real wrong/right
           pair, and lists the exceptions this config applies.
         </p>

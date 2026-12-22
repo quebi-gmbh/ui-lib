@@ -242,6 +242,18 @@
     },
     {
       "includes": [
+        "app/routes/**/*.{tsx,jsx}",
+        "src/routes/**/*.{tsx,jsx}",
+        // local include — A rendering fixture is app code that asserts instead of ships, so it gets the plugin rules the same as src/routes — what it genuinely cannot do is a named entry in localScopes.
+        "tests/**/*.tsx"
+      ],
+      "plugins": [
+        // A page container says where its width comes from
+        "./ui-lib-rules/page-container-declares-its-width.grit"
+      ]
+    },
+    {
+      "includes": [
         "app/**/*.{tsx,jsx,css}",
         "src/**/*.{tsx,jsx,css}",
         // local include — A rendering fixture is app code that asserts instead of ships, so it gets the plugin rules the same as src/routes — what it genuinely cannot do is a named entry in localScopes.
@@ -262,6 +274,20 @@
       "plugins": [
         // Design values come from quebi tokens, never from literals
         "./ui-lib-rules/no-hardcoded-design-values.grit"
+      ]
+    },
+    {
+      "includes": [
+        "app/routes/**/*.{tsx,jsx}",
+        "src/routes/**/*.{tsx,jsx}",
+        "app/root.{tsx,jsx}",
+        "src/root.{tsx,jsx}",
+        // local include — A rendering fixture is app code that asserts instead of ships, so it gets the plugin rules the same as src/routes — what it genuinely cannot do is a named entry in localScopes.
+        "tests/**/*.tsx"
+      ],
+      "plugins": [
+        // A declared width is a token, never a scale pick
+        "./ui-lib-rules/declared-width-is-a-token.grit"
       ]
     },
     {

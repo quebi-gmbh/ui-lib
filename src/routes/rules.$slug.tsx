@@ -128,7 +128,7 @@ export default function RuleDetail({ loaderData }: Route.ComponentProps) {
           rule {ruleNumber(rule.id)} — {rule.tier ? `tier ${rule.tier}` : group?.title.toLowerCase()}
         </p>
         <h1 className="mt-3 font-display text-quebi-display-m text-quebi-fg">{rule.title}</h1>
-        <p className="mt-5 max-w-[60ch] text-quebi-body text-quebi-fg-muted">
+        <p className="mt-5 max-w-quebi-measure text-quebi-body text-quebi-fg-muted">
           <InlineMarkdown>{rule.summary}</InlineMarkdown>
         </p>
         <div className="mt-5 flex flex-wrap items-center gap-1.5">
@@ -137,7 +137,7 @@ export default function RuleDetail({ loaderData }: Route.ComponentProps) {
           <Code className="ms-2">{rule.id}</Code>
         </div>
         {group ? (
-          <div className="mt-quebi-8 max-w-[60ch] border-quebi-rule border-t pt-4">
+          <div className="mt-quebi-8 max-w-quebi-measure border-quebi-rule border-t pt-4">
             <p className="quebi-eyebrow">{group.title.toLowerCase()}</p>
             <p className="mt-2 font-display text-quebi-fg text-quebi-title">
               <InlineMarkdown>{group.principle}</InlineMarkdown>
@@ -164,7 +164,7 @@ export default function RuleDetail({ loaderData }: Route.ComponentProps) {
           {rule.rationale.map((paragraph) => (
             <p
               key={paragraph.slice(0, 48)}
-              className="max-w-[60ch] text-quebi-body text-quebi-fg-muted"
+              className="max-w-quebi-measure text-quebi-body text-quebi-fg-muted"
             >
               <InlineMarkdown>{paragraph}</InlineMarkdown>
             </p>
@@ -251,7 +251,7 @@ export default function RuleDetail({ loaderData }: Route.ComponentProps) {
             </div>
           </div>
           {rule.classPolicy.note ? (
-            <p className="mt-4 max-w-[60ch] text-quebi-body-s text-quebi-fg-muted">
+            <p className="mt-4 max-w-quebi-measure text-quebi-body-s text-quebi-fg-muted">
               <InlineMarkdown>{rule.classPolicy.note}</InlineMarkdown>
             </p>
           ) : null}
@@ -289,7 +289,7 @@ export default function RuleDetail({ loaderData }: Route.ComponentProps) {
                 </div>
               </div>
               {example.note ? (
-                <p className="mt-3 max-w-[60ch] text-quebi-body-s text-quebi-fg-muted">
+                <p className="mt-3 max-w-quebi-measure text-quebi-body-s text-quebi-fg-muted">
                   <InlineMarkdown>{example.note}</InlineMarkdown>
                 </p>
               ) : null}
@@ -303,13 +303,13 @@ export default function RuleDetail({ loaderData }: Route.ComponentProps) {
           <h2 id="checks" className={cn(ANCHOR, "font-display text-quebi-display-s text-quebi-fg")}>
           how to check this
         </h2>
-          <p className="mt-1 max-w-[60ch] text-quebi-body-s text-quebi-fg-muted">
+          <p className="mt-1 max-w-quebi-measure text-quebi-body-s text-quebi-fg-muted">
             Add one of these to your project and the rule holds without anyone having to remember
             it — including the agent writing half the JSX. The exceptions below are already applied,
             so a documented carve-out will not be reported.
           </p>
           {rule.enforcement.note ? (
-            <p className="mt-3 max-w-[60ch] text-quebi-body-s text-quebi-fg-muted">
+            <p className="mt-3 max-w-quebi-measure text-quebi-body-s text-quebi-fg-muted">
               <span className="text-quebi-fg">What it will and will not catch: </span>
               <InlineMarkdown>{rule.enforcement.note}</InlineMarkdown>
             </p>
@@ -326,7 +326,7 @@ export default function RuleDetail({ loaderData }: Route.ComponentProps) {
                   </h3>
                   <Badge>{check.tool}</Badge>
                 </div>
-                <p className="mt-1 max-w-[60ch] text-quebi-body-s text-quebi-fg-muted">
+                <p className="mt-1 max-w-quebi-measure text-quebi-body-s text-quebi-fg-muted">
                   <InlineMarkdown>{check.description}</InlineMarkdown>
                 </p>
                 <div className="mt-3">
@@ -349,7 +349,7 @@ export default function RuleDetail({ loaderData }: Route.ComponentProps) {
         <h2 id="exceptions" className={cn(ANCHOR, "font-display text-quebi-display-s text-quebi-fg")}>
           exceptions
         </h2>
-        <p className="mt-1 max-w-[60ch] text-quebi-body-s text-quebi-fg-muted">
+        <p className="mt-1 max-w-quebi-measure text-quebi-body-s text-quebi-fg-muted">
           Carve-outs are part of the rule, not a way around it. Each one is already an ignore glob
           in the checks above, so the cases listed here need no disable comment — and a case that is
           not listed is one to argue for, not to silence.

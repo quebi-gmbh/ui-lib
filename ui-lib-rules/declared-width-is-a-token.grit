@@ -1,0 +1,36 @@
+// A declared width is a token, never a scale pick
+// AUTO-GENERATED from https://ui-lib.quebi.de/api/rules/declared-width-is-a-token.json — do not edit by hand.
+//
+// https://ui-lib.quebi.de/rules/declared-width-is-a-token
+//
+// This file says what the rule is, not where it applies. A plugin listed in
+// the top-level `plugins` runs against every file Biome lints, so scope it
+// with an `overrides` entry — Biome resolves `includes` against the project
+// root, which is the one thing a $filename regex in here could not do:
+//
+//   {
+//     "overrides": [
+//       {
+//         "includes": [
+//           "app/routes/**/*.{tsx,jsx}",
+//           "src/routes/**/*.{tsx,jsx}",
+//           "app/root.{tsx,jsx}",
+//           "src/root.{tsx,jsx}"
+//         ],
+//         "plugins": [
+//           "./ui-lib-rules/declared-width-is-a-token.grit"
+//         ]
+//       }
+//     ]
+//   }
+
+language js;
+
+or { string(), JsxString() } as $value where {
+  $value <: r"(?s).*\bmax-w-(?:(?:xs|sm|md|lg|xl|[2-7]xl|prose|px|screen-[a-z0-9]+|[0-9]+(?:\.[0-9]+)?)(?:[\s\"'`]|$)|\[(?:[0-9.]|calc)).*",
+  register_diagnostic(
+    span = $value,
+    message = "A declared width is a token. Use max-w-quebi-shell (or quebi-shell) for the app's width, max-w-quebi-content for a column of prose, max-w-quebi-measure for a line of text, or max-w-full when the width is the parent's. A scale pick or a bracketed length is a copy of a number that goes stale when the parent moves. See https://ui-lib.quebi.de/rules/declared-width-is-a-token",
+    severity = "error"
+  )
+}

@@ -362,10 +362,20 @@
   --ease-quebi-travel: cubic-bezier(0.65, 0, 0.35, 1);
 
   /* ---------------- Container widths ---------------- */
-  /* `content` is how wide a line of prose may get (38–60 characters below a
-     headline is the target; this is the outer bound). `shell` is how wide the
-     app is — 1440px, wider than the design sample's 1200px landing page,
-     because the gallery and the tables want the room. */
+  /* `measure` is how long a line of running text may get, counted in
+     characters of its own font rather than in rem, so it holds at every type
+     step: the paragraph under a headline, a section's lede, a note. `content`
+     is how wide a column of prose may get (38–60 characters below a headline
+     is the target; this is the outer bound) — a box that holds paragraphs,
+     lists and notes, not one line. `shell` is how wide the app is — 1440px,
+     wider than the design sample's 1200px landing page, because the gallery
+     and the tables want the room.
+
+     A width a page declares is one of these, or `max-w-full` when its width is
+     its parent's — never a Tailwind scale pick or a bracketed length, which is
+     a copy of a number that goes stale the day the parent moves
+     (/rules/declared-width-is-a-token). */
+  --container-quebi-measure: 60ch;
   --container-quebi-content: 48rem;
   --container-quebi-shell:   90rem;
 }

@@ -305,7 +305,7 @@ export default function OgImage() {
       // The one place in the app that is measured in pixels rather than in
       // tokens: this box *is* the file the screenshot writes.
       style={{ width: OG_WIDTH, height: OG_HEIGHT }}
-      className="relative isolate flex flex-col overflow-hidden bg-quebi-stage text-quebi-fg"
+      className="relative isolate flex max-w-none flex-col overflow-hidden bg-quebi-stage text-quebi-fg"
     >
       {/* In the body rather than the head: it has to reach the overlays this
           route portals out of itself, and this is a screenshot canvas, not a

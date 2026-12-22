@@ -183,10 +183,10 @@ export default function FocusIndicators() {
   const [state, setState] = useState<FieldState>("default")
 
   return (
-    <div>
+    <div className="max-w-full">
       <p className="quebi-eyebrow">foundations — focus</p>
       <h1 className="mt-3 font-display text-quebi-display-l text-quebi-fg">focus indicators</h1>
-      <p className="mt-5 max-w-[60ch] text-quebi-body text-quebi-fg-muted">
+      <p className="mt-5 max-w-quebi-measure text-quebi-body text-quebi-fg-muted">
         Thirty-three ways to say “this control has keyboard focus”, drawn on the same field so they
         can be compared rather than described. None of them is the house style yet — this page
         exists to choose one. The library ships the offset ring today, and it is in the grid below
@@ -253,7 +253,7 @@ export default function FocusIndicators() {
               {String(group.variants.length).padStart(2, "0")} variants
             </span>
           </div>
-          <p className="mt-3 max-w-[60ch] text-quebi-body-s text-quebi-fg-muted">
+          <p className="mt-3 max-w-quebi-measure text-quebi-body-s text-quebi-fg-muted">
             {group.blurb}
           </p>
           <div className="mt-6 grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
@@ -274,7 +274,7 @@ export default function FocusIndicators() {
         <h2 className="font-display text-quebi-display-s text-quebi-fg">
           what the verdicts are measured against
         </h2>
-        <div className="mt-5 max-w-[60ch] space-y-3 text-quebi-body-s text-quebi-fg-muted">
+        <div className="mt-5 max-w-quebi-measure space-y-3 text-quebi-body-s text-quebi-fg-muted">
           <p>
             <strong className="font-medium text-quebi-fg">WCAG 1.4.11 Non-text Contrast</strong>{" "}
             (AA) asks the indicator to reach 3:1 against what is next to it.{" "}

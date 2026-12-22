@@ -101,7 +101,7 @@ function Features() {
           >
             <Eyebrow as="span">{label}</Eyebrow>
             <h3 className="mt-2 mb-2 font-display text-quebi-title text-quebi-fg">{title}</h3>
-            <p className="max-w-[40ch] text-quebi-body-s text-quebi-fg-muted">{body}</p>
+            <p className="max-w-quebi-measure text-quebi-body-s text-quebi-fg-muted">{body}</p>
           </div>
         ))}
       </div>
@@ -119,7 +119,7 @@ const endpoints = [
 function ForAgents() {
   return (
     <HomeSection title="for agents" count={`${String(endpoints.length).padStart(2, "0")} endpoints`}>
-      <p className="mb-6 max-w-[60ch] text-quebi-body text-quebi-fg-muted">
+      <p className="mb-6 max-w-quebi-measure text-quebi-body text-quebi-fg-muted">
         Every component is published as a static, fetchable API. Point your coding agent at the
         endpoints below — no scraping, no auth. Start with{" "}
         <Link href="/llms.txt">llms.txt</Link>, which documents the whole workflow.
@@ -141,7 +141,7 @@ function ForAgents() {
 function ClaudeSkill() {
   return (
     <HomeSection title="claude skill" count="03 steps">
-      <p className="mb-6 max-w-[60ch] text-quebi-body text-quebi-fg-muted">
+      <p className="mb-6 max-w-quebi-measure text-quebi-body text-quebi-fg-muted">
         Drop this skill into Claude Code and it will pull components from the live registry instead
         of writing them from scratch — for any React project, not just this one.
       </p>
@@ -177,7 +177,7 @@ export default function Home() {
   // The negative margin and padding carry it through the footer's top margin,
   // so the ink meets the footer's rule instead of a band of app ground.
   return (
-    <div className="quebi-editorial -mb-quebi-10 bg-quebi-bg pb-quebi-10">
+    <div className="quebi-editorial -mb-quebi-10 max-w-full bg-quebi-bg pb-quebi-10">
       <Hero />
       <Features />
       <ForAgents />

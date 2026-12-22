@@ -166,7 +166,7 @@ export default function ThemePage() {
     <div className="quebi-shell pt-12 pb-6">
       <Eyebrow>tools — theme import and editor</Eyebrow>
       <h1 className="mt-3 font-display text-quebi-display-l text-quebi-fg">bring your own design system.</h1>
-      <p className="mt-5 max-w-[60ch] text-quebi-body text-quebi-fg-muted">
+      <p className="mt-5 max-w-quebi-measure text-quebi-body text-quebi-fg-muted">
         Upload a design system as one HTML file, or start from quebi's own theme. Every token is then
         yours to edit — colours, type and shape — with a live preview, contrast checks, a link to share
         and a stylesheet to import after <Code>quebi-theme.css</Code>. It all runs in your browser: the
@@ -224,7 +224,7 @@ export default function ThemePage() {
               count={`${checkList.filter((c) => !c.pass).length} failing checks`}
             />
             {session.notes.map((note) => (
-              <p key={note} className="mb-2 max-w-[80ch] text-quebi-body-s text-quebi-fg-muted">
+              <p key={note} className="mb-2 max-w-quebi-measure text-quebi-body-s text-quebi-fg-muted">
                 {note}
               </p>
             ))}
@@ -282,7 +282,7 @@ export default function ThemePage() {
           <section className="mt-quebi-9">
             <SectionHead title="editor" count={`${String(TOKENS.length).padStart(2, "0")} tokens`} />
             <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
-              <p className="max-w-[60ch] text-quebi-body-s text-quebi-fg-muted">
+              <p className="max-w-quebi-measure text-quebi-body-s text-quebi-fg-muted">
                 Any CSS value works: colours in any syntax, lengths, font stacks, shadows. The preview,
                 the checks and the link follow every keystroke; a value the page cannot use is marked
                 and left out of the CSS.
@@ -324,7 +324,7 @@ export default function ThemePage() {
 
       <section className="mt-quebi-10">
         <SectionHead title="what the file must define" count="02" />
-        <div className="mb-8 grid max-w-[80ch] gap-3 text-quebi-body text-quebi-fg-muted">
+        <div className="mb-8 grid max-w-quebi-measure gap-3 text-quebi-body text-quebi-fg-muted">
           <p>
             Each token is filled in this order.{" "}
             <strong className="font-medium text-quebi-fg">By name:</strong> a CSS custom property in the

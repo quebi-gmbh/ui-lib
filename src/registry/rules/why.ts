@@ -59,8 +59,12 @@ export const failureModes: FailureMode[] = [
   {
     id: "trusts-the-one-screen-it-checked",
     title: "It trusts the one screen it checked",
-    body: "An agent verifies a layout the way it can: one render, one browser, one theme, often a screenshot with scrollbars that only appear while scrolling. CSS has defaults that are invisible in exactly that check — overflow-x-auto quietly scrolls vertically too, and the pixel an underline hangs past its box becomes a scrollbar on someone else's machine. The class that would have prevented it is one word, and nothing on the screen it looked at asked for it.",
-    ruleIds: ["scroll-on-one-axis-names-the-other"],
+    body: "An agent verifies a layout the way it can: one render, one browser, one theme, often a screenshot with scrollbars that only appear while scrolling. CSS has defaults that are invisible in exactly that check — overflow-x-auto quietly scrolls vertically too, and the pixel an underline hangs past its box becomes a scrollbar on someone else's machine. The class that would have prevented it is one word, and nothing on the screen it looked at asked for it. Width is the same blind spot one file over: the cap a page renders under is set in a layout route the agent never opened, so a page that comes out narrow gets a max-w-6xl of its own — which inside a narrower parent does nothing at all, and looks applied.",
+    ruleIds: [
+      "scroll-on-one-axis-names-the-other",
+      "page-container-declares-its-width",
+      "declared-width-is-a-token",
+    ],
   },
   {
     id: "writes-oversized-files",

@@ -75,7 +75,7 @@ export function IndexLinkList({ rows, className }: { rows: IndexRow[]; className
             <span className="min-w-0">
               <span className="block font-display text-quebi-title">{row.title}</span>
               {row.description ? (
-                <span className="mt-1 line-clamp-2 max-w-[60ch] text-quebi-body-s text-quebi-fg-muted">
+                <span className="mt-1 line-clamp-2 max-w-quebi-measure text-quebi-body-s text-quebi-fg-muted">
                   {row.description}
                 </span>
               ) : null}
