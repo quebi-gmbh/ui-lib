@@ -65,9 +65,11 @@ export const sliderExamples: ComponentExample[] = [
   },
   {
     title: "Vertical",
-    description: "Vertical orientation.",
+    description: "Vertical orientation, with its label and value above the track.",
     render: () => (
-      <Slider aria-label="Level" defaultValue={50} orientation="vertical" className="h-48">
+      <Slider defaultValue={50} orientation="vertical" className="h-56">
+        <Label className="text-sm text-quebi-fg">Level</Label>
+        <SliderOutput />
         <SliderTrack>
           <SliderFill />
           <SliderThumb />
@@ -77,6 +79,7 @@ export const sliderExamples: ComponentExample[] = [
   },
   {
     title: "Controlled",
+    description: "value and onChange; the output beside the label reads the state back.",
     render: () => {
       const ControlledExample = () => {
         const [value, setValue] = useState(30)
