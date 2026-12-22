@@ -17,6 +17,7 @@ import {
   valueToPercent,
   XAxis,
   YAxis,
+  useChartValueFormatter,
 } from "@/components/chart"
 
 /**
@@ -88,9 +89,9 @@ export function AreaChart<TValue extends ValueType, TName extends NameType>({
   legend = true,
   legendProps,
 
-  intervalType = "equidistantPreserveStart",
+  intervalType = "preserveStartEnd",
 
-  valueFormatter = (value: number) => value.toString(),
+  valueFormatter: valueFormatterProp,
 
   // XAxis
   displayEdgeLabelsOnly = false,
@@ -106,6 +107,8 @@ export function AreaChart<TValue extends ValueType, TName extends NameType>({
   overlays,
   ...props
 }: AreaChartProps<TValue, TName>) {
+  const defaultValueFormatter = useChartValueFormatter()
+  const valueFormatter = valueFormatterProp ?? defaultValueFormatter
   const configKeys = useMemo(() => Object.keys(config), [config])
   const categoryColors = useMemo(
     () => constructCategoryColors(configKeys, colors),
@@ -167,6 +170,7 @@ export function AreaChart<TValue extends ValueType, TName extends NameType>({
                       formatter: tooltipProps?.formatter,
                       labelFormatter: tooltipProps?.labelFormatter,
                     }}
+                    valueFormatter={valueFormatter}
                     accessibilityLayer
                   />
                 ) : (

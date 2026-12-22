@@ -17,6 +17,7 @@ import {
   valueToPercent,
   XAxis,
   YAxis,
+  useChartValueFormatter,
 } from "@/components/chart"
 
 /**
@@ -40,6 +41,8 @@ export interface BarChartProps<TValue extends ValueType, TName extends NameType>
   chartProps?: Omit<ComponentProps<typeof BarChartPrimitive>, "data" | "stackOffset">
 }
 
+const bandPadding = { left: 0, right: 0 } as const
+
 export function BarChart<TValue extends ValueType, TName extends NameType>({
   data = [],
   dataKey,
@@ -56,7 +59,7 @@ export function BarChart<TValue extends ValueType, TName extends NameType>({
   legend = true,
   legendProps,
 
-  intervalType = "equidistantPreserveStart",
+  intervalType = "preserveStartEnd",
 
   barCategoryGap = 5,
   barGap,
@@ -64,7 +67,7 @@ export function BarChart<TValue extends ValueType, TName extends NameType>({
   barRadius,
   barProps,
 
-  valueFormatter = (value: number) => value.toString(),
+  valueFormatter: valueFormatterProp,
 
   // XAxis
   displayEdgeLabelsOnly = false,
@@ -81,6 +84,8 @@ export function BarChart<TValue extends ValueType, TName extends NameType>({
   overlays,
   ...props
 }: BarChartProps<TValue, TName>) {
+  const defaultValueFormatter = useChartValueFormatter()
+  const valueFormatter = valueFormatterProp ?? defaultValueFormatter
   const configKeys = useMemo(() => Object.keys(config), [config])
   const categoryColors = useMemo(
     () => constructCategoryColors(configKeys, colors),
@@ -118,6 +123,9 @@ export function BarChart<TValue extends ValueType, TName extends NameType>({
             hide={hideXAxis}
             displayEdgeLabelsOnly={displayEdgeLabelsOnly}
             intervalType={intervalType}
+            // A band axis already centres each label in its band; the edge
+            // padding is for point axes, whose first and last ticks sit on the edge.
+            padding={layout === "vertical" ? undefined : bandPadding}
             {...xAxisProps}
           />
           <YAxis
@@ -136,7 +144,7 @@ export function BarChart<TValue extends ValueType, TName extends NameType>({
           {tooltip && (
             <ChartTooltip
               content={
-                typeof tooltip === "boolean" ? <ChartTooltipContent accessibilityLayer /> : tooltip
+                typeof tooltip === "boolean" ? <ChartTooltipContent valueFormatter={valueFormatter} accessibilityLayer /> : tooltip
               }
               {...tooltipProps}
             />

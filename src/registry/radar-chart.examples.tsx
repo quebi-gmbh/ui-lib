@@ -73,16 +73,18 @@ export const radarChartExamples: ComponentExample[] = [
   },
   {
     title: "Half radar",
-    description: "A start and end angle turn the web into a fan.",
+    description:
+      "A start and end angle turn the web into a fan. Recharts spaces the spokes over the sweep with a gap after the last one, as it does round a full circle — so six spokes from 180° to 0° take a sweep of 216° (`endAngle={-36}`), one step past the end. The centre goes at the foot of the box (`chartProps.cy`), which is then one radius and a line of labels tall, and the radius is in px — narrow enough that the labels at either end of the fan still fit a phone.",
     render: () => (
       <RadarChart
         config={singleConfig}
         data={data}
         dataKey="skill"
         startAngle={180}
-        endAngle={0}
-        outerRadius="90%"
-        containerHeight={260}
+        endAngle={-36}
+        outerRadius={76}
+        chartProps={{ cy: 104 }}
+        containerHeight={156}
       />
     ),
   },

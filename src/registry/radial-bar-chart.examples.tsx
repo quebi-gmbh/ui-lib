@@ -64,13 +64,17 @@ const HalfGauge = () => (
     angleDomain={[0, 100]}
     startAngle={180}
     endAngle={0}
-    innerRadius="70%"
-    outerRadius="100%"
+    // Recharts centres the rings in the box whatever the sweep, which leaves a
+    // half gauge's lower half empty. Its centre goes at the foot of a box one
+    // radius tall instead, and the label stands on the flat edge.
+    innerRadius={96}
+    outerRadius={136}
+    chartProps={{ cy: 150 }}
     cornerRadius={12}
     showLabel
     valueFormatter={useUptime()}
     legend={false}
-    containerHeight={220}
+    containerHeight={160}
   />
 )
 

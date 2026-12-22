@@ -17,6 +17,7 @@ import {
   valueToPercent,
   XAxis,
   YAxis,
+  useChartValueFormatter,
 } from "@/components/chart"
 
 /**
@@ -49,6 +50,8 @@ export interface ComposedSeries {
 // A line hidden under a bar is never what the author meant, and the alternative
 // is asking every caller to remember the z-order of their own marks.
 const MARK_ORDER: Record<ComposedSeriesType, number> = { area: 0, bar: 1, line: 2 }
+
+const bandPadding = { left: 0, right: 0 } as const
 
 export interface ComposedChartProps<TValue extends ValueType, TName extends NameType>
   extends BaseChartProps<TValue, TName> {
@@ -88,7 +91,7 @@ export function ComposedChart<TValue extends ValueType, TName extends NameType>(
 
   cartesianGridProps,
 
-  intervalType = "equidistantPreserveStart",
+  intervalType = "preserveStartEnd",
 
   barCategoryGap = 5,
   barGap,
@@ -96,7 +99,7 @@ export function ComposedChart<TValue extends ValueType, TName extends NameType>(
   barRadius = 4,
   areaFillOpacity = 0.2,
 
-  valueFormatter = (value: number) => value.toString(),
+  valueFormatter: valueFormatterProp,
   rightValueFormatter,
 
   // XAxis
@@ -117,6 +120,8 @@ export function ComposedChart<TValue extends ValueType, TName extends NameType>(
   overlays,
   ...props
 }: ComposedChartProps<TValue, TName>) {
+  const defaultValueFormatter = useChartValueFormatter()
+  const valueFormatter = valueFormatterProp ?? defaultValueFormatter
   const configKeys = useMemo(() => Object.keys(config), [config])
   const categoryColors = useMemo(
     () => constructCategoryColors(configKeys, colors),
@@ -129,6 +134,7 @@ export function ComposedChart<TValue extends ValueType, TName extends NameType>(
   )
 
   const hasRightAxis = useMemo(() => series.some((s) => s.yAxisId === "right"), [series])
+  const hasBar = series.some((s) => s.type === "bar")
   const stacked = type === "stacked" || type === "percent"
 
   return (
@@ -156,6 +162,9 @@ export function ComposedChart<TValue extends ValueType, TName extends NameType>(
             hide={hideXAxis}
             displayEdgeLabelsOnly={displayEdgeLabelsOnly}
             intervalType={intervalType}
+            // With a bar in the chart the axis is a band axis, which centres each
+            // label in its band; the edge padding is for point axes only.
+            padding={hasBar ? bandPadding : undefined}
             {...xAxisProps}
           />
           <YAxis
@@ -184,7 +193,7 @@ export function ComposedChart<TValue extends ValueType, TName extends NameType>(
           {tooltip && (
             <ChartTooltip
               content={
-                typeof tooltip === "boolean" ? <ChartTooltipContent accessibilityLayer /> : tooltip
+                typeof tooltip === "boolean" ? <ChartTooltipContent valueFormatter={valueFormatter} accessibilityLayer /> : tooltip
               }
               {...tooltipProps}
             />

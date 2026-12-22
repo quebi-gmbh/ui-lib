@@ -18,6 +18,7 @@ import {
   constructCategoryColors,
   DEFAULT_COLORS,
   getColorValue,
+  useChartValueFormatter,
 } from "@/components/chart"
 
 /**
@@ -111,13 +112,15 @@ export function RadialBarChart<TValue extends ValueType, TName extends NameType>
   barSize,
   cornerRadius = 4,
 
-  valueFormatter = (value: number) => value.toString(),
+  valueFormatter: valueFormatterProp,
 
   radialBarProps,
   chartProps,
   overlays,
   ...props
 }: RadialBarChartProps<TValue, TName>) {
+  const defaultValueFormatter = useChartValueFormatter()
+  const valueFormatter = valueFormatterProp ?? defaultValueFormatter
   // With `colorByCategory` the config doubles as a category-to-colour map, the
   // way PieChart's does — so an entry named after a *row* is not a series. Only
   // the keys the rows actually carry a value for become bars; with no rows yet
@@ -161,6 +164,29 @@ export function RadialBarChart<TValue extends ValueType, TName extends NameType>
     [data, dataKey, colorByCategory, config, colors],
   )
 
+  // Recharts scales a stacked radial bar against the largest *single* value, not
+  // the largest stack, so the longest ring's first series filled the circle and
+  // every series after it was drawn past the end of the sweep — invisible. The
+  // full sweep is the largest stack.
+  const stackedDomain = useMemo<[number, number] | undefined>(() => {
+    if (!stacked) {
+      return undefined
+    }
+    const totals = rows.map((row) =>
+      sumNumericArray(seriesKeys.map((key) => Number(row[key]) || 0)),
+    )
+    return [0, Math.max(0, ...totals)]
+  }, [stacked, rows, seriesKeys])
+  const resolvedAngleDomain = angleDomain ?? stackedDomain
+
+  // The label sits at the centre of the *rings*, which is where `chartProps`
+  // puts it — not at the centre of the SVG. On a sweep of half a circle or
+  // less that centre is the flat edge of the arc, so the label stands on it
+  // instead of straddling it.
+  const labelX = chartProps?.cx ?? "50%"
+  const labelY = chartProps?.cy ?? "50%"
+  const halfSweep = Math.abs(endAngle - startAngle) <= 180
+
   // The centered label defaults to the total of the first series, which for the
   // one-row gauge is simply that row's value.
   const centerLabel = useMemo(() => {
@@ -192,24 +218,34 @@ export function RadialBarChart<TValue extends ValueType, TName extends NameType>
           }}
           {...chartProps}
         >
-          {angleDomain && (
-            <PolarAngleAxis type="number" domain={angleDomain} tick={false} axisLine={false} />
+          {resolvedAngleDomain && (
+            <PolarAngleAxis
+              type="number"
+              domain={resolvedAngleDomain}
+              tick={false}
+              axisLine={false}
+            />
           )}
 
           {showLabel && (
             <text
               className="fill-quebi-fg font-display font-extralight"
               data-slot="label"
-              x="50%"
-              y="50%"
+              x={labelX}
+              y={labelY}
               textAnchor="middle"
-              dominantBaseline="middle"
+              dominantBaseline={halfSweep ? "auto" : "middle"}
             >
-              <tspan className="text-2xl">{centerLabel}</tspan>
+              <tspan
+                className="text-2xl"
+                dy={halfSweep ? (labelDescription ? "-1.4em" : "-0.3em") : undefined}
+              >
+                {centerLabel}
+              </tspan>
               {labelDescription && (
                 <tspan
                   className="fill-quebi-fg-subtle font-sans text-quebi-caption"
-                  x="50%"
+                  x={labelX}
                   dy="1.6em"
                   fontWeight="normal"
                 >
@@ -230,7 +266,12 @@ export function RadialBarChart<TValue extends ValueType, TName extends NameType>
             <ChartTooltip
               content={
                 typeof tooltip === "boolean" ? (
-                  <ChartTooltipContent hideLabel labelSeparator={false} accessibilityLayer />
+                  <ChartTooltipContent
+                    hideLabel
+                    labelSeparator={false}
+                    valueFormatter={valueFormatter}
+                    accessibilityLayer
+                  />
                 ) : (
                   tooltip
                 )
