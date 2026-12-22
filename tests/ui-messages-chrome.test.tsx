@@ -208,10 +208,8 @@ describe("UiMessages: chrome, overlays and display components", () => {
         </Localized>,
       )
       await user.click(screen.getByRole("button", { name: byKey("sidebar.toggle") }))
-      // `sidebar.label` is passed to react-aria's `Modal`, which does not
-      // forward an `aria-label` to the DOM — so the overlay is checked for
-      // being open, not for its name.
-      expect(screen.getByText("Περιεχόμενο")).toBeTruthy()
+      const overlay = screen.getByRole("dialog", { name: byKey("sidebar.label") })
+      expect(overlay.textContent).toContain("Περιεχόμενο")
       expectNoEnglish("phone overlay")
     } finally {
       restore()
