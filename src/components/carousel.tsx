@@ -5,6 +5,7 @@ import { ChevronLeft, ChevronRight } from "lucide-react"
 import { createContext, use, useCallback, useEffect, useState } from "react"
 import { composeRenderProps } from "react-aria-components"
 import { Button, type ButtonProps } from "@/components/button"
+import { useUiMessages } from "@/lib/messages"
 import { cn } from "@/lib/utils"
 
 /**
@@ -76,6 +77,7 @@ const Carousel = ({
   )
   const [canScrollPrev, setCanScrollPrev] = useState(false)
   const [canScrollNext, setCanScrollNext] = useState(false)
+  const messages = useUiMessages("carousel")
 
   const onSelect = useCallback((api: CarouselApi) => {
     if (!api) {
@@ -147,7 +149,7 @@ const Carousel = ({
         onKeyDownCapture={handleKeyDown}
         className={cn("relative", className)}
         role="region"
-        aria-roledescription="carousel"
+        aria-roledescription={messages.roleDescription}
         {...props}
       >
         {children}
@@ -218,10 +220,11 @@ const CarouselButton = ({
   const canScroll = isNext ? canScrollNext : canScrollPrev
   const scroll = isNext ? scrollNext : scrollPrev
   const Icon = isNext ? ChevronRight : ChevronLeft
+  const messages = useUiMessages("carousel")
 
   return (
     <Button
-      aria-label={isNext ? "Next slide" : "Previous slide"}
+      aria-label={isNext ? messages.next : messages.previous}
       data-handler={segment}
       intent={intent}
       ref={ref}

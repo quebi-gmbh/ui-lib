@@ -7,4 +7,5 @@ export const galleryMeta: ComponentMeta = {
     "A presentational image gallery with a large hero image, a thumbnail strip for switching between images, and a click-to-zoom lightbox built on Modal. Styled with the quebi design system.",
   category: "Display",
   tags: ["gallery", "image", "lightbox", "carousel", "media"],
+  messages: ["gallery", "dialog"],
 }

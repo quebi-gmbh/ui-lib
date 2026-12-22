@@ -240,6 +240,105 @@ export interface SearchFieldMessages {
 }
 
 // @merge-anchor interfaces calendar
+export interface CommandMenuMessages {
+  /** The dialog's accessible name when the menu is given no `aria-label`. */
+  label: string
+  /** The search field's accessible name. */
+  searchLabel: string
+  searchPlaceholder: string
+  /** The key cap on the button that closes the menu. */
+  escape: string
+  /** The list, when the query matches nothing. */
+  noResults: string
+}
+
+export interface ToastMessages {
+  /** The × on every toast. */
+  dismiss: string
+  /** The region landmark the stack sits in. */
+  region: string
+}
+
+export interface CarouselMessages {
+  /** `aria-roledescription` of the region: what a screen reader calls the widget. */
+  roleDescription: string
+  previous: string
+  next: string
+}
+
+export interface GalleryMessages {
+  /** The hero image's button, which opens the lightbox. */
+  enlarge: string
+  /** A thumbnail with no `alt`. `count` is its position, counting from one. */
+  thumbnail: (args: Count) => string
+  /** The lightbox's accessible name when the image has no `alt`. */
+  lightbox: string
+  previous: string
+  next: string
+}
+
+export interface SidebarMessages {
+  /** The mobile overlay's accessible name. */
+  label: string
+  /** `SidebarTrigger` and `SidebarRail`. */
+  toggle: string
+}
+
+export interface NavbarMessages {
+  /** The mobile drawer's accessible name. */
+  label: string
+  /** `NavbarTrigger`. */
+  toggle: string
+}
+
+export interface TableOfContentsMessages {
+  /** The `nav` landmark's name, and the collapsible header's text when there is no `label`. */
+  label: string
+}
+
+export interface QuickActionsMessages {
+  /** The floating button's accessible name, and the panel's title. */
+  label: string
+}
+
+export interface StepperMessages {
+  /** The list's accessible name. */
+  label: string
+}
+
+export interface TypingIndicatorMessages {
+  /** What a screen reader hears. */
+  label: string
+}
+
+export interface LoaderMessages {
+  /** The progress bar's accessible name. */
+  label: string
+}
+
+export interface SnippetMessages {
+  copy: string
+  /** After the press, for two seconds — the button's text and its accessible name. */
+  copied: string
+  /** The button's accessible name before the press. */
+  copyCommand: string
+}
+
+/** The word a `StatusDot` says when it is given no `children`. */
+export interface StatusDotMessages {
+  online: string
+  idle: string
+  busy: string
+  offline: string
+  unknown: string
+}
+
+/** `AlertDialog`, and the `useConfirm()` questions it draws. */
+export interface AlertDialogMessages {
+  confirm: string
+  cancel: string
+}
+
 // @merge-anchor interfaces chrome
 // @merge-anchor interfaces picker
 // @merge-anchor interfaces pinboard
@@ -253,6 +352,20 @@ export interface UiMessages {
   numberField: NumberFieldMessages
   searchField: SearchFieldMessages
   // @merge-anchor catalogue calendar
+  commandMenu: CommandMenuMessages
+  toast: ToastMessages
+  carousel: CarouselMessages
+  gallery: GalleryMessages
+  sidebar: SidebarMessages
+  navbar: NavbarMessages
+  tableOfContents: TableOfContentsMessages
+  quickActions: QuickActionsMessages
+  stepper: StepperMessages
+  typingIndicator: TypingIndicatorMessages
+  loader: LoaderMessages
+  snippet: SnippetMessages
+  statusDot: StatusDotMessages
+  alertDialog: AlertDialogMessages
   // @merge-anchor catalogue chrome
   // @merge-anchor catalogue picker
   // @merge-anchor catalogue pinboard
@@ -427,6 +540,68 @@ export const defaultUiMessages: UiMessages = {
     placeholder: "Search",
   },
   // @merge-anchor defaults calendar
+  commandMenu: {
+    label: "Command Menu",
+    searchLabel: "Quick search",
+    searchPlaceholder: "Search…",
+    escape: "esc",
+    noResults: "No results found.",
+  },
+  toast: {
+    dismiss: "Dismiss notification",
+    region: "Notifications",
+  },
+  carousel: {
+    roleDescription: "carousel",
+    previous: "Previous slide",
+    next: "Next slide",
+  },
+  gallery: {
+    enlarge: "Enlarge image",
+    thumbnail: ({ countText }) => `Image ${countText}`,
+    lightbox: "Image",
+    previous: "Previous image",
+    next: "Next image",
+  },
+  sidebar: {
+    label: "Sidebar",
+    toggle: "Toggle Sidebar",
+  },
+  navbar: {
+    label: "Mobile Navbar",
+    toggle: "Toggle Navbar",
+  },
+  tableOfContents: {
+    label: "On this page",
+  },
+  quickActions: {
+    label: "Actions",
+  },
+  stepper: {
+    label: "Progress",
+  },
+  typingIndicator: {
+    label: "Composing a reply",
+  },
+  loader: {
+    label: "Loading…",
+  },
+  snippet: {
+    copy: "Copy",
+    copied: "Copied",
+    copyCommand: "Copy command",
+  },
+  statusDot: {
+    online: "Online",
+    idle: "Idle",
+    busy: "Busy",
+    offline: "Offline",
+    unknown: "Unknown",
+  },
+  alertDialog: {
+    confirm: "Confirm",
+    cancel: "Cancel",
+  },
   // @merge-anchor defaults chrome
   // @merge-anchor defaults picker
   // @merge-anchor defaults pinboard

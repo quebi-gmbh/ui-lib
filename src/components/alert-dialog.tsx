@@ -2,6 +2,7 @@
 
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from "react"
 import { Button } from "@/components/button"
+import { useUiMessages } from "@/lib/messages"
 import {
   ModalBody,
   ModalContent,
@@ -53,9 +54,9 @@ export interface ConfirmOptions {
   title: React.ReactNode
   /** The consequence, in a line — what the user cannot undo afterwards. */
   description?: React.ReactNode
-  /** Label on the confirming button. Default "Confirm". */
+  /** Label on the confirming button. Default `alertDialog.confirm` ("Confirm"). */
   confirmLabel?: string
-  /** Label on the cancelling button. Default "Cancel". */
+  /** Label on the cancelling button. Default `alertDialog.cancel` ("Cancel"). */
   cancelLabel?: string
   /** The confirming button's intent. Default "primary". */
   intent?: ConfirmIntent
@@ -94,12 +95,13 @@ export function AlertDialog({
   onCancel,
   title,
   description,
-  confirmLabel = "Confirm",
-  cancelLabel = "Cancel",
+  confirmLabel,
+  cancelLabel,
   intent = "primary",
   size = "sm",
   children,
 }: AlertDialogProps) {
+  const messages = useUiMessages("alertDialog")
   const answer = (confirmed: boolean) => {
     if (confirmed) onConfirm?.()
     else onCancel?.()
@@ -130,10 +132,10 @@ export function AlertDialog({
           land on. The footer reverses visually on mobile. */}
       <ModalFooter>
         <Button intent="outline" onPress={() => answer(false)}>
-          {cancelLabel}
+          {cancelLabel ?? messages.cancel}
         </Button>
         <Button intent={intent} onPress={() => answer(true)}>
-          {confirmLabel}
+          {confirmLabel ?? messages.confirm}
         </Button>
       </ModalFooter>
     </ModalContent>

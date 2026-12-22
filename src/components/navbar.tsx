@@ -8,6 +8,7 @@ import { twJoin, twMerge } from "tailwind-merge"
 import { Button, type ButtonProps } from "@/components/button"
 import { Separator } from "@/components/separator"
 import { SheetBody, SheetContent } from "@/components/sheet"
+import { useUiMessages } from "@/lib/messages"
 import { cn } from "@/lib/utils"
 
 /**
@@ -164,6 +165,7 @@ const Navbar = ({
   ...props
 }: NavbarProps) => {
   const { isMobile, open, setOpen, hasMobileBar } = useNavbar()
+  const messages = useUiMessages("navbar")
   if (isMobile) {
     return (
       <>
@@ -192,7 +194,7 @@ const Navbar = ({
         {/* State decides, not a trigger slot: a `Sheet` (DialogTrigger) around
             the content alone puts the content in its trigger slot — the
             "PressResponder was rendered without a pressable child" warning. */}
-        <SheetContent isOpen={open} onOpenChange={setOpen} side={side} aria-label="Mobile Navbar">
+        <SheetContent isOpen={open} onOpenChange={setOpen} side={side} aria-label={messages.label}>
           <SheetBody className="p-4 sm:p-6">{children}</SheetBody>
         </SheetContent>
       </>
@@ -350,12 +352,13 @@ interface NavbarTriggerProps extends ButtonProps {
 
 const NavbarTrigger = ({ className, onPress, ref, ...props }: NavbarTriggerProps) => {
   const { toggleNavbar } = useNavbar()
+  const messages = useUiMessages("navbar")
   return (
     <Button
       ref={ref}
       data-slot="navbar-trigger"
       intent="ghost"
-      aria-label={props["aria-label"] || "Toggle Navbar"}
+      aria-label={props["aria-label"] || messages.toggle}
       size="sq-sm"
       className={composeRenderProps(className, (resolved) => cn("-ms-2 md:hidden", resolved))}
       onPress={(event) => {
@@ -365,7 +368,7 @@ const NavbarTrigger = ({ className, onPress, ref, ...props }: NavbarTriggerProps
       {...props}
     >
       <Menu data-slot="icon" />
-      <span className="sr-only">Toggle Navbar</span>
+      <span className="sr-only">{messages.toggle}</span>
     </Button>
   )
 }
