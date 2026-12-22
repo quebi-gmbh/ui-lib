@@ -21,14 +21,25 @@ import { useEffect, useRef } from "react"
  * with a chevron on it. It reaches for the input rather than taking an id
  * because the control that owns the id is usually the wrapper, and it is the
  * `<input>` underneath that takes focus.
+ *
+ * It focuses a frame after mount, not in the mount effect itself. A
+ * react-aria-components collection is built by rendering the items once into
+ * a hidden tree and committing the result in a second render, so during the
+ * mount effect the ComboBox's collection is still empty — and its open-on-focus
+ * asks the state to open, which refuses with nothing to show. The input took
+ * focus, no further focus event ever arrived, and the ComboBox share image was
+ * a closed list until task #207. By the next frame the collection is there.
  */
 export function useFocusOnMount<T extends HTMLElement>() {
   const ref = useRef<T>(null)
 
   useEffect(() => {
-    const root = ref.current
-    const input = root instanceof HTMLInputElement ? root : root?.querySelector("input")
-    input?.focus()
+    const frame = requestAnimationFrame(() => {
+      const root = ref.current
+      const input = root instanceof HTMLInputElement ? root : root?.querySelector("input")
+      input?.focus()
+    })
+    return () => cancelAnimationFrame(frame)
   }, [])
 
   return ref
