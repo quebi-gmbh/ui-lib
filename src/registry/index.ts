@@ -127,6 +127,9 @@ import { numberFieldExamples } from "./number-field.examples"
 import { paginationExamples } from "./pagination.examples"
 import { panelExamples } from "./panel.examples"
 import { pieChartExamples } from "./pie-chart.examples"
+import { pinboardExamples } from "./pinboard.examples"
+import { pinboardDirectoryExamples } from "./pinboard-directory.examples"
+import { pinboardSidebarExamples } from "./pinboard-sidebar.examples"
 import { popoverExamples } from "./popover.examples"
 import { progressBarExamples } from "./progress-bar.examples"
 import { progressCircleExamples } from "./progress-circle.examples"
@@ -308,6 +311,9 @@ const examplesBySlug: Record<string, ComponentEntry["examples"]> = {
   "pagination": paginationExamples,
   "panel": panelExamples,
   "pie-chart": pieChartExamples,
+  "pinboard": pinboardExamples,
+  "pinboard-directory": pinboardDirectoryExamples,
+  "pinboard-sidebar": pinboardSidebarExamples,
   "popover": popoverExamples,
   "progress-bar": progressBarExamples,
   "progress-circle": progressCircleExamples,

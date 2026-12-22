@@ -126,6 +126,9 @@ import { numberFieldMeta } from "./number-field.meta"
 import { paginationMeta } from "./pagination.meta"
 import { panelMeta } from "./panel.meta"
 import { pieChartMeta } from "./pie-chart.meta"
+import { pinboardMeta } from "./pinboard.meta"
+import { pinboardDirectoryMeta } from "./pinboard-directory.meta"
+import { pinboardSidebarMeta } from "./pinboard-sidebar.meta"
 import { popoverMeta } from "./popover.meta"
 import { progressBarMeta } from "./progress-bar.meta"
 import { progressCircleMeta } from "./progress-circle.meta"
@@ -301,6 +304,9 @@ export const metaRegistry: ComponentMeta[] = [
   paginationMeta,
   panelMeta,
   pieChartMeta,
+  pinboardMeta,
+  pinboardDirectoryMeta,
+  pinboardSidebarMeta,
   popoverMeta,
   progressBarMeta,
   progressCircleMeta,
