@@ -166,11 +166,12 @@ const CODE_INDENTS = ["", "ml-4", "ml-4", "ml-8", "ml-4", ""] as const
  * The baked-source block's waiting state: the code surface with lines in it.
  *
  * The raised ground and the slot are `CodeBlock`'s, so the code surface is
- * there from the first frame and only the source arrives late.
+ * there from the first frame and only the source arrives late. The top padding
+ * is the Copy row CodeBlock draws above its code.
  */
 export function CodeBlockSkeleton({ lines = 12 }: { lines?: number }) {
   return (
-    <div data-slot="code-block" className="flex flex-col gap-2.5 bg-quebi-raised p-4">
+    <div data-slot="code-block" className="flex flex-col gap-2.5 bg-quebi-raised px-4 pt-11 pb-4">
       {Array.from({ length: lines }, (_, index) => (
         <Skeleton
           soft

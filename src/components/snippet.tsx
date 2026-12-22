@@ -68,7 +68,7 @@ export function Snippet({
               them from the first frame. A control that grows on the press is a
               control that moves out from under the pointer that pressed it —
               and this one shrinks back two seconds later, unprompted. */}
-          <SteadyWidth candidates={["copy", "copied"]}>{copied ? "copied" : "copy"}</SteadyWidth>
+          <SteadyWidth candidates={["Copy", "Copied"]}>{copied ? "Copied" : "Copy"}</SteadyWidth>
         </Button>
       )}
     </div>
