@@ -1,7 +1,12 @@
 import { useState } from "react"
-import { Description } from "@/components/field"
-import { Radio, RadioGroup } from "@/components/radio"
+import { Description, FieldError, Label } from "@/components/field"
+import { Radio, RadioGroup, RadioLabel } from "@/components/radio"
 import type { ComponentExample } from "./types"
+
+const controlledOptions = [
+  { value: "a", label: "Option A" },
+  { value: "b", label: "Option B" },
+]
 
 export const radioExamples: ComponentExample[] = [
   {
@@ -17,19 +22,20 @@ export const radioExamples: ComponentExample[] = [
   },
   {
     title: "With descriptions",
-    description: "Each option pairs a label with a muted hint.",
+    description:
+      "Each option pairs a RadioLabel with a muted Description; the label turns medium so the two read as a title and its gloss.",
     render: () => (
       <RadioGroup defaultValue="pro" aria-label="Plan">
         <Radio value="free">
-          <span data-slot="label">Free</span>
+          <RadioLabel>Free</RadioLabel>
           <Description>For individuals getting started.</Description>
         </Radio>
         <Radio value="pro">
-          <span data-slot="label">Pro</span>
+          <RadioLabel>Pro</RadioLabel>
           <Description>For teams that need more power.</Description>
         </Radio>
         <Radio value="enterprise">
-          <span data-slot="label">Enterprise</span>
+          <RadioLabel>Enterprise</RadioLabel>
           <Description>Advanced controls and support.</Description>
         </Radio>
       </RadioGroup>
@@ -37,39 +43,57 @@ export const radioExamples: ComponentExample[] = [
   },
   {
     title: "Invalid",
-    description: "An invalid radio group uses the red accent.",
+    description:
+      "An invalid group edges every circle in red and shows its FieldError under the options.",
     render: () => (
-      <RadioGroup isInvalid aria-label="Agreement">
+      <RadioGroup isInvalid>
+        <Label>Agreement</Label>
         <Radio value="yes">Yes</Radio>
         <Radio value="no">No</Radio>
+        <FieldError>Choose one to continue.</FieldError>
       </RadioGroup>
     ),
   },
   {
     title: "Disabled",
-    description: "Disable the whole group or a single option.",
+    description: "Disable a single option, or the whole group.",
     render: () => (
-      <RadioGroup defaultValue="one" aria-label="Disabled options">
-        <Radio value="one">Available</Radio>
-        <Radio value="two" isDisabled>
-          Unavailable
-        </Radio>
-        <Radio value="three">Available</Radio>
-      </RadioGroup>
+      <div className="flex flex-col gap-8 sm:flex-row sm:gap-16">
+        <RadioGroup defaultValue="standard">
+          <Label>One option</Label>
+          <Radio value="standard">Standard</Radio>
+          <Radio value="express" isDisabled>
+            Express (sold out)
+          </Radio>
+          <Radio value="overnight">Overnight</Radio>
+        </RadioGroup>
+        <RadioGroup defaultValue="standard" isDisabled>
+          <Label>The whole group</Label>
+          <Radio value="standard">Standard</Radio>
+          <Radio value="express">Express</Radio>
+          <Radio value="overnight">Overnight</Radio>
+        </RadioGroup>
+      </div>
     ),
   },
   {
     title: "Controlled",
+    description:
+      "value and onChange hand you the selected option's value; show the person its label, not the key.",
     render: () => {
       const ControlledExample = () => {
         const [value, setValue] = useState<string | null>("a")
+        const selected = controlledOptions.find((option) => option.value === value)
         return (
           <div className="flex flex-col items-start gap-3">
             <RadioGroup value={value} onChange={setValue} aria-label="Controlled">
-              <Radio value="a">Option A</Radio>
-              <Radio value="b">Option B</Radio>
+              {controlledOptions.map((option) => (
+                <Radio key={option.value} value={option.value}>
+                  {option.label}
+                </Radio>
+              ))}
             </RadioGroup>
-            <p className="text-sm text-quebi-fg-muted">Selected: {value ?? "none"}</p>
+            <p className="text-sm text-quebi-fg-muted">Selected: {selected?.label ?? "none"}</p>
           </div>
         )
       }

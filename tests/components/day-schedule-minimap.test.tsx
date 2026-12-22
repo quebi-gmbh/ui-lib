@@ -265,10 +265,12 @@ describe("DaySchedule's zoom and minimap", () => {
     strip: container.querySelector<HTMLElement>("[aria-hidden='true'].w-9"),
   })
 
+  // The viewport is `height` plus an 8px pad at each end, which is the room
+  // `00:00` and `24:00` are centred into (task #244).
   test("without a zoom the track fills the viewport, and there is no strip", () => {
     const { container } = render(<DaySchedule defaultSpans={CROWDED} height={400} />)
     const { viewport, track, strip } = partsOf(container)
-    expect(viewport?.style.height).toBe("400px")
+    expect(viewport?.style.height).toBe("416px")
     expect(track?.style.height).toBe("400px")
     expect(strip).toBeNull()
   })
@@ -276,7 +278,7 @@ describe("DaySchedule's zoom and minimap", () => {
   test("zoom makes the track taller while the viewport stays the height you asked for", () => {
     const { container } = render(<DaySchedule defaultSpans={CROWDED} height={400} zoom={3} />)
     const { viewport, track } = partsOf(container)
-    expect(viewport?.style.height).toBe("400px")
+    expect(viewport?.style.height).toBe("416px")
     expect(track?.style.height).toBe("1200px")
   })
 

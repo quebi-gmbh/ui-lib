@@ -580,7 +580,7 @@ const refIcons = {
 function RefBadge({ commitRef }: { commitRef: CommitGraphRef }) {
   const Icon = refIcons[commitRef.kind]
   return (
-    <Badge intent={refIntents[commitRef.kind]} className="max-w-44 shrink-0">
+    <Badge intent={refIntents[commitRef.kind]} className="min-w-0 max-w-44">
       <Icon aria-hidden="true" className="size-3 shrink-0" />
       <span className="truncate">{commitRef.name}</span>
     </Badge>
@@ -686,7 +686,7 @@ export function CommitGraph({
     <div
       data-slot="commit-graph"
       className={cn(
-        "w-full overflow-hidden rounded-(--q-radius-surface) border border-quebi-hairline bg-quebi-bg",
+        "@container w-full overflow-hidden rounded-(--q-radius-surface) border border-quebi-hairline bg-quebi-bg",
         className,
       )}
       {...props}
@@ -732,38 +732,57 @@ export function CommitGraph({
                 namespace={`${namespace}-${commit.sha}`}
                 metrics={metrics}
               />
-              <Snippet
-                text={shortSha}
-                symbol=""
-                className="w-auto shrink-0 gap-1.5 border-0 bg-transparent px-0 py-0"
-              />
-              <span className="min-w-0 flex-1 truncate text-quebi-body-s text-quebi-fg">
-                {commit.message}
-              </span>
-              {commit.refs?.length ? (
-                <span className="hidden shrink-0 items-center gap-1.5 lg:flex">
-                  {commit.refs.map((commitRef) => (
-                    <RefBadge key={`${commitRef.kind}:${commitRef.name}`} commitRef={commitRef} />
-                  ))}
+              {/* One line where the box has room for it, two where it does
+                  not. Below `@2xl` the subject takes the whole first line and
+                  the sha, refs and date share the second: a single line at
+                  phone width left the subject zero pixels and pushed the date
+                  out of the box. The row keeps its fixed height either way,
+                  because the graph's band is drawn at exactly that pitch. The
+                  breakpoints are the box's, not the window's — a graph in a
+                  side panel is narrow on a wide screen. On the second line the
+                  sha is plain text rather than the copyable Snippet: the copy
+                  button alone is wider than the date, and a phone-width row has
+                  room for one of them. */}
+              <div className="grid min-w-0 flex-1 grid-cols-[max-content_minmax(0,1fr)_max-content] items-center gap-x-3 @2xl:flex">
+                <span className="col-start-1 font-mono text-quebi-fg-muted text-xs @2xl:hidden">
+                  {shortSha}
                 </span>
-              ) : null}
-              <span className="hidden shrink-0 items-center gap-2 sm:flex">
-                <Avatar
-                  size="xs"
-                  src={commit.author.avatarUrl}
-                  initials={initialsOf(commit.author.name)}
-                  alt={commit.author.name}
+                <Snippet
+                  text={shortSha}
+                  symbol=""
+                  className="hidden w-auto shrink-0 gap-1.5 border-0 bg-transparent px-0 py-0 @2xl:flex"
                 />
-                <span className="max-w-32 truncate text-quebi-fg-muted text-xs">
-                  {commit.author.name}
+                <span className="order-first col-span-3 min-w-0 truncate text-quebi-body-s text-quebi-fg @2xl:order-none @2xl:min-w-48 @2xl:flex-1">
+                  {commit.message}
                 </span>
-              </span>
-              <FormattedDate
-                date={commit.date}
-                dateStyle="medium"
-                relative={relativeDates}
-                className="shrink-0 font-mono text-quebi-fg-subtle text-xs tabular-nums"
-              />
+                {commit.refs?.length ? (
+                  // The refs give way before the subject does: a badge
+                  // truncates its own name rather than squeezing the subject
+                  // down to "Merg…".
+                  <span className="col-start-2 flex min-w-0 shrink items-center gap-1.5 overflow-hidden">
+                    {commit.refs.map((commitRef) => (
+                      <RefBadge key={`${commitRef.kind}:${commitRef.name}`} commitRef={commitRef} />
+                    ))}
+                  </span>
+                ) : null}
+                <span className="hidden shrink-0 items-center gap-2 @4xl:flex">
+                  <Avatar
+                    size="xs"
+                    src={commit.author.avatarUrl}
+                    initials={initialsOf(commit.author.name)}
+                    alt={commit.author.name}
+                  />
+                  <span className="max-w-32 truncate text-quebi-fg-muted text-xs">
+                    {commit.author.name}
+                  </span>
+                </span>
+                <FormattedDate
+                  date={commit.date}
+                  dateStyle="medium"
+                  relative={relativeDates}
+                  className="col-start-3 ms-auto shrink-0 font-mono text-quebi-fg-subtle text-xs tabular-nums"
+                />
+              </div>
             </GridListItem>
           )
         })}

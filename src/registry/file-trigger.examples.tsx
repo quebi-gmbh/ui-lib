@@ -14,13 +14,13 @@ export const fileTriggerExamples: ComponentExample[] = [
   },
   {
     title: "Intents",
-    description: "Mirrors the quebi Button intents.",
+    description: "Mirrors the quebi Button intents; each trigger here is labelled with its own.",
     render: () => (
       <Row>
-        <FileTrigger intent="primary" />
-        <FileTrigger intent="secondary" />
-        <FileTrigger intent="outline" />
-        <FileTrigger intent="ghost" />
+        <FileTrigger intent="primary">primary</FileTrigger>
+        <FileTrigger intent="secondary">secondary</FileTrigger>
+        <FileTrigger intent="outline">outline</FileTrigger>
+        <FileTrigger intent="ghost">ghost</FileTrigger>
       </Row>
     ),
   },

@@ -48,8 +48,10 @@ const FormattedAxisTicks = () => {
       data={measurements}
       dataKey="height"
       yKey="weight"
-      valueFormatter={(value) => `${format(value)} cm`}
-      yAxisProps={{ width: 56 }}
+      // Each axis has its own unit, so each gets its own `tickFormatter`.
+      // `valueFormatter` is the one both axes and the tooltip share.
+      xAxisProps={{ tickFormatter: (value: number) => `${format(value)} cm` }}
+      yAxisProps={{ tickFormatter: (value: number) => `${format(value)} kg` }}
       containerHeight={280}
     />
   )
@@ -118,7 +120,7 @@ export const scatterChartExamples: ComponentExample[] = [
   {
     title: "Formatted axis ticks",
     description:
-      "A `valueFormatter` runs on both axes. It returns a string, so it goes through `useFormatNumber()`, which reads the page's I18nProvider, rather than `toLocaleString()` — the site is prerendered, and an implicit locale is a hydration bug.",
+      "A `tickFormatter` per axis, for two axes in two units — `valueFormatter` would put one unit on both, and on the tooltip. Each returns a string, so it goes through `useFormatNumber()`, which reads the page's I18nProvider, rather than `toLocaleString()` — the site is prerendered, and an implicit locale is a hydration bug.",
     render: () => <FormattedAxisTicks />,
   },
 ]

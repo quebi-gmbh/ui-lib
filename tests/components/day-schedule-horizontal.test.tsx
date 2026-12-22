@@ -19,7 +19,11 @@
  */
 import { describe, expect, test } from "bun:test"
 import { act, fireEvent, render } from "@testing-library/react"
-import { DaySchedule, type DaySpan } from "../../src/components/day-schedule"
+import {
+  DaySchedule,
+  type DaySpan,
+  horizontalLabelStep,
+} from "../../src/components/day-schedule"
 
 const WORKDAY: DaySpan[] = [
   { id: "pairing", label: "pairing", start: 780, end: 960 },
@@ -276,5 +280,39 @@ describe("what the other axis does not carry over", () => {
     expect(bar.style.top).toBe("54.1667%")
     expect(bar.style.left).toBe("24px")
     expect(bar.className).toContain("w-[5px]")
+  })
+})
+
+/**
+ * Twelve `00:00`s across a phone-width track drew over each other into one
+ * smear (task #244). The gridlines stay; the labels thin to every n-th tick,
+ * where n divides the tick count so the survivors stay evenly spaced and both
+ * ends of the day keep theirs.
+ */
+describe("the hour labels across the page", () => {
+  // 13 ticks at the default 120-minute interval: 00:00 to 24:00.
+  test("keep every tick when each gap clears a label and a half", () => {
+    expect(horizontalLabelStep(13, 800, 28)).toBe(1)
+  })
+
+  test("thin to a divisor of the day on a narrow track", () => {
+    // 180px over 12 gaps is 15px a gap; a 28px label needs 50 — every 4th.
+    expect(horizontalLabelStep(13, 180, 28)).toBe(4)
+    // 3 gaps of 190px/12 is 47.5px, short of 50, and 5 does not divide 12.
+    expect(horizontalLabelStep(13, 190, 28)).toBe(4)
+    expect(horizontalLabelStep(13, 200, 28)).toBe(3)
+  })
+
+  test("never drop the two ends", () => {
+    expect(horizontalLabelStep(13, 20, 28)).toBe(12)
+  })
+
+  test("are thinned by hiding, so every label is still there to be measured", () => {
+    const { container } = render(<DaySchedule defaultSpans={WORKDAY} orientation="horizontal" />)
+    const labels = Array.from(container.querySelectorAll<HTMLElement>(".border-b > div"))
+    expect(labels).toHaveLength(13)
+    // Before a measurement the axis assumes a phone-width track: every 4th.
+    const shown = labels.filter((el) => !el.className.includes("invisible"))
+    expect(shown.map((el) => el.textContent)).toEqual(["00:00", "08:00", "16:00", "24:00"])
   })
 })

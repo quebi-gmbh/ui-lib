@@ -14,11 +14,8 @@ export const colorPickerExamples: ComponentExample[] = [
         {/* 38px: the field scale's `sm`, which is what the input beside it is.
             The swatch draws its own hairline, so there is no border here. */}
         <ColorSwatch className="size-9.5" />
-        <ColorField className="flex flex-col gap-1">
-          <Input
-            className="w-32 font-mono"
-            aria-label="Hex color"
-          />
+        <ColorField aria-label="Hex color" className="w-auto">
+          <Input size="sm" className="w-32 font-mono" />
         </ColorField>
       </ColorPicker>
     ),
@@ -30,11 +27,8 @@ export const colorPickerExamples: ComponentExample[] = [
       <ColorPicker defaultValue="#a855f7">
         {/* Swatch, input and dropper are all 38px — the dropper's `sq-sm`. */}
         <ColorSwatch className="size-9.5" />
-        <ColorField className="flex flex-col gap-1">
-          <Input
-            className="w-32 font-mono"
-            aria-label="Hex color"
-          />
+        <ColorField aria-label="Hex color" className="w-auto">
+          <Input size="sm" className="w-32 font-mono" />
         </ColorField>
         <EyeDropper />
       </ColorPicker>

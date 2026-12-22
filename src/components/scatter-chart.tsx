@@ -16,6 +16,7 @@ import {
   getColorValue,
   XAxis,
   YAxis,
+  useChartValueFormatter,
 } from "@/components/chart"
 
 /**
@@ -36,10 +37,11 @@ export interface ScatterSeries {
   data: Record<string, unknown>[]
 }
 
-// Both axes are numeric here, so the category-axis nudge the shared XAxis
-// applies (it centers a label under a band) would push every tick off its tick
-// mark. A numeric tick belongs under the value it labels.
-const numericXAxisTick = { transform: "translate(0, 6)" } as const
+// Both axes fit the data rather than starting at zero. A scatter plot reads the
+// relationship between two values, not the size of either — and heights from
+// 150 to 200 cm on an axis from 0 put every point in its right-hand fifth.
+// (The bars elsewhere start at zero for the opposite reason.)
+const fitDomain = ["auto", "auto"] as const
 
 export interface ScatterChartProps<TValue extends ValueType, TName extends NameType>
   extends Omit<BaseChartProps<TValue, TName>, "data" | "type" | "layout" | "displayEdgeLabelsOnly"> {
@@ -88,7 +90,7 @@ export function ScatterChart<TValue extends ValueType, TName extends NameType>({
 
   intervalType = "preserveStartEnd",
 
-  valueFormatter = (value: number) => value.toString(),
+  valueFormatter: valueFormatterProp,
 
   // XAxis
   xAxisProps,
@@ -105,6 +107,8 @@ export function ScatterChart<TValue extends ValueType, TName extends NameType>({
   overlays,
   ...props
 }: ScatterChartProps<TValue, TName>) {
+  const defaultValueFormatter = useChartValueFormatter()
+  const valueFormatter = valueFormatterProp ?? defaultValueFormatter
   const configKeys = useMemo(() => Object.keys(config), [config])
 
   const resolvedSeries = useMemo<ScatterSeries[]>(
@@ -134,7 +138,8 @@ export function ScatterChart<TValue extends ValueType, TName extends NameType>({
           margin={{
             bottom: 0,
             left: 5,
-            right: 10,
+            // Half a tick label: the last X tick is centred on the plot's edge.
+            right: 20,
             top: 10,
           }}
           {...chartProps}
@@ -144,7 +149,7 @@ export function ScatterChart<TValue extends ValueType, TName extends NameType>({
             type="number"
             name={dataKey}
             hide={hideXAxis}
-            tick={numericXAxisTick}
+            domain={[...fitDomain]}
             intervalType={intervalType}
             tickFormatter={valueFormatter}
             {...xAxisProps}
@@ -154,6 +159,7 @@ export function ScatterChart<TValue extends ValueType, TName extends NameType>({
             dataKey={yKey}
             name={yKey}
             hide={hideYAxis}
+            domain={[...fitDomain]}
             tickFormatter={valueFormatter}
             {...yAxisProps}
           />
@@ -177,7 +183,12 @@ export function ScatterChart<TValue extends ValueType, TName extends NameType>({
             <ChartTooltip
               content={
                 typeof tooltip === "boolean" ? (
-                  <ChartTooltipContent hideLabel labelSeparator={false} accessibilityLayer />
+                  <ChartTooltipContent
+                    hideLabel
+                    labelSeparator={false}
+                    valueFormatter={valueFormatter}
+                    accessibilityLayer
+                  />
                 ) : (
                   tooltip
                 )

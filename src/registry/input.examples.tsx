@@ -11,7 +11,11 @@ export const inputExamples: ComponentExample[] = [
   {
     title: "Default",
     description: "A basic text input with placeholder.",
-    render: () => <Input aria-label="Name" placeholder="Enter your name" className="max-w-xs" />,
+    render: () => (
+      <div className="w-full max-w-xs">
+        <Input aria-label="Name" placeholder="Enter your name" />
+      </div>
+    ),
   },
   {
     title: "States",

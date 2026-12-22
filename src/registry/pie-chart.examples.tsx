@@ -5,25 +5,25 @@ import type { ComponentExample } from "./types"
 // NOTE: these examples require the `recharts` npm package to be installed.
 
 const data = [
-  { name: "Teal", value: 275 },
-  { name: "Violet", value: 200 },
-  { name: "Sky", value: 187 },
-  { name: "Amber", value: 173 },
-  { name: "Pink", value: 90 },
+  { name: "Chrome", value: 275 },
+  { name: "Safari", value: 200 },
+  { name: "Firefox", value: 187 },
+  { name: "Edge", value: 173 },
+  { name: "Other", value: 90 },
 ]
 
 const config: ChartConfig = {
-  Teal: { label: "Teal", color: "chart-1" },
-  Violet: { label: "Violet", color: "chart-2" },
-  Sky: { label: "Sky", color: "chart-3" },
-  Amber: { label: "Amber", color: "chart-4" },
-  Pink: { label: "Pink", color: "chart-5" },
+  Chrome: { label: "Chrome", color: "chart-1" },
+  Safari: { label: "Safari", color: "chart-2" },
+  Firefox: { label: "Firefox", color: "chart-3" },
+  Edge: { label: "Edge", color: "chart-4" },
+  Other: { label: "Other", color: "chart-5" },
 }
 
 export const pieChartExamples: ComponentExample[] = [
   {
     title: "Pie",
-    description: "A pie chart with five segments in the first five hues of the series palette.",
+    description: "A pie chart with five segments in the first five hues of the series palette, each named in the legend — click an entry to bring its segment forward.",
     render: () => (
       <PieChart
         config={config}
@@ -50,7 +50,7 @@ export const pieChartExamples: ComponentExample[] = [
   },
   {
     title: "Donut with total label",
-    description: "A donut chart showing the summed total in the center.",
+    description: "A donut chart showing the summed total in the centre, with `labelCaption` saying what it totals.",
     render: () => (
       <PieChart
         config={config}
@@ -59,6 +59,7 @@ export const pieChartExamples: ComponentExample[] = [
         nameKey="name"
         variant="donut"
         showLabel
+        labelCaption="Visitors"
         containerHeight={280}
       />
     ),

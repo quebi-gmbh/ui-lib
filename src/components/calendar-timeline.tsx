@@ -8,7 +8,7 @@ import {
   toZoned,
   type ZonedDateTime,
 } from "@internationalized/date"
-import { useEffect, useId, useMemo, useRef, useState } from "react"
+import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from "react"
 import { mergeProps, useMove } from "react-aria"
 import { Button } from "react-aria-components"
 import {
@@ -70,7 +70,18 @@ import { cn } from "@/lib/utils"
  *
  * Each row is labelled with its calendar's name in a column that stays put while
  * the time axis scrolls, so the colour is the second channel and never the only
- * one.
+ * one. That column is `nameWidth` wide only while the frame can afford it: it is
+ * capped at a share of the timeline's own width (a container query, so the
+ * prerendered page is already the right shape), because on a phone a 180px name
+ * column left the axis ninety pixels to be read through.
+ *
+ * The axis opens where the day starts rather than where the window does: the
+ * frame is scrolled to the hour of the first timed bar on show — or to 08:00
+ * when there is none — on mount and whenever the span changes. The window still
+ * reaches back to `startHour`; the reader just does not land on an empty
+ * morning. The day labels and a row's empty-state text stay pinned beside the
+ * name column while the axis scrolls under them, so neither is clipped by the
+ * scroll position.
  *
  * A bar is display and selection until `isEventEditable` and `onEventChange`
  * are both given, and then it is also something to drag: along the axis to
@@ -127,9 +138,21 @@ export interface CalendarTimelineProps<E extends CalendarEvent = CalendarEvent> 
   hourWidth?: number
   /** Height of one lane within a row, in pixels. Default 30. */
   laneHeight?: number
-  /** Width of the sticky name column, in pixels. Default 180. */
+  /**
+   * Width of the sticky name column, in pixels. Default 180.
+   *
+   * A ceiling rather than a fixed width: on a timeline narrower than about
+   * 470px the column takes 38% of it (never under 88px), so the axis keeps the
+   * larger share of a phone screen.
+   */
   nameWidth?: number
-  /** Pin the now-marker, or pass `null` to omit it. Undefined reads the clock after mount. */
+  /**
+   * Pin the now-marker, or pass `null` to omit it. Undefined reads the clock after mount.
+   *
+   * The marker is drawn *behind* the bars, with a tick in the header to find it
+   * by: a line over a bar ran through the bar's title and time, which are the
+   * text the bar exists to show.
+   */
   now?: ZonedDateTime | null
   onEventClick?: (event: E) => void
   selectedEventId?: string | null
@@ -361,6 +384,19 @@ const DAY_LABEL_FULL_WIDTH = 140
 const DAY_LABEL_SHORT_WIDTH = 72
 const DAY_LABEL_NARROW_WIDTH = 40
 
+/** Where a day with nothing timed on it opens — the working morning. */
+const OPENING_HOUR = 8
+
+/**
+ * The name column on a narrow timeline: 38% of the frame, never under 88px.
+ *
+ * 88px holds the dot, a six-letter room name and its `px-3`; 38% is what leaves
+ * a 390px phone two and a half hours of a one-day axis rather than one and a
+ * quarter. `cqw` is the timeline frame's width — it is an `@container` — so the
+ * shape is decided by CSS and the prerendered page already has it.
+ */
+const nameColumnWidth = (nameWidth: number) => `min(${nameWidth}px, max(88px, 38cqw))`
+
 export function CalendarTimeline<E extends CalendarEvent = CalendarEvent>({
   calendars,
   events,
@@ -446,6 +482,32 @@ export function CalendarTimeline<E extends CalendarEvent = CalendarEvent>({
    */
   const toLeft = (dayIndex: number, minutes: number) =>
     dayIndex * dayWidth + ((minutes - axisStart * 60) / axisMinutes) * dayWidth
+
+  // Where the frame opens: the hour line at or before the earliest timed bar on
+  // show, or the working morning when there is none. An all-day band fills the
+  // whole window, so it says nothing about where the day starts.
+  const openingLeft = useMemo(() => {
+    let first: { dayIndex: number; minutes: number } | null = null
+    for (const row of rows) {
+      for (const bar of row.bars) {
+        if (bar.span.allDay) continue
+        const candidate = { dayIndex: bar.span.startDayIndex, minutes: bar.span.start }
+        if (
+          !first ||
+          candidate.dayIndex < first.dayIndex ||
+          (candidate.dayIndex === first.dayIndex && candidate.minutes < first.minutes)
+        ) {
+          first = candidate
+        }
+      }
+    }
+    const target = first ?? { dayIndex: 0, minutes: OPENING_HOUR * 60 }
+    const minutes = clampTo(Math.floor(target.minutes / 60) * 60, axisStart * 60, axisEnd * 60)
+    return Math.max(
+      0,
+      target.dayIndex * dayWidth + ((minutes - axisStart * 60) / axisMinutes) * dayWidth,
+    )
+  }, [rows, axisStart, axisEnd, axisMinutes, dayWidth])
 
   const hourStep = HOUR_TICK_STEPS.find((step) => step * pixelsPerHour >= HOUR_TICK_WIDTH)
   const showHourRow = hourStep !== undefined && dayWidth >= HOUR_ROW_MIN_DAY_WIDTH
@@ -777,6 +839,31 @@ export function CalendarTimeline<E extends CalendarEvent = CalendarEvent>({
   })
   const slotHintId = useId()
   const timelineRef = useRef<HTMLDivElement>(null)
+
+  // Scrolled once per span, not on every render: a drag that moves the first
+  // bar must not drag the frame along with it, and a reader who scrolled back
+  // to six in the morning keeps that until they change the day.
+  const spanKey = `${day.toString()}/${dayCount}`
+  const openedFor = useRef<string | null>(null)
+  useLayoutEffect(() => {
+    const frame = timelineRef.current
+    if (!frame || openedFor.current === spanKey) return
+    // A frame with no layout yet — mounted inside a Suspense boundary that
+    // React is still holding at `display: none` — drops a scroll position on
+    // the floor. Wait until it has a width, then open.
+    const open = () => {
+      if (frame.clientWidth === 0) return false
+      openedFor.current = spanKey
+      frame.scrollLeft = openingLeft
+      return true
+    }
+    if (open() || typeof ResizeObserver === "undefined") return
+    const observer = new ResizeObserver(() => {
+      if (open()) observer.disconnect()
+    })
+    observer.observe(frame)
+    return () => observer.disconnect()
+  }, [spanKey, openingLeft])
   const slotRefocusRef = useRef(false)
 
   // ↑/↓ moves the cursor into another row, and the cursor lives in the row it
@@ -876,6 +963,11 @@ export function CalendarTimeline<E extends CalendarEvent = CalendarEvent>({
       {showToolbar ? (
         <CalendarToolbar
           label={label ?? calendarRangeLabel(visibleDays, { locale, timeZone })}
+          compactLabel={
+            label === undefined
+              ? calendarRangeLabel(visibleDays, { locale, timeZone, length: "compact" })
+              : undefined
+          }
           labelVariant={labelVariant}
           date={navigation.date}
           onDateChange={navigation.goTo}
@@ -890,35 +982,42 @@ export function CalendarTimeline<E extends CalendarEvent = CalendarEvent>({
 
       <div
         ref={timelineRef}
-        className="relative w-full overflow-x-auto overflow-y-hidden border border-quebi-hairline bg-quebi-bg"
+        className="@container relative w-full overflow-x-auto overflow-y-hidden border border-quebi-hairline bg-quebi-bg"
       >
-        <div style={{ minWidth: nameWidth + gridWidth }}>
+        <div
+          style={
+            {
+              "--timeline-name": nameColumnWidth(nameWidth),
+              minWidth: `calc(var(--timeline-name) + ${gridWidth}px)`,
+            } as React.CSSProperties
+          }
+        >
           <div className="border-quebi-hairline border-b">
             <div className="flex">
-              <div
-                className="sticky left-0 z-20 shrink-0 bg-quebi-bg"
-                style={{ width: nameWidth }}
-              />
-              <div className="relative shrink-0" style={{ width: gridWidth, height: 28 }}>
+              <div className="sticky left-0 z-20 w-(--timeline-name) shrink-0 bg-quebi-bg" />
+              <div className="relative flex shrink-0" style={{ width: gridWidth, height: 28 }}>
                 {dayCells.map((cell) => (
-                  <span
-                    key={cell.key}
-                    data-slot="calendar-day-label"
-                    className="quebi-eyebrow absolute top-2 truncate px-1.5"
-                    style={{ left: cell.left, width: dayWidth }}
-                  >
-                    {cell.label}
-                  </span>
+                  <div key={cell.key} className="min-w-0 shrink-0 pt-2" style={{ width: dayWidth }}>
+                    {/* Pinned beside the name column while its day is on
+                        screen, so a day that started off to the left is still
+                        named — and never wider than its own day. */}
+                    <span
+                      data-slot="calendar-day-label"
+                      className="quebi-eyebrow sticky left-(--timeline-name) inline-block max-w-full truncate px-1.5 align-top"
+                    >
+                      {cell.label}
+                    </span>
+                  </div>
                 ))}
+                {!showHourRow && showNow && nowPosition ? (
+                  <NowTick left={toLeft(nowPosition.dayIndex, nowPosition.minutes)} />
+                ) : null}
               </div>
             </div>
 
             {showHourRow ? (
               <div className="flex">
-                <div
-                  className="sticky left-0 z-20 shrink-0 bg-quebi-bg"
-                  style={{ width: nameWidth }}
-                />
+                <div className="sticky left-0 z-20 w-(--timeline-name) shrink-0 bg-quebi-bg" />
                 <div
                   data-slot="calendar-hour-row"
                   className="relative shrink-0"
@@ -933,6 +1032,9 @@ export function CalendarTimeline<E extends CalendarEvent = CalendarEvent>({
                       {tick.label}
                     </span>
                   ))}
+                  {showNow && nowPosition ? (
+                    <NowTick left={toLeft(nowPosition.dayIndex, nowPosition.minutes)} />
+                  ) : null}
                 </div>
               </div>
             ) : null}
@@ -948,8 +1050,7 @@ export function CalendarTimeline<E extends CalendarEvent = CalendarEvent>({
               className="flex border-quebi-hairline border-b last:border-b-0"
             >
               <div
-                className="sticky left-0 z-20 flex shrink-0 items-start gap-2 bg-quebi-bg px-3 py-2"
-                style={{ width: nameWidth }}
+                className="sticky left-0 z-20 flex w-(--timeline-name) shrink-0 items-start gap-2 bg-quebi-bg px-3 py-2"
               >
                 <span
                   className={cn(
@@ -1007,10 +1108,23 @@ export function CalendarTimeline<E extends CalendarEvent = CalendarEvent>({
                   )
                 })}
 
+                {/* Behind the bars: drawn over them it ran through their
+                    titles and times. The header carries the tick that finds
+                    it when a bar covers it. */}
+                {showNow && nowPosition ? (
+                  <div
+                    data-slot="calendar-now-marker"
+                    className="pointer-events-none absolute inset-y-0 w-px bg-quebi-fg"
+                    style={{ left: toLeft(nowPosition.dayIndex, nowPosition.minutes) }}
+                  />
+                ) : null}
+
                 {row.bars.length === 0 ? (
+                  // Sticky rather than absolute, so the row says it is empty
+                  // wherever the axis has been scrolled to.
                   <span
-                    className="absolute top-2 text-quebi-fg-subtle text-xs"
-                    style={{ left: emptyLabelLeft(row.calendar.id) }}
+                    className="sticky left-[calc(var(--timeline-name)+8px)] mt-2 inline-block whitespace-nowrap text-quebi-fg-subtle text-xs"
+                    style={{ marginLeft: emptyLabelLeft(row.calendar.id) - 8 }}
                   >
                     {emptyRowLabel}
                   </span>
@@ -1165,13 +1279,6 @@ export function CalendarTimeline<E extends CalendarEvent = CalendarEvent>({
                   </>
                 ) : null}
 
-                {showNow && nowPosition ? (
-                  <div
-                    data-slot="calendar-now-marker"
-                    className="pointer-events-none absolute inset-y-0 z-10 w-px bg-quebi-fg"
-                    style={{ left: toLeft(nowPosition.dayIndex, nowPosition.minutes) }}
-                  />
-                ) : null}
               </div>
             </div>
           ))}
@@ -1182,6 +1289,20 @@ export function CalendarTimeline<E extends CalendarEvent = CalendarEvent>({
           {slotSelectHint}
         </span>
       ) : null}
+    </div>
+  )
+}
+
+/** The now-marker's tick in the header, where no bar can cover it. */
+function NowTick({ left }: { left: number }) {
+  return (
+    <div
+      data-slot="calendar-now-tick"
+      aria-hidden="true"
+      className="pointer-events-none absolute bottom-0 h-2 w-px bg-quebi-fg"
+      style={{ left }}
+    >
+      <span className="-translate-x-1/2 absolute bottom-full left-1/2 size-1.5 rounded-full bg-quebi-fg" />
     </div>
   )
 }

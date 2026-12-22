@@ -17,7 +17,7 @@ export const navbarExamples: ComponentExample[] = [
   {
     title: "Default",
     description:
-      "A top navigation bar with the mark at the start, primary links, and trailing actions. The current link is underlined; a hairline runs under the bar.",
+      "A top navigation bar with the mark at the start, primary links, and trailing actions. The current link is underlined; a hairline runs under the bar. Below md, with no NavbarMobile of your own, the bar collapses to a menu toggle that opens the links in a drawer.",
     render: () => (
       <NavbarProvider>
         <Navbar>
@@ -82,7 +82,7 @@ export const navbarExamples: ComponentExample[] = [
           </NavbarSection>
           <NavbarSpacer />
           <NavbarSection>
-            <NavbarLabel className="text-quebi-fg-muted">ms@quebi.de</NavbarLabel>
+            <NavbarLabel className="px-2.5 text-quebi-fg-muted">ada@example.com</NavbarLabel>
           </NavbarSection>
         </Navbar>
       </NavbarProvider>

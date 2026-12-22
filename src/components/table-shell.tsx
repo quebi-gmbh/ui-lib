@@ -176,6 +176,30 @@ const densityEditingCell: Record<DataTableDensity, string> = {
   comfortable: "px-px py-1.75",
 }
 
+/**
+ * The narrowest a fixed-width header can be and still say its name.
+ *
+ * A virtualized or resizable table lays its columns out at a set width, and the
+ * header has to fit a mono uppercase label (11px with 0.12em tracking, about
+ * 8px a character), the cell's inline padding, and a control apiece for the
+ * menu, the filter and the sort mark. A flat floor fitted none of the longer
+ * labels: "REFERENCE" with its three controls truncated to "REFEREN…" with
+ * room to spare in the rest of the table. An estimate errs a few pixels either
+ * way; a label that still does not fit truncates, and the column still resizes.
+ */
+const headerFloor = (label: unknown, controls: number) =>
+  32 + (typeof label === "string" ? label.length : 8) * 8 + controls * 28
+
+/**
+ * The header row's height under the Virtualizer, which places it in a box of
+ * exactly this size and clips what does not fit. It is the header cell's real
+ * height — `py-3` around a row of `sq-xs` controls, plus the rule — so the rule
+ * under the header is inside the box. At 40 the cells ran 15px past it: the
+ * rule was clipped away and the first body row drew over the bottom of the
+ * labels.
+ */
+const VIRTUAL_HEADING_HEIGHT = 56
+
 const alignClass = (align: string | undefined) =>
   align === "center" ? "text-center" : align === "end" ? "text-end" : "text-start"
 
@@ -990,6 +1014,12 @@ export function TableShell<T extends RowData>({
     const priority = sortPriority(sorting, column.id)
     const filter = renderFilter?.(column.id, closeFilter)
     const isFiltered = activeFilters.includes(column.id)
+    // A stated `width` is raised to the floor too: a width that cannot hold the
+    // column's own name is never what was meant. `minWidth` is the override.
+    const floor =
+      (virtualize || allowResize) && column.columnDef.minSize == null
+        ? headerFloor(meta?.label ?? column.id, 1 + (filter ? 1 : 0) + (column.getCanSort() ? 1 : 0))
+        : undefined
     return (
       <TableColumn
         key={column.id}
@@ -999,17 +1029,30 @@ export function TableShell<T extends RowData>({
         isRowHeader={column.id === leafHeaders[0]?.column.id}
         allowsSorting={column.getCanSort()}
         isResizable={allowResize && column.getCanResize()}
-        width={allowResize ? column.getSize() : undefined}
+        width={allowResize ? Math.max(column.getSize(), floor ?? 0) : undefined}
         // A virtualized table lays its columns out at fixed widths, and a mono
-        // label plus its filter, menu and sort controls needs about 10rem to
+        // label plus its filter, menu and sort controls needs its own width to
         // stay legible; the wrapper scrolls sideways when they do not fit.
-        minWidth={column.columnDef.minSize ?? (virtualize ? 160 : undefined)}
+        minWidth={column.columnDef.minSize ?? floor ?? (virtualize ? 160 : undefined)}
         maxWidth={column.columnDef.maxSize}
         className={cn(
           alignClass(meta?.align),
           priorityClass(meta?.priority),
           stickyHeader && "sticky z-20",
           column.getIsPinned?.() && "bg-quebi-bg",
+          // Virtualized, each header cell sits in a box the layout sizes to
+          // `VIRTUAL_HEADING_HEIGHT`. Filling it is what puts every label on
+          // one line and the header rule at the bottom of the box: a label
+          // with fewer controls was a shorter cell, and drew higher.
+          virtualize &&
+            cn(
+              "flex h-full flex-col justify-center",
+              meta?.align === "end"
+                ? "items-end"
+                : meta?.align === "center"
+                  ? "items-center"
+                  : "items-start",
+            ),
         )}
         style={{
           ...pinStyle(column.id),
@@ -1222,7 +1265,10 @@ export function TableShell<T extends RowData>({
       }}
     >
       {virtualize ? (
-        <Virtualizer layout={TableLayout} layoutOptions={{ rowHeight, headingHeight: 40 }}>
+        <Virtualizer
+          layout={TableLayout}
+          layoutOptions={{ rowHeight, headingHeight: VIRTUAL_HEADING_HEIGHT }}
+        >
           {tableElement}
         </Virtualizer>
       ) : height ? (

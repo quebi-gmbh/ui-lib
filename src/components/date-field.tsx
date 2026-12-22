@@ -33,7 +33,19 @@ export function DateField<T extends DateValue>({ className, ...props }: DateFiel
       {...props}
       data-slot="control"
       className={composeRenderProps(className, (resolved) =>
-        cn("group", fieldStyles, "w-fit", resolved),
+        // `w-fit` sizes a bare field to its segments. The hint and the error
+        // are kept out of that measure (`contain-inline-size`), so a long one
+        // wraps under the box instead of stretching it: a `w-fit` root is
+        // max-content, and the same date drew a 139px box with no hint and a
+        // 266px one with a sentence under it. Under a `w-full` root — the
+        // conform variant's — they fill it as before.
+        cn(
+          "group",
+          fieldStyles,
+          "w-fit",
+          "[&>[slot=description]]:contain-inline-size [&>[slot=errorMessage]]:contain-inline-size",
+          resolved,
+        ),
       )}
     />
   )

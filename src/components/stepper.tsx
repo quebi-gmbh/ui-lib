@@ -79,21 +79,29 @@ function AdminStepper({
   className?: string
   ariaLabel: string
 }) {
+  // The row is its own size container: below 28rem — a phone, a narrow panel —
+  // each label moves under its bullet and the rules tighten, so four labelled
+  // steps fit 320px instead of running off both edges. A container query rather
+  // than a breakpoint, because what matters is the width the row was given.
+  // (So the row needs a width from its parent — it is `w-full`, as a stepper is.)
   return (
     <ol
       aria-label={ariaLabel}
-      className={cn("flex list-none items-center gap-0 p-0 m-0", className)}
+      className={cn("@container flex w-full list-none items-center gap-0 p-0 m-0", className)}
     >
       {steps.map((step, i) => {
         const isLast = i === steps.length - 1
         return (
-          <li key={step.id} className="flex flex-1 items-center last:flex-none">
-            <div className="flex items-center gap-2.5">
+          <li
+            key={step.id}
+            className="flex min-w-0 flex-1 items-center last:flex-none @max-md:items-start"
+          >
+            <div className="flex items-center gap-2.5 @max-md:min-w-0 @max-md:flex-col @max-md:gap-1.5">
               <AdminBullet index={i + 1} status={step.status} />
               {step.label ? (
                 <span
                   className={cn(
-                    "text-quebi-body-s transition-colors duration-150",
+                    "text-quebi-body-s transition-colors duration-150 @max-md:max-w-full @max-md:text-center @max-md:text-quebi-caption @max-md:wrap-break-word",
                     step.status === "active" && "font-medium",
                     step.status === "active"
                       ? "text-quebi-fg"
@@ -110,7 +118,9 @@ function AdminStepper({
               <span
                 aria-hidden="true"
                 className={cn(
-                  "mx-3.5 h-px flex-1 transition-colors duration-150",
+                  // Under the container break the rule runs level with the
+                  // bullet's centre (half of its 32px), not the label's.
+                  "mx-3.5 h-px flex-1 transition-colors duration-150 @max-md:mx-1.5 @max-md:mt-4 @max-md:min-w-2",
                   connectorFor(step.status),
                 )}
               />
@@ -130,7 +140,7 @@ function AdminBullet({
   status: StepStatus
 }) {
   const base =
-    "inline-flex size-8 items-center justify-center rounded-full border font-mono text-xs tabular-nums transition-colors duration-150"
+    "inline-flex size-8 shrink-0 items-center justify-center rounded-full border font-mono text-xs tabular-nums transition-colors duration-150"
   return (
     <span
       aria-current={status === "active" ? "step" : undefined}
@@ -157,18 +167,23 @@ function KioskStepper({
   return (
     <ol
       aria-label={ariaLabel}
-      className={cn("flex list-none items-center gap-2.5 p-0 m-0", className)}
+      className={cn(
+        "flex min-w-0 max-w-full list-none items-center gap-2.5 p-0 m-0",
+        className,
+      )}
     >
       {steps.map((step, i) => {
         const isLast = i === steps.length - 1
         return (
-          <li key={step.id} className="flex items-center gap-2.5">
+          // The rules give way before the bullets do: a step shrinks by its rule
+          // (28px down to 8px), so five steps fit a phone-width card.
+          <li key={step.id} className="flex min-w-0 items-center gap-2.5">
             <KioskBullet index={i + 1} status={step.status} />
             {isLast ? null : (
               <span
                 aria-hidden="true"
                 className={cn(
-                  "h-px w-7 flex-none transition-colors duration-150",
+                  "h-px w-7 min-w-2 shrink transition-colors duration-150",
                   connectorFor(step.status),
                 )}
               />
@@ -188,7 +203,7 @@ function KioskBullet({
   status: StepStatus
 }) {
   const base =
-    "inline-flex size-7 items-center justify-center rounded-full border font-mono text-xs tabular-nums transition-colors duration-150"
+    "inline-flex size-7 shrink-0 items-center justify-center rounded-full border font-mono text-xs tabular-nums transition-colors duration-150"
   return (
     <span
       aria-current={status === "active" ? "step" : undefined}

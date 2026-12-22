@@ -50,6 +50,7 @@ export const showMoreExamples: ComponentExample[] = [
   },
   {
     title: "Disabled",
+    description: "isDisabled dims the pill and stops it toggling; the hairline stays.",
     render: () => <ShowMore isDisabled>show more</ShowMore>,
   },
 ]

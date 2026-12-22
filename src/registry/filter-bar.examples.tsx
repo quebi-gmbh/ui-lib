@@ -79,16 +79,18 @@ function Results({ rows }: { rows: Kiosk[] }) {
       </Text>
       <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-5">
         {rows.map((row) => (
-          <Card key={row.id}>
-            <CardContent className="flex flex-col items-start gap-1 p-3">
+          <Card key={row.id} className="p-3">
+            <CardContent className="mt-0 flex flex-col items-start gap-1">
               <span className="font-medium text-quebi-fg text-sm">{row.title}</span>
               <span className="text-quebi-fg-subtle text-xs">
                 {row.room} ·{" "}
-                <FormattedNumber
-                  value={row.price}
-                  locale="de-DE"
-                  options={{ style: "currency", currency: "EUR", maximumFractionDigits: 0 }}
-                />
+                <span className="whitespace-nowrap">
+                  <FormattedNumber
+                    value={row.price}
+                    locale="de-DE"
+                    options={{ style: "currency", currency: "EUR", maximumFractionDigits: 0 }}
+                  />
+                </span>
               </span>
               <Badge
                 intent={

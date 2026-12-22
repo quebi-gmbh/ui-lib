@@ -385,7 +385,7 @@ export const defaultUiMessages: UiMessages = {
     removeCondition: ({ field }) => `Remove condition on ${field}`,
     conditionHasNoValue: "No value yet — this condition is not narrowing anything.",
     addFirstCondition: "Add a condition",
-    addCondition: "Add condition",
+    addCondition: "Add another condition",
     results: ({ count, countText }) => `${countText} ${plural(count, "result", "results")}`,
     conditionsNotApplied: ({ count, countText }) =>
       `${countText} ${plural(count, "condition", "conditions")} not applied`,

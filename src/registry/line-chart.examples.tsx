@@ -209,6 +209,9 @@ export const lineChartExamples: ComponentExample[] = [
         data={data}
         dataKey="month"
         containerHeight={280}
+        // The label goes in a margin right of the plot, where no series can run
+        // through it — inside the plot, a line crossing the average crosses it.
+        chartProps={{ margin: { top: 5, right: 56, bottom: 0, left: 0 } }}
         overlays={
           <>
             <ReferenceArea
@@ -223,7 +226,7 @@ export const lineChartExamples: ComponentExample[] = [
               strokeDasharray="4 4"
               label={{
                 value: "Average",
-                position: "insideTopRight",
+                position: "right",
                 fill: "var(--color-quebi-fg-muted)",
                 fontSize: 11,
               }}

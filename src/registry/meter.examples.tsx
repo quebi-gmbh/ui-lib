@@ -26,7 +26,7 @@ export const meterExamples: ComponentExample[] = [
   {
     title: "Thresholds",
     description:
-      "The fill is ink below 70%, the warn token from 70–90%, and the danger token at 90% and above.",
+      "The fill is the signal colour below 70%, the warn token from 70–90%, and the danger token at 90% and above.",
     render: () => (
       <Col>
         <Meter value={45} aria-label="Normal">
@@ -77,10 +77,10 @@ export const meterExamples: ComponentExample[] = [
   },
   {
     title: "Custom color",
-    description: "Pin an explicit fill color to bypass the threshold logic.",
+    description: "Pin an explicit fill color to bypass the threshold logic: 88% would be the warn token, and here it is the violet hue.",
     render: () => (
       <div className="w-full max-w-sm">
-        <Meter value={88} color="var(--color-quebi-action)" aria-label="Score">
+        <Meter value={88} color="var(--color-quebi-violet)" aria-label="Score">
           <MeterHeader>
             <span>Score</span>
             <MeterValue />

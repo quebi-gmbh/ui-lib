@@ -306,7 +306,13 @@ export function MultiSelectControl<T extends MultiSelectOption>({
             <span
               key={k}
               data-slot="chip"
-              className="inline-flex items-center gap-x-1 rounded-full bg-quebi-raised py-0.5 pe-1 ps-2.5 text-quebi-fg-muted text-quebi-tag"
+              className={cn(
+                "inline-flex items-center gap-x-1 rounded-full bg-quebi-raised py-0.5 ps-2.5 text-quebi-tag",
+                // Disabled, the whole control is at 50%: a chip in `fg-muted` under
+                // that was the faintest text on the page. Ink keeps it readable, and
+                // with no × the end padding matches the start.
+                isDisabled ? "pe-2.5 text-quebi-fg" : "pe-1 text-quebi-fg-muted",
+              )}
             >
               {item.name}
               {!isDisabled && (

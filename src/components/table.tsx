@@ -33,6 +33,7 @@ import {
 import { Checkbox } from "@/components/checkbox"
 import { IconTile } from "@/components/icon-tile"
 import { useUiMessages } from "@/lib/messages"
+import { SCROLL_EDGE_FADE, useScrollEdges } from "@/lib/scroll-edges"
 import { cn } from "@/lib/utils"
 
 /**
@@ -93,6 +94,7 @@ const Table = ({
   ref,
   ...props
 }: TableProps) => {
+  const scrollEdges = useScrollEdges<HTMLDivElement>()
   return (
     <TableContext.Provider value={{ allowResize, bleed, grid, striped }}>
       <div className="flow-root">
@@ -105,12 +107,19 @@ const Table = ({
           `overflow-hidden` was already a scroll container (that is what
           `overflow` other than `visible` means), so this changes what you can
           reach, not what sticky positioning resolves against.
+
+          Reachable is not the same as findable: on a phone the scrollbar is
+          not drawn until you are already scrolling, so a column cut at the
+          edge looked like a column cut off. The edge with more table behind
+          it fades out (`SCROLL_EDGE_FADE`), and only while there is.
         */}
         <div
+          ref={scrollEdges}
           data-slot="table-surface"
           data-variant={variant}
           className={cn(
             "quebi-scrollbar quebi-scrollbar-corners relative overflow-auto whitespace-nowrap [--gutter-y:--spacing(3)]",
+            SCROLL_EDGE_FADE,
             variant === "surface" && "border-t border-quebi-rule bg-quebi-bg",
             // The header cells are filled with the page ground so that a sticky
             // header hides the rows scrolling under it. On the page that fill is

@@ -432,7 +432,7 @@ export const calendarTimelineExamples: ComponentExample[] = [
   {
     title: "Rooms",
     description:
-      "One row per room, time running left to right. The name column stays put while the axis scrolls, so the colour is never the only thing identifying a row.",
+      "One row per room, time running left to right. The name column stays put while the axis scrolls, so the colour is never the only thing identifying a row. The axis runs from 06:00 but opens at the first booking.",
     render: () => <Rooms />,
   },
   {

@@ -23,12 +23,14 @@ function LevelOrRhythm() {
   const samples = useActivityPulse(read, true)
 
   return (
-    <div className="flex flex-col gap-4">
-      <div className="flex items-center gap-3">
+    // One grid, so both captions start at the same x: the two graphics are
+    // not the same width, and a row each let the second caption sit further in.
+    <div className="grid grid-cols-[auto_1fr] items-center gap-x-3 gap-y-4">
+      <div className="contents">
         <SignalBars value={3} className="text-quebi-fg" label="Connection: 3 of 4" />
         <span className="text-sm text-quebi-fg-muted">SignalBars — a level, out of four</span>
       </div>
-      <div className="flex items-center gap-3">
+      <div className="contents">
         <ActivityPulse samples={samples} className="text-quebi-fg" />
         <span className="text-sm text-quebi-fg-muted">ActivityPulse — a rhythm, out of nothing</span>
       </div>

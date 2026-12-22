@@ -36,7 +36,10 @@ export const toggleStyles = tv({
         "hover:bg-quebi-raised",
         // A theme with a hard shadow presses a selected toggle into it.
         "selected:translate-(--q-press) selected:shadow-none",
-        "selected:bg-quebi-selected selected:text-quebi-signal",
+        // The signal edge as well as the tint and the label: a ChoiceBox card
+        // says selected the same way. Tint and signal label alone read as a
+        // quieter, greyer button — closer to disabled than to on.
+        "selected:bg-quebi-selected selected:text-quebi-signal selected:border-quebi-signal",
       ],
       plain: [
         "bg-transparent border-transparent text-quebi-fg-muted",

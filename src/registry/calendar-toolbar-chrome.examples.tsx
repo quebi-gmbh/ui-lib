@@ -122,6 +122,7 @@ const TheSlots = () => {
     <Bar>
       <CalendarToolbar
         label={calendarRangeLabel(week(anchor, locale), { locale, timeZone: TIME_ZONE })}
+        compactLabel={calendarRangeLabel(week(anchor, locale), { locale, timeZone: TIME_ZONE, length: "compact" })}
         labelVariant="picker"
         pickerGranularity="week"
         locale={locale}
@@ -179,6 +180,7 @@ const WithinBounds = () => {
     <Bar>
       <CalendarToolbar
         label={calendarRangeLabel([anchor], { locale, timeZone: TIME_ZONE })}
+        compactLabel={calendarRangeLabel([anchor], { locale, timeZone: TIME_ZONE, length: "compact" })}
         labelVariant="picker"
         date={anchor}
         onDateChange={setAnchor}
@@ -216,6 +218,7 @@ const WhileLoading = () => {
     <Bar>
       <CalendarToolbar
         label={calendarRangeLabel(week(anchor, locale), { locale, timeZone: TIME_ZONE })}
+        compactLabel={calendarRangeLabel(week(anchor, locale), { locale, timeZone: TIME_ZONE, length: "compact" })}
         labelVariant="picker"
         pickerGranularity="week"
         locale={locale}
@@ -245,6 +248,7 @@ const PairedChevrons = () => {
     <Bar>
       <CalendarToolbar
         label={calendarRangeLabel(week(anchor, locale), { locale, timeZone: TIME_ZONE })}
+        compactLabel={calendarRangeLabel(week(anchor, locale), { locale, timeZone: TIME_ZONE, length: "compact" })}
         labelVariant="picker"
         pickerGranularity="week"
         locale={locale}
@@ -268,7 +272,8 @@ const OnAPhone = () => {
     <div className="flex w-full flex-col items-center gap-3">
       <div className="w-full max-w-88 border border-quebi-hairline p-3">
         <CalendarToolbar
-            label={calendarRangeLabel(week(anchor, locale), { locale, timeZone: TIME_ZONE })}
+          label={calendarRangeLabel(week(anchor, locale), { locale, timeZone: TIME_ZONE })}
+          compactLabel={calendarRangeLabel(week(anchor, locale), { locale, timeZone: TIME_ZONE, length: "compact" })}
           labelVariant="picker"
           pickerGranularity="week"
           locale={locale}
@@ -325,7 +330,7 @@ export const calendarToolbarChromeExamples: ComponentExample[] = [
   {
     title: "In a phone-width column",
     description:
-      "The toolbar used to break out of any container narrower than about 400px, with the chevrons clipped off both edges. Three things keep it inside one now: the heading truncates rather than pushing the group past its container, the view switcher collapses to a `Week ⬇` menu below `sm`, and `calendarRangeLabel(days, { length: \"short\" })` is the caller's lever if even that is too wide.",
+      "The toolbar used to break out of any container narrower than about 400px, with the chevrons clipped off both edges. Below 448px of bar it now swaps the heading for `compactLabel` — `calendarRangeLabel(days, { length: \"compact\" })`, `21–27 Dec` — and Today for its icon, both by container query, so a phone gets a short date said whole rather than a long one cut mid-word. The full label stays the heading's accessible name. The view switcher collapses to a `Week ⬇` menu below `sm`, and the chrome after it wraps onto a row of its own rather than off the card.",
     render: () => <OnAPhone />,
   },
 ]

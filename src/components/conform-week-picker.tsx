@@ -11,6 +11,7 @@ import {
   Field,
   FieldError,
   focusFirstControl,
+  registeredFieldsetClass,
   Label,
 } from "@/components/field"
 import { WeekPicker, type WeekPickerProps, type WeekRange } from "@/components/week-picker"
@@ -129,7 +130,7 @@ export function ConformWeekPicker({
         defaultValue={control.defaultValue}
         hidden={false}
         tabIndex={-1}
-        className="sr-only"
+        className={registeredFieldsetClass}
       />
 
       {label && (

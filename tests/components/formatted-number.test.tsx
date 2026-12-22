@@ -45,10 +45,10 @@ describe("FormattedNumber", () => {
     expect(screen.getByText("1.024")).toBeInTheDocument()
   })
 
-  test("renders a dash rather than NaN for a value that is not a number", () => {
+  test("renders an em dash rather than NaN for a value that is not a number", () => {
     inLocale("de-DE", <FormattedNumber value="not a number" />)
 
-    expect(screen.getByText("-")).toBeInTheDocument()
+    expect(screen.getByText("—")).toBeInTheDocument()
   })
 
   test("hands the formatted string to a children render prop instead of wrapping it", () => {

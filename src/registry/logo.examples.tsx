@@ -27,11 +27,11 @@ export const logoExamples: ComponentExample[] = [
     description:
       "Each logo renders both files and the theme picks one. A `light` or `dark` class on any ancestor re-themes the subtree, so the same component reads on paper and on ink.",
     render: () => (
-      <div className="grid w-full grid-cols-2">
-        <div className="light flex items-center justify-center bg-quebi-bg py-8">
+      <div className="grid w-full grid-cols-1 sm:grid-cols-2">
+        <div className="light flex items-center justify-center bg-quebi-bg px-6 py-8">
           <Logo height={32} />
         </div>
-        <div className="dark flex items-center justify-center bg-quebi-bg py-8">
+        <div className="dark flex items-center justify-center bg-quebi-bg px-6 py-8">
           <Logo height={32} />
         </div>
       </div>

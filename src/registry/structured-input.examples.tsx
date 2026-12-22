@@ -19,11 +19,16 @@ import {
 } from "@/components/structured-input"
 import type { ComponentExample } from "./types"
 
-/** A caption above a field, and the field. */
+/**
+ * A caption above a field, and the field — drawn as every other field's label
+ * is. The field's own name is its `aria-label`.
+ */
 function Row({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <div className="flex flex-col gap-1.5">
-      <span className="text-sm text-quebi-fg-muted">{label}</span>
+      <span aria-hidden="true" className="quebi-eyebrow">
+        {label}
+      </span>
       {children}
     </div>
   )
@@ -81,13 +86,13 @@ export const structuredInputExamples: ComponentExample[] = [
   {
     title: "Nine digits",
     description:
-      "digits(9) — three groups of three, for any nine-digit reference. digits(length, groupSize) makes the rest.",
+      "digits(9) is three groups of three, for any nine-digit reference; digits(9, 9) is one group of nine. In a narrow column the slots shrink to fit before a group moves to the next line.",
     render: () => (
       <div className="flex flex-col gap-4">
-        <Row label="digits(9)">
+        <Row label="Three groups of three">
           <StructuredInput format={digits(9)} aria-label="Reference number" />
         </Row>
-        <Row label="digits(9, 9)">
+        <Row label="One group of nine">
           <StructuredInput format={digits(9, 9)} aria-label="Reference number, ungrouped" />
         </Row>
       </div>

@@ -29,6 +29,12 @@ import { cn } from "@/lib/utils"
  * five days are Monday to Friday under `de-DE` and Sunday to Thursday under
  * `en-US` unless `firstDayOfWeek` says otherwise.
  *
+ * On a phone it is still a week, not fewer days and not an agenda: the shell
+ * keeps every column at least `minDayWidth` wide and scrolls sideways past
+ * that, with the hours pinned, a faded edge for a cue and today in view. The
+ * chevrons and the heading go on meaning "this week" at every width, which a
+ * three-day phone mode would have had to redefine (task #244).
+ *
  * The toolbar's heading is a week picker: the label names a week, so the grid
  * it opens offers whole weeks rather than asking which of the seven days you
  * meant when all seven lead to the same view.
@@ -102,6 +108,11 @@ export function WeekView<E extends CalendarEvent = CalendarEvent>({
       {showToolbar ? (
         <CalendarToolbar
           label={label ?? calendarRangeLabel(days, { locale, timeZone })}
+          compactLabel={
+            label === undefined
+              ? calendarRangeLabel(days, { locale, timeZone, length: "compact" })
+              : undefined
+          }
           labelVariant={labelVariant}
           pickerGranularity={pickerGranularity}
           locale={locale}

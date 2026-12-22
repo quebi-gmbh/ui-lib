@@ -59,6 +59,7 @@ const NavigationOnly = () => {
     <Bar>
       <CalendarToolbar
         label={calendarRangeLabel([anchor], { locale, timeZone: TIME_ZONE })}
+        compactLabel={calendarRangeLabel([anchor], { locale, timeZone: TIME_ZONE, length: "compact" })}
         onPrevious={() => setAnchor(anchor.subtract({ days: 1 }))}
         onNext={() => setAnchor(anchor.add({ days: 1 }))}
         onToday={() => setAnchor(today(TIME_ZONE))}
@@ -77,6 +78,7 @@ const SubsetOfViews = () => {
         {...DE}
         locale={DE_LOCALE}
         label={calendarRangeLabel([anchor], { locale: DE_LOCALE, timeZone: TIME_ZONE })}
+        compactLabel={calendarRangeLabel([anchor], { locale: DE_LOCALE, timeZone: TIME_ZONE, length: "compact" })}
         view={view}
         views={["day", "week"]}
         onViewChange={setView}
@@ -93,6 +95,7 @@ const ReadOnlySwitcher = () => {
     <Bar>
       <CalendarToolbar
         label={calendarRangeLabel(week(anchor, locale), { locale, timeZone: TIME_ZONE })}
+        compactLabel={calendarRangeLabel(week(anchor, locale), { locale, timeZone: TIME_ZONE, length: "compact" })}
         view="week"
         views={["week", "month"]}
       />
@@ -110,6 +113,7 @@ const WithExtraChrome = () => {
     <Bar>
       <CalendarToolbar
         label={calendarRangeLabel(week(anchor, locale), { locale, timeZone: TIME_ZONE })}
+        compactLabel={calendarRangeLabel(week(anchor, locale), { locale, timeZone: TIME_ZONE, length: "compact" })}
         view={view}
         views={["week", "month"]}
         onViewChange={setView}
@@ -136,6 +140,7 @@ const PickerLabel = () => {
     <Bar>
       <CalendarToolbar
         label={calendarRangeLabel([anchor], { locale, timeZone: TIME_ZONE })}
+        compactLabel={calendarRangeLabel([anchor], { locale, timeZone: TIME_ZONE, length: "compact" })}
         labelVariant="picker"
         date={anchor}
         onDateChange={setAnchor}
@@ -155,6 +160,7 @@ const TodayInThePopover = () => {
     <Bar>
       <CalendarToolbar
         label={calendarRangeLabel([anchor], { locale, timeZone: TIME_ZONE })}
+        compactLabel={calendarRangeLabel([anchor], { locale, timeZone: TIME_ZONE, length: "compact" })}
         labelVariant="picker"
         date={anchor}
         onDateChange={setAnchor}
@@ -211,6 +217,7 @@ const TodayAsAnIcon = () => {
     <Bar>
       <CalendarToolbar
         label={calendarRangeLabel([anchor], { locale, timeZone: TIME_ZONE })}
+        compactLabel={calendarRangeLabel([anchor], { locale, timeZone: TIME_ZONE, length: "compact" })}
         labelVariant="picker"
         date={anchor}
         onDateChange={setAnchor}
@@ -231,6 +238,7 @@ const PickerLabelByMonth = () => {
     <Bar>
       <CalendarToolbar
         label={calendarMonthLabel(anchor, { locale, timeZone: TIME_ZONE })}
+        compactLabel={calendarMonthLabel(anchor, { locale, timeZone: TIME_ZONE, length: "compact" })}
         labelVariant="picker"
         pickerGranularity="month"
         date={anchor}
@@ -255,6 +263,12 @@ const PickerLabelByWeek = () => {
           timeZone: TIME_ZONE,
           // The number Outlook puts in the same place. The word is yours
           // because Intl has no name for it; the number is formatted for you.
+          weekNumber: "CW",
+        })}
+        compactLabel={calendarRangeLabel(week(anchor, locale), {
+          locale,
+          timeZone: TIME_ZONE,
+          length: "compact",
           weekNumber: "CW",
         })}
         labelVariant="picker"

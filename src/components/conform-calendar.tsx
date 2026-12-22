@@ -79,11 +79,19 @@ export function ConformCalendar({
       // `w-fit` rather than the `w-full` every other field root wears: a
       // calendar is a grid of fixed-size cells with an intrinsic width, and a
       // field root stretched across a column leaves it stranded at one end.
-      // Note that this does not keep the calendar's own chrome over its grid —
+      //
       // `w-fit` is max-content, and the description line below is wider than
-      // seven day cells, so the root sizes to the hint. `Calendar` is `w-fit`
-      // itself for that; see the note on its root.
-      className={cn("w-fit", className)}
+      // seven day cells, so on its own the root sized to the hint: the grid
+      // sat at the left of a wider column, and whatever the form stacked
+      // under the field (a submit button) took the hint's width rather than
+      // the calendar's. `contain-inline-size` takes the hint and the error out
+      // of that measure — they wrap under the grid instead. (`Calendar` is
+      // `w-fit` itself as well, which keeps its own chrome over its grid in
+      // any root; see the note there.)
+      className={cn(
+        "w-fit [&>[slot=description]]:contain-inline-size [&>[slot=errorMessage]]:contain-inline-size",
+        className,
+      )}
     >
       {/* First, before the label: the stack is spaced with `label + control`
           selectors, and an `sr-only` element between the two is still an

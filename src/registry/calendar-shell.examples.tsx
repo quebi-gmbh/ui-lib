@@ -91,7 +91,15 @@ const ThreeDays = () => {
         events={events}
         calendars={CALENDARS}
         timeZone={TIME_ZONE}
-        height={420}
+        // The whole day at 20px an hour, so both halves of the overnight run
+        // are on screen together — the seam is the point of this example, and
+        // in a scrolling grid its two halves are a day's height apart.
+        hourHeight={20}
+        height={496}
+        // Nothing here overlaps, so a day needs less than the default's room
+        // for two meetings side by side — and three 72px days fit a phone, so
+        // the seam between the second and third is never off to the side.
+        minDayWidth={72}
       />
     </div>
   )

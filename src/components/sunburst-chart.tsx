@@ -12,6 +12,7 @@ import {
   EXTENDED_COLORS,
   getColorValue,
 } from "@/components/chart"
+import { cn } from "@/lib/utils"
 
 /**
  * SunburstChart — quebi design system
@@ -22,8 +23,10 @@ import {
  * descendants inherit it, so a ring segment's color says which branch it belongs
  * to. Override a branch's color with a `config` entry under its name.
  *
- * Recharts renders the *value* inside each segment, not the name — the name is
- * on the tooltip. Pass `hideValues` for a chart that carries no numbers at all.
+ * Recharts renders the *value* inside each segment, not the name, so the chart
+ * names its branches in a legend under the rings (each branch's swatch and
+ * label), and every segment's own name is on the tooltip. Pass `hideValues` for
+ * a chart that carries no numbers at all, and `legend={false}` to drop the key.
  *
  * Requires the `recharts` npm package as a peer dependency.
  */
@@ -111,6 +114,12 @@ export interface SunburstChartProps<TValue extends ValueType, TName extends Name
   endAngle?: number
   /** Draw the rings without the value printed inside each segment. */
   hideValues?: boolean
+  /**
+   * Name the top-level branches under the rings. On by default: recharts prints
+   * values inside the segments, never names, so without it the only way to
+   * learn which colour is which branch is to hover.
+   */
+  legend?: boolean
   chartProps?: Omit<ComponentProps<typeof SunburstChartPrimitive>, "data">
 }
 
@@ -133,8 +142,10 @@ export function SunburstChart<TValue extends ValueType, TName extends NameType>(
   startAngle = 0,
   endAngle = 360,
   hideValues = false,
+  legend = true,
 
   chartProps,
+  className,
   ...props
 }: SunburstChartProps<TValue, TName>) {
   const overrides = useMemo(() => {
@@ -159,8 +170,15 @@ export function SunburstChart<TValue extends ValueType, TName extends NameType>(
     [painted],
   )
 
-  return (
-    <Chart config={config} data={contextData} dataKey={nameKey} layout="radial" {...props}>
+  const chart = (
+    <Chart
+      config={config}
+      data={contextData}
+      dataKey={nameKey}
+      layout="radial"
+      className={legend ? undefined : className}
+      {...props}
+    >
       <SunburstChartPrimitive
         data={painted}
         dataKey={dataKey}
@@ -193,5 +211,33 @@ export function SunburstChart<TValue extends ValueType, TName extends NameType>(
         {children}
       </SunburstChartPrimitive>
     </Chart>
+  )
+
+  if (!legend) {
+    return chart
+  }
+
+  // A key, not a filter: the branches are already one colour each, and the
+  // segments of a branch are told apart by the tooltip. Text stays in the ink
+  // tokens; the swatch beside it carries the colour.
+  return (
+    <div className={cn("flex w-full flex-col", className)}>
+      {chart}
+      <ul className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 pt-3 text-quebi-caption text-quebi-fg-muted">
+        {(painted.children ?? []).map((branch) => {
+          const name = String(branch[nameKey as keyof SunburstData] ?? branch.name)
+          return (
+            <li key={name} className="flex items-center gap-2">
+              <span
+                aria-hidden
+                className="size-2.5 shrink-0 rounded-full"
+                style={{ backgroundColor: branch.fill }}
+              />
+              {config[name]?.label ?? name}
+            </li>
+          )
+        })}
+      </ul>
+    </div>
   )
 }

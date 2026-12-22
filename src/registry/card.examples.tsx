@@ -81,7 +81,7 @@ export const cardExamples: ComponentExample[] = [
   {
     title: "Default",
     frame: "none",
-    description: "Paper with a hairline round it: square, flat, no shadow.",
+    description: "Paper with a hairline round it at the surface radius: flat, no shadow. Square corners come from the editorial theme, not from the card.",
     render: () => (
       <Card className="max-w-sm">
         <CardHeader
@@ -108,7 +108,7 @@ export const cardExamples: ComponentExample[] = [
       <Card variant="feature" className="max-w-sm">
         <CardHeader
           title="unlimited pro"
-          description="Every feature with no usage caps. Priority support included."
+          description="Every feature, every seat. Priority support included."
         />
         <CardContent className="text-quebi-body-s text-quebi-fg-muted">
           The complete quebi platform with no usage caps.

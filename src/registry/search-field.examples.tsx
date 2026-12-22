@@ -35,6 +35,7 @@ export const searchFieldExamples: ComponentExample[] = [
   },
   {
     title: "Controlled",
+    description: "value and onChange; the line below reads the query back as you type or clear it.",
     render: () => {
       const ControlledExample = () => {
         const [value, setValue] = useState("")

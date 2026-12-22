@@ -2,6 +2,7 @@
 
 import { useState } from "react"
 import { Check, Copy } from "lucide-react"
+import { SCROLL_EDGE_FADE, useScrollEdges } from "@/lib/scroll-edges"
 import { SteadyWidth } from "@/lib/steady-width"
 import { cn } from "@/lib/utils"
 import { Button } from "react-aria-components"
@@ -30,6 +31,9 @@ export function Snippet({
   ...props
 }: SnippetProps) {
   const [copied, setCopied] = useState(false)
+  // A command longer than the box scrolls sideways; the edge with more of it
+  // behind it fades, so "bun add @quebi/u" does not read as the whole command.
+  const scrollEdges = useScrollEdges<HTMLPreElement>()
 
   const copy = async () => {
     await navigator.clipboard.writeText(text)
@@ -45,7 +49,13 @@ export function Snippet({
       )}
       {...props}
     >
-      <pre className="relative flex min-w-0 flex-1 items-center gap-2 overflow-x-auto overflow-y-hidden font-mono text-sm leading-relaxed text-quebi-fg [scrollbar-width:none]">
+      <pre
+        ref={scrollEdges}
+        className={cn(
+          "relative flex min-w-0 flex-1 items-center gap-2 overflow-x-auto overflow-y-hidden font-mono text-sm leading-relaxed text-quebi-fg [scrollbar-width:none]",
+          SCROLL_EDGE_FADE,
+        )}
+      >
         {symbol ? (
           <span aria-hidden="true" className="shrink-0 select-none text-quebi-fg-subtle">
             {symbol}

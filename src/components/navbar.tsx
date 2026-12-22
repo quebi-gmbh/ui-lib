@@ -7,7 +7,7 @@ import { composeRenderProps, Link } from "react-aria-components"
 import { twJoin, twMerge } from "tailwind-merge"
 import { Button, type ButtonProps } from "@/components/button"
 import { Separator } from "@/components/separator"
-import { Sheet, SheetBody, SheetContent } from "@/components/sheet"
+import { SheetBody, SheetContent } from "@/components/sheet"
 import { cn } from "@/lib/utils"
 
 /**
@@ -18,7 +18,9 @@ import { cn } from "@/lib/utils"
  * for a bar that sits on a Stage). `float` lifts the bar off the page, so it
  * is the one intent that takes the floating-surface treatment (elevated
  * ground, small radius, the float shadow). Below the mobile breakpoint it
- * collapses into a Sheet drawer toggled by the NavbarTrigger.
+ * collapses into a Sheet drawer toggled by the NavbarTrigger — in a
+ * NavbarMobile bar of your own, or, when there is none, in a bar the Navbar
+ * draws itself holding only the trigger, so a collapsed navbar is never nothing.
  *
  * The current link — and a hovered one — is underlined 1px at a 5px offset,
  * the same mark a text link carries. No pill, no indicator bar.
@@ -48,6 +50,9 @@ interface NavbarContextProps {
   setOpen: (open: boolean) => void
   isMobile: boolean
   toggleNavbar: () => void
+  /** Whether a `NavbarMobile` is mounted — if not, `Navbar` draws its own bar. */
+  hasMobileBar: boolean
+  registerMobileBar: () => () => void
 }
 
 const NavbarContext = createContext<NavbarContextProps | null>(null)
@@ -94,14 +99,24 @@ const NavbarProvider = ({
 
   const isMobile = useIsMobile()
 
+  // A count rather than a flag: two NavbarMobile bars (one per placement) can
+  // mount and unmount independently.
+  const [mobileBars, setMobileBars] = useState(0)
+  const registerMobileBar = useCallback(() => {
+    setMobileBars((count) => count + 1)
+    return () => setMobileBars((count) => count - 1)
+  }, [])
+
   const contextValue = useMemo<NavbarContextProps>(
     () => ({
       open,
       setOpen,
       isMobile: isMobile ?? false,
       toggleNavbar,
+      hasMobileBar: mobileBars > 0,
+      registerMobileBar,
     }),
-    [open, setOpen, isMobile, toggleNavbar],
+    [open, setOpen, isMobile, toggleNavbar, mobileBars, registerMobileBar],
   )
 
   return (
@@ -148,7 +163,7 @@ const Navbar = ({
   ref,
   ...props
 }: NavbarProps) => {
-  const { isMobile, open, setOpen } = useNavbar()
+  const { isMobile, open, setOpen, hasMobileBar } = useNavbar()
   if (isMobile) {
     return (
       <>
@@ -159,15 +174,27 @@ const Navbar = ({
           data-navbar-sticky={isSticky}
           data-placement={placement ?? undefined}
         />
-        <Sheet isOpen={open} onOpenChange={setOpen} {...props}>
-          <SheetContent
-            side={side}
-            aria-label="Mobile Navbar"
-            className="[&>button]:hidden"
+        {/* Collapsed, a navbar is still a bar. Without a NavbarMobile of the
+            app's own there would be nothing on screen to open the drawer with,
+            so the bar draws the least it can: the toggle. */}
+        {!hasMobileBar && (
+          <MobileBar
+            data-navbar-fallback
+            className={twJoin(
+              intent === "default" && "border-b border-quebi-hairline",
+              intent === "float" &&
+                "mx-4 my-2 rounded-quebi-s border border-quebi-hairline bg-quebi-elevated shadow-quebi-float",
+            )}
           >
-            <SheetBody className="p-4 sm:p-6">{children}</SheetBody>
-          </SheetContent>
-        </Sheet>
+            <NavbarTrigger />
+          </MobileBar>
+        )}
+        {/* State decides, not a trigger slot: a `Sheet` (DialogTrigger) around
+            the content alone puts the content in its trigger slot — the
+            "PressResponder was rendered without a pressable child" warning. */}
+        <SheetContent isOpen={open} onOpenChange={setOpen} side={side} aria-label="Mobile Navbar">
+          <SheetBody className="p-4 sm:p-6">{children}</SheetBody>
+        </SheetContent>
       </>
     )
   }
@@ -272,7 +299,7 @@ const NavbarSeparator = ({ className, ...props }: React.ComponentProps<typeof Se
   return <Separator orientation="vertical" className={twMerge("h-5", className)} {...props} />
 }
 
-const NavbarMobile = ({ className, ref, ...props }: React.ComponentProps<"div">) => {
+const MobileBar = ({ className, ref, ...props }: React.ComponentProps<"div">) => {
   return (
     <div
       ref={ref}
@@ -291,7 +318,18 @@ const NavbarMobile = ({ className, ref, ...props }: React.ComponentProps<"div">)
   )
 }
 
-const NavbarInset = ({ className, ref, children, ...props }: React.ComponentProps<"div">) => {
+/**
+ * The bar shown below md in place of the collapsed Navbar — the place for the
+ * `NavbarTrigger` and the mark. Mounting one tells the Navbar not to draw its
+ * own fallback bar.
+ */
+const NavbarMobile = (props: React.ComponentProps<"div">) => {
+  const { registerMobileBar } = useNavbar()
+  useEffect(() => registerMobileBar(), [registerMobileBar])
+  return <MobileBar {...props} />
+}
+
+const NavbarInset =({ className, ref, children, ...props }: React.ComponentProps<"div">) => {
   return (
     <div
       ref={ref}
@@ -319,7 +357,7 @@ const NavbarTrigger = ({ className, onPress, ref, ...props }: NavbarTriggerProps
       intent="ghost"
       aria-label={props["aria-label"] || "Toggle Navbar"}
       size="sq-sm"
-      className={composeRenderProps(className, (resolved) => cn("-ms-2 lg:hidden", resolved))}
+      className={composeRenderProps(className, (resolved) => cn("-ms-2 md:hidden", resolved))}
       onPress={(event) => {
         onPress?.(event)
         toggleNavbar()
@@ -336,7 +374,12 @@ const NavbarLabel = ({ className, ...props }: React.ComponentProps<"span">) => {
   return (
     <span
       data-slot="navbar-label"
-      className={twJoin("col-start-2 row-start-1 truncate", className)}
+      // The item's type, so a label standing in a section on its own — a
+      // signed-in address — reads at the same size as the links beside it.
+      className={twJoin(
+        "col-start-2 row-start-1 truncate font-display text-quebi-link md:text-quebi-nav",
+        className,
+      )}
       {...props}
     />
   )

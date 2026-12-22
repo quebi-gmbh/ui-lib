@@ -11,6 +11,7 @@ import {
   ChartTooltipContent,
   EXTENDED_COLORS,
   getColorValue,
+  useChartValueFormatter,
 } from "@/components/chart"
 
 /**
@@ -57,7 +58,12 @@ function paintBranches(
   })
 }
 
-const readFill = (node: TreemapNode): string | undefined =>
+/** The default inset of nested data: one line of eyebrow type and its margin. */
+const BRANCH_BAND = 16
+/** Below this the band cannot hold the branch's name without the leaves covering it. */
+const MIN_BRANCH_BAND = 12
+
+const readFill =(node: TreemapNode): string | undefined =>
   typeof node.fill === "string" ? node.fill : undefined
 
 export interface TreemapProps<TValue extends ValueType, TName extends NameType>
@@ -87,7 +93,11 @@ export interface TreemapProps<TValue extends ValueType, TName extends NameType>
   aspectRatio?: number
   /** Gap between sibling rectangles, in px. */
   nodeGap?: number
-  /** Inset between a branch and the nodes inside it, in px. */
+  /**
+   * Inset between a branch and the nodes inside it, in px — the band the
+   * branch's name is drawn in. Defaults to 16 when `data` is nested and 0 when
+   * it is flat; under 12 a branch is drawn without its name.
+   */
   nodeInset?: number
   /** Show each leaf's value under its name, formatted with `valueFormatter`. */
   showValues?: boolean
@@ -109,15 +119,24 @@ export function Treemap<TValue extends ValueType, TName extends NameType>({
 
   aspectRatio = 4 / 3,
   nodeGap = 2,
-  nodeInset = 0,
+  nodeInset: nodeInsetProp,
   showValues = false,
 
-  valueFormatter = (value: number) => value.toString(),
+  valueFormatter: valueFormatterProp,
 
   content,
   chartProps,
   ...props
 }: TreemapProps<TValue, TName>) {
+  const defaultValueFormatter = useChartValueFormatter()
+  const valueFormatter = valueFormatterProp ?? defaultValueFormatter
+  // A branch's name is drawn in the band its inset leaves above its children.
+  // With no inset there is no band, and the leaves drawn after the branch cut
+  // the name in half — so nested data gets one by default, and a branch whose
+  // band is too thin for a line of type goes unlabelled rather than overdrawn.
+  const nested = data.some((node) => Boolean(node.children?.length))
+  const nodeInset = nodeInsetProp ?? (nested ? BRANCH_BAND : 0)
+  const fitsBranchName = nodeInset >= MIN_BRANCH_BAND
   const overrides = useMemo(() => {
     const entries: Record<string, string | undefined> = {}
     for (const [key, value] of Object.entries(config)) {
@@ -149,7 +168,7 @@ export function Treemap<TValue extends ValueType, TName extends NameType>({
         return <g />
       }
 
-      const fitsName = width > 46 && height > 22
+      const fitsName = width > 46 && height > 22 && (!isBranch || fitsBranchName)
       const fitsValue = showValues && !isBranch && width > 46 && height > 40
 
       return (
@@ -159,7 +178,7 @@ export function Treemap<TValue extends ValueType, TName extends NameType>({
             y={y}
             width={width}
             height={height}
-                        fill={color}
+            fill={color}
             fillOpacity={isBranch ? 0 : 0.5}
             // A leaf is separated from its neighbours by the chart surface
             // showing through; a branch is outlined in its own ink. Both are
@@ -172,7 +191,7 @@ export function Treemap<TValue extends ValueType, TName extends NameType>({
           {fitsName && (
             <text
               x={x + 8}
-              y={y + (isBranch ? 16 : fitsValue ? height / 2 - 2 : height / 2 + 4)}
+              y={y + (isBranch ? nodeInset - 4 : fitsValue ? height / 2 - 2 : height / 2 + 4)}
               className={
                 isBranch
                   ? "quebi-eyebrow fill-current"
@@ -194,7 +213,7 @@ export function Treemap<TValue extends ValueType, TName extends NameType>({
         </g>
       )
     },
-    [colors, showValues, valueFormatter],
+    [colors, showValues, valueFormatter, nodeInset, fitsBranchName],
   )
 
   return (
@@ -214,7 +233,12 @@ export function Treemap<TValue extends ValueType, TName extends NameType>({
           <ChartTooltip
             content={
               typeof tooltip === "boolean" ? (
-                <ChartTooltipContent hideLabel labelSeparator={false} nameKey={nameKey} />
+                <ChartTooltipContent
+                  hideLabel
+                  labelSeparator={false}
+                  nameKey={nameKey}
+                  valueFormatter={valueFormatter}
+                />
               ) : (
                 tooltip
               )

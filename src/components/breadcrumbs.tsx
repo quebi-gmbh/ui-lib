@@ -72,7 +72,11 @@ const BreadcrumbsItem = ({
                 ? "cursor-default text-quebi-fg hover:no-underline"
                 : "text-quebi-fg-muted hover:text-quebi-fg hover:*:data-[slot=icon]:text-quebi-fg",
             )}
-            href={href}
+            // The key is left off rather than set to `undefined`: react-aria reads
+            // `'href' in props`, and an `href` holding `undefined` reaches React
+            // as `href=""` — the current crumb, which has no address, warned on
+            // every render.
+            {...(href === undefined ? {} : { href })}
             {...props}
           />
           {!isCurrent && separator !== false && <Separator separator={separatorValue} />}

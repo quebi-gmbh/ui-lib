@@ -14,7 +14,6 @@ export const indexListExamples: ComponentExample[] = [
     title: "Selected work",
     description:
       "A display-s heading and an eyebrow count above it. Every row is a link: it shifts right and lifts on hover.",
-    frame: "none",
     render: () => (
       <div className="w-full">
         <div className="mb-5 flex items-end justify-between gap-4">
@@ -28,7 +27,6 @@ export const indexListExamples: ComponentExample[] = [
   {
     title: "Static rows",
     description: "Without an href a row is plain text and does not move on hover.",
-    frame: "none",
     render: () => (
       <IndexList
         className="w-full"
@@ -43,7 +41,6 @@ export const indexListExamples: ComponentExample[] = [
   {
     title: "Custom numbers",
     description: "`number` replaces the zero-padded position — a year, an issue, a letter.",
-    frame: "none",
     render: () => (
       <IndexList
         className="w-full"

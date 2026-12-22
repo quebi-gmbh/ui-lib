@@ -1,4 +1,4 @@
-import { useRef, useState } from "react"
+import { useLayoutEffect, useRef, useState } from "react"
 import { DayScheduleMinimap } from "@/components/day-schedule-minimap"
 import { DaySchedule, formatDayTime, type DaySpan } from "@/components/day-schedule"
 import type { ComponentExample } from "./types"
@@ -24,8 +24,8 @@ const BesideASchedule = () => {
 
   return (
     <div className="w-full max-w-md">
-      <div className="mb-5 flex items-baseline justify-between">
-        <div className="font-medium text-quebi-fg tracking-tight">wed 20 aug</div>
+      <div className="mb-5 flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
+        <div className="whitespace-nowrap font-medium text-quebi-fg tracking-tight">wed 20 aug</div>
         <span className="text-quebi-caption text-quebi-fg-subtle">3× zoom — drag the map to scroll</span>
       </div>
       <DaySchedule
@@ -65,6 +65,16 @@ const BusyDay = () => (
 const WiredByHand = () => {
   const viewportRef = useRef<HTMLDivElement>(null)
   const scale = 3
+
+  // The scroller is yours, so where it opens is yours too: DaySchedule's
+  // `startMinute` does this for its own viewport, and a hand-built one at
+  // scrollTop 0 opens on an empty midnight. Before paint, so it never shows
+  // midnight first: the hour before the first span lands at the top.
+  useLayoutEffect(() => {
+    const viewport = viewportRef.current
+    if (!viewport) return
+    viewport.scrollTop = ((WORKDAY[0].start - 60) / 1440) * viewport.scrollHeight
+  }, [])
 
   return (
     <div className="w-full max-w-md">

@@ -37,6 +37,7 @@ export const colorFieldExamples: ComponentExample[] = [
   },
   {
     title: "Disabled",
+    description: "isDisabled dims the field and its swatch and takes the input out of the tab order.",
     render: () => (
       <ColorField isDisabled defaultValue="#64748B" className="max-w-xs">
         <Label>Color</Label>

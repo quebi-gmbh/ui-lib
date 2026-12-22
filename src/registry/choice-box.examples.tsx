@@ -75,18 +75,19 @@ export const choiceBoxExamples: ComponentExample[] = [
   },
   {
     title: "Disabled & readonly",
-    description: "Disable individual cards, or make the whole group read-only.",
+    description:
+      "disabledKeys fades a card that cannot be chosen. isReadOnly keeps the whole group as it is: the selected card still shows, and nothing can change it.",
     render: () => (
-      <ChoiceBox
-        aria-label="Region"
-        isReadOnly
-        defaultSelectedKeys={["eu"]}
-        disabledKeys={["us"]}
-        className="w-full max-w-sm"
-      >
-        <ChoiceBoxItem id="eu" label="Europe" description="Frankfurt (eu-central-1)." />
-        <ChoiceBoxItem id="us" label="United States" description="Currently unavailable." />
-      </ChoiceBox>
+      <div className="flex w-full max-w-sm flex-col gap-6">
+        <ChoiceBox aria-label="Region" defaultSelectedKeys={["eu"]} disabledKeys={["us"]}>
+          <ChoiceBoxItem id="eu" label="Europe" description="Frankfurt (eu-central-1)." />
+          <ChoiceBoxItem id="us" label="United States" description="Currently unavailable." />
+        </ChoiceBox>
+        <ChoiceBox aria-label="Region, read-only" isReadOnly defaultSelectedKeys={["eu"]}>
+          <ChoiceBoxItem id="eu" label="Europe" description="Frankfurt (eu-central-1)." />
+          <ChoiceBoxItem id="us" label="United States" description="Virginia (us-east-1)." />
+        </ChoiceBox>
+      </div>
     ),
   },
   {

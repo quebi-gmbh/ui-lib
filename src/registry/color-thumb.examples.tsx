@@ -9,7 +9,7 @@ export const colorThumbExamples: ComponentExample[] = [
       "A ColorThumb only means anything inside a color picker, and the reason to reach for it directly is ColorArea's `children`: the area renders `{children ?? <ColorThumb />}`, so a thumb you pass replaces its default rather than joining it. On the left the area draws that default; on the right the same component is larger, square-cornered and ringed in the focus ink. Both grow and take the focus ring when you tab to them.",
     render: () => (
       <div className="flex flex-wrap items-start gap-6">
-        <div className="flex flex-col gap-2">
+        <div className="flex flex-col gap-4">
           <span className="quebi-eyebrow text-quebi-fg-subtle">The area's default</span>
           <ColorArea
             defaultValue="hsb(220, 100%, 100%)"
@@ -19,7 +19,7 @@ export const colorThumbExamples: ComponentExample[] = [
             className="size-40"
           />
         </div>
-        <div className="flex flex-col gap-2">
+        <div className="flex flex-col gap-4">
           <span className="quebi-eyebrow text-quebi-fg-subtle">A thumb you pass</span>
           <ColorArea
             defaultValue="hsb(220, 100%, 100%)"

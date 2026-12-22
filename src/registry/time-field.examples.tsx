@@ -73,11 +73,13 @@ export const timeFieldExamples: ComponentExample[] = [
   },
   {
     title: "Controlled",
+    description:
+      "value and onChange hold the time in your state, and the hint reads it back through FormattedDate. shouldForceLeadingZeros pads the hour segment to match: en-DE's segments would draw 8:00, its formatted time is 08:00.",
     render: () => {
       const ControlledExample = () => {
         const [value, setValue] = useState<TimeValue | null>(new Time(8, 0))
         return (
-          <TimeField value={value} onChange={setValue}>
+          <TimeField value={value} onChange={setValue} shouldForceLeadingZeros>
             <Label>Wake-up time</Label>
             <TimeInput />
             <Description>

@@ -78,9 +78,19 @@ function AgentStatusBar() {
   return (
     <div className="flex w-full max-w-md flex-col gap-3">
       <div className="flex items-center gap-3 border border-quebi-hairline px-3 py-2">
-        <span className="min-w-0 flex-1 truncate text-sm text-quebi-fg">
-          {isRunning ? "Running Bash — bun run test" : "Idle"}
-        </span>
+        {/* The command is what the reader is looking for, so it is the part
+            that gets the room: the tool's name is a short fixed prefix, and
+            "Running" is what the pulse beside it already says; at phone width
+            the tool's name gives way too. A single
+            "Running Bash — bun run test" string truncated the command first. */}
+        {isRunning ? (
+          <span className="flex min-w-0 flex-1 items-baseline gap-2 text-sm">
+            <span className="shrink-0 text-quebi-fg-muted max-sm:hidden">Bash</span>
+            <span className="min-w-0 truncate font-mono text-quebi-fg">bun run test</span>
+          </span>
+        ) : (
+          <span className="min-w-0 flex-1 truncate text-sm text-quebi-fg-muted">Idle</span>
+        )}
         <ActivityPulse
           samples={samples}
           isActive={isRunning}
@@ -172,11 +182,12 @@ function SizesAndDirection() {
 
   return (
     <div className="flex flex-col gap-3 text-quebi-fg">
-      <div className="flex items-center gap-4">
-        <ActivityPulse samples={samples} size="sm" />
-        <ActivityPulse samples={samples} size="md" />
-        <ActivityPulse samples={samples} size="lg" />
-      </div>
+      {(["sm", "md", "lg"] as const).map((size) => (
+        <div key={size} className="flex items-center gap-3">
+          <span className="w-12 text-xs text-quebi-fg-subtle">{size}</span>
+          <ActivityPulse samples={samples} size={size} />
+        </div>
+      ))}
       <div className="flex items-center gap-3">
         <span className="w-12 text-xs text-quebi-fg-subtle">rtl</span>
         <ActivityPulse samples={samples} direction="rtl" />
