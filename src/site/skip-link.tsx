@@ -4,6 +4,14 @@ import { Link } from "@/components/link"
 export const MAIN_ID = "content"
 
 /**
+ * Marks the page's own content inside `<main>` when `<main>` also holds a
+ * section sidebar (components, rules): focus goes there, so the next Tab is the
+ * page and not the sidebar's search field and its 180 links. The element needs
+ * `tabIndex={-1}`.
+ */
+export const SKIP_TARGET = { "data-skip-target": "" } as const
+
+/**
  * "Skip to content": the first focusable element on every page.
  *
  * Without it a keyboard reader tabs through the logo, the header links, the
@@ -31,9 +39,10 @@ export function SkipLink() {
         }
         const main = document.getElementById(MAIN_ID)
         if (!main) return
+        const target = main.querySelector<HTMLElement>("[data-skip-target]") ?? main
         event.preventDefault()
-        main.focus({ preventScroll: true })
-        main.scrollIntoView?.({ block: "start" })
+        target.focus({ preventScroll: true })
+        target.scrollIntoView?.({ block: "start" })
       }}
       className="sr-only bg-quebi-bg px-4 py-2 font-display text-quebi-nav no-underline focus:not-sr-only focus:fixed focus:start-4 focus:top-3 focus:z-60 focus:border focus:border-quebi-hairline"
     >

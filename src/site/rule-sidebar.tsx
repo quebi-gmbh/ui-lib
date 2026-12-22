@@ -48,7 +48,7 @@ export function RuleSidebar({ onNavigate }: { onNavigate?: () => void }) {
           `space-y-*` on the surface spaced that one child and nothing else —
           the first heading had the surface's `mt-6` above it and every later
           one sat on the last link of the group before. */}
-      <ScrollSurface element="nav" className="mt-6 flex-1 pb-6">
+      <ScrollSurface element="nav" className="mt-7 flex-1 pb-6">
         <div className="flex flex-col gap-7">
           {groups.map(({ group, rules }) => (
             <div key={group.id}>

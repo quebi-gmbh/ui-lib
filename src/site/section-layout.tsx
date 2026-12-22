@@ -3,6 +3,7 @@ import { Outlet } from "react-router"
 import { Menu, X } from "lucide-react"
 import { Button } from "@/components/button"
 import { cn } from "@/lib/utils"
+import { SKIP_TARGET } from "@/site/skip-link"
 
 /**
  * The layout the two catalog sections share: a section sidebar beside the
@@ -69,7 +70,8 @@ export function SectionLayout({
           {sidebar(() => setMobileOpen(false))}
         </aside>
 
-        <div className="min-w-0">
+        {/* The skip link's target: past the sidebar, not just the header. */}
+        <div {...SKIP_TARGET} tabIndex={-1} className="min-w-0 outline-hidden">
           <Outlet />
         </div>
       </div>

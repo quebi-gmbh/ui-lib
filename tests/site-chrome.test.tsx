@@ -13,6 +13,7 @@ import userEvent from "@testing-library/user-event"
 // A rendering fixture, not app code: routes are mounted under the router's
 // memory adapter rather than the framework's runtime.
 import { createMemoryRouter, RouterProvider, useLoaderData, useLocation } from "react-router"
+import { Button } from "../src/components/button"
 import { getComponent } from "../src/registry"
 import { metaRegistry } from "../src/registry/meta"
 import { filterComponents, groupSearchResults } from "../src/registry/grouping"
@@ -63,6 +64,41 @@ describe("skip link", () => {
     const main = screen.getByRole("main")
     expect(main.id).toBe("content")
     expect(document.activeElement).toBe(main)
+  })
+
+  test("skips the section sidebar too, so the next Tab is in the page", async () => {
+    const router = createMemoryRouter(
+      [
+        {
+          path: "/",
+          Component: App,
+          children: [
+            {
+              path: "components",
+              element: (
+                <SectionLayout
+                  label="components"
+                  sidebar={(close) => <ComponentSidebar onNavigate={close} />}
+                />
+              ),
+              children: [{ index: true, element: <Button>first in page</Button> }],
+            },
+          ],
+        },
+      ],
+      { initialEntries: ["/components"] },
+    )
+    render(<RouterProvider router={router} />)
+    await settle()
+
+    await user.tab()
+    await user.click(screen.getByRole("link", { name: "Skip to content" }))
+    const target = document.activeElement as HTMLElement
+    expect(target.hasAttribute("data-skip-target")).toBe(true)
+    expect(target.closest("aside")).toBeNull()
+
+    await user.tab()
+    expect(document.activeElement).toBe(screen.getByRole("button", { name: "first in page" }))
   })
 })
 
