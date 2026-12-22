@@ -30,7 +30,7 @@ import {
   FilterPanel,
   type FilterPanelProps,
 } from "@/components/filter-bar"
-import { FormattedNumber } from "@/components/formatted-number"
+import { useFormatNumber } from "@/components/formatted-number"
 import { Menu, MenuContent, MenuItem, MenuTrigger } from "@/components/menu"
 import {
   Pagination,
@@ -62,6 +62,7 @@ import {
   pageRange,
   selectionCount,
 } from "@/lib/data-table"
+import { useUiMessages } from "@/lib/messages"
 import { cn } from "@/lib/utils"
 
 /**
@@ -342,9 +343,10 @@ export function TableSearch({
   onChange,
   debounce = 250,
   label,
-  placeholder = "Search…",
+  placeholder,
   className,
 }: TableSearchProps) {
+  const messages = useUiMessages("table")
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null)
   const { token, markPushed } = useExternalReset(value)
   const [form, fields] = useForm<{ q: string }>({
@@ -373,8 +375,8 @@ export function TableSearch({
       <ConformSearchField
         field={fields.q}
         label={label}
-        aria-label={label ?? "Search"}
-        placeholder={placeholder}
+        aria-label={label ?? messages.search}
+        placeholder={placeholder ?? messages.searchPlaceholder}
         size={CHROME_SIZE}
         onChange={push}
       />
@@ -394,6 +396,7 @@ export function TableColumnChooser({
   onChange,
   onReset,
 }: TableColumnChooserProps) {
+  const messages = useUiMessages("table")
   const visible = columns.filter((c) => c.isVisible).map((c) => c.id)
   const { token, markPushed } = useExternalReset(visible.join(","))
   const [form, fields] = useForm<{ columns: string[] }>({
@@ -408,15 +411,15 @@ export function TableColumnChooser({
 
   return (
     <Popover>
-      <PopoverTrigger intent="outline" size={CHROME_SIZE} aria-label="Choose columns">
+      <PopoverTrigger intent="outline" size={CHROME_SIZE} aria-label={messages.chooseColumns}>
         <Columns3 data-slot="icon" aria-hidden="true" />
-        Columns
+        {messages.columns}
       </PopoverTrigger>
       <PopoverContent className="w-56 p-3">
         <ChromeForm id={form.id} onSubmit={form.onSubmit}>
           <ConformCheckboxGroup
             field={fields.columns}
-            aria-label="Visible columns"
+            aria-label={messages.visibleColumns}
             onChange={(next) => {
               // The list this toggle is about to produce, so the effect above
               // recognises it as ours and leaves the popover's focus alone.
@@ -442,7 +445,7 @@ export function TableColumnChooser({
         {onReset && (
           <Button intent="ghost" size="xs" className="mt-3 w-full" onPress={onReset}>
             <RotateCcw data-slot="icon" aria-hidden="true" />
-            Reset to defaults
+            {messages.resetColumns}
           </Button>
         )}
       </PopoverContent>
@@ -465,23 +468,28 @@ export interface TableDensityToggleProps {
  * button of the standard height instead of a group whose own padding and
  * border made it 6px taller than everything beside it.
  */
-const densityOptions: { id: DataTableDensity; label: string; Icon: typeof Rows3 }[] = [
-  { id: "compact", label: "Compact", Icon: AlignJustify },
-  { id: "normal", label: "Normal", Icon: Rows3 },
-  { id: "comfortable", label: "Comfortable", Icon: Rows2 },
-]
+const densityOptions = [
+  { id: "compact", label: "densityCompact", Icon: AlignJustify },
+  { id: "normal", label: "densityNormal", Icon: Rows3 },
+  { id: "comfortable", label: "densityComfortable", Icon: Rows2 },
+] as const satisfies {
+  id: DataTableDensity
+  label: "densityCompact" | "densityNormal" | "densityComfortable"
+  Icon: typeof Rows3
+}[]
 
 export function TableDensityToggle({ value, onChange }: TableDensityToggleProps) {
+  const messages = useUiMessages("table")
   const current = densityOptions.find((option) => option.id === value) ?? densityOptions[1]
   const CurrentIcon = current.Icon
   return (
     <Menu>
       <MenuTrigger
-        aria-label={`Density: ${current.label}`}
+        aria-label={messages.densityValue({ density: messages[current.label] })}
         className={buttonStyles({ intent: "outline", size: CHROME_SIZE })}
       >
         <CurrentIcon data-slot="icon" aria-hidden="true" />
-        Density
+        {messages.density}
       </MenuTrigger>
       <MenuContent
         placement="bottom end"
@@ -497,7 +505,7 @@ export function TableDensityToggle({ value, onChange }: TableDensityToggleProps)
         {densityOptions.map(({ id, label, Icon }) => (
           <MenuItem key={id} id={id}>
             <Icon data-slot="icon" aria-hidden="true" />
-            {label}
+            {messages[label]}
           </MenuItem>
         ))}
       </MenuContent>
@@ -609,6 +617,8 @@ export function TablePager({
   mode = "offset",
   className,
 }: TablePagerProps) {
+  const messages = useUiMessages("table")
+  const formatNumber = useFormatNumber()
   const range = pageRange(page, pageSize, rowsOnPage, total, hasMore)
   const pageCount = range.pageCount
   // The size in use is always one of the offered sizes. `defaultPageSize={8}`
@@ -641,25 +651,16 @@ export function TablePager({
             the numbers below say which page you are on, and this says what is
             on it — to a reader who cannot see either move. */}
         <PaginationInfo className="text-quebi-caption text-quebi-fg-subtle tabular-nums" aria-live="polite">
-          {rowsOnPage === 0 ? (
-            "No rows"
-          ) : (
-            <>
-              Showing <FormattedNumber value={range.from} />–
-              <FormattedNumber value={range.to} />
-              {range.total != null ? (
-                <>
-                  {" of "}
-                  <FormattedNumber value={range.total} />
-                </>
-              ) : (
+          {rowsOnPage === 0
+            ? messages.noRows
+            : messages.showing({
+                from: formatNumber(range.from),
+                to: formatNumber(range.to),
                 // A COUNT(*) over a filtered query is often the slowest part of
                 // the page. Saying "of many" is the honest alternative to
                 // inventing a total nobody asked the database for.
-                " of many"
-              )}
-            </>
-          )}
+                total: range.total == null ? undefined : formatNumber(range.total),
+              })}
         </PaginationInfo>
 
         <Pagination size={CHROME_SIZE}>
@@ -711,14 +712,14 @@ export function TablePager({
           <ChromeForm id={sizeForm.id} onSubmit={sizeForm.onSubmit}>
             <ConformSelect
               field={sizeFields.size}
-              aria-label="Rows per page"
+              aria-label={messages.rowsPerPage}
               className="w-32"
               size={CHROME_SIZE}
               onSelectionChange={(key) => onPageSizeChange(Number(key))}
             >
               {sizes.map((size) => (
                 <SelectItem key={size} id={String(size)}>
-                  {size} / page
+                  {messages.perPage({ size: formatNumber(size) })}
                 </SelectItem>
               ))}
             </ConformSelect>
@@ -770,6 +771,8 @@ export function TableBulkBar({
   onClear,
   children,
 }: TableBulkBarProps) {
+  const messages = useUiMessages("table")
+  const formatNumber = useFormatNumber()
   const { count, isAll } = selectionCount(selection, total)
   if (!isAll && count === 0) return null
   const offerAllMatching =
@@ -779,26 +782,25 @@ export function TableBulkBar({
     // The selected ground, like the rows it counts: a selection is state.
     <div className="flex flex-wrap items-center gap-2 bg-quebi-selected px-3 py-2 print:hidden">
       <p className="font-medium text-quebi-on-selected text-quebi-body-s" aria-live="polite">
-        {count == null ? (
-          "Every row matching your filters is selected"
-        ) : (
-          <>
-            <FormattedNumber value={count} />
-            {count === 1 ? " row" : " rows"} selected
-            {isAll && " (all matching)"}
-          </>
-        )}
+        {count == null
+          ? messages.allMatchingSelected
+          : messages.rowsSelected({
+              count,
+              countText: formatNumber(count),
+              isAllMatching: isAll,
+            })}
       </p>
       {offerAllMatching && (
         <Button intent="ghost" size="xs" onPress={onSelectAllMatching}>
-          Select all
-          {total != null ? ` ${total}` : ""} matching
+          {messages.selectAllMatching({
+            total: total == null ? undefined : formatNumber(total),
+          })}
         </Button>
       )}
       <div className="ms-auto flex items-center gap-1.5">
         {children}
         <Button intent="ghost" size="xs" onPress={onClear}>
-          Clear selection
+          {messages.clearSelection}
         </Button>
       </div>
     </div>
@@ -839,7 +841,7 @@ export interface TableRowEditorProps {
   onCancel: () => void
   isSaving?: boolean
   title?: string
-  /** "Save" by default. A bulk edit says what it is about to do instead. */
+  /** `table.save` by default. A bulk edit says what it is about to do instead. */
   submitLabel?: string
 }
 
@@ -892,8 +894,9 @@ export function TableRowEditor({
   onCancel,
   isSaving,
   title,
-  submitLabel = "Save",
+  submitLabel,
 }: TableRowEditorProps) {
+  const messages = useUiMessages("table")
   // Conform's defaults are form values, which are strings; the schema is what
   // turns them back into numbers, dates and booleans on the way out.
   const defaults = useMemo(() => toFormValues(defaultValue), [defaultValue])
@@ -921,10 +924,10 @@ export function TableRowEditor({
       </div>
       <div className="flex items-center gap-2">
         <Button type="submit" intent="primary" size="xs" isPending={isSaving}>
-          {submitLabel}
+          {submitLabel ?? messages.save}
         </Button>
         <Button intent="ghost" size="xs" onPress={onCancel}>
-          Cancel
+          {messages.cancel}
         </Button>
       </div>
     </ChromeForm>
@@ -1040,6 +1043,7 @@ export function TableCellEditor({
   onCancel,
   isSaving,
 }: TableCellEditorProps) {
+  const messages = useUiMessages("table")
   const defaults = useMemo(() => {
     const values = toFormValues(defaultValue)
     // Typing starts the edit *with that character*, which is what a spreadsheet
@@ -1246,7 +1250,7 @@ export function TableCellEditor({
         {isSaving && (
           <span className="pointer-events-none absolute end-1.5 top-1.5 text-quebi-fg-subtle">
             <Loader2 aria-hidden="true" className="size-3.5 animate-spin" />
-            <span className="sr-only">Saving…</span>
+            <span className="sr-only">{messages.saving}</span>
           </span>
         )}
       </div>
@@ -1385,6 +1389,8 @@ export function TableUnsavedBar({
   isSaving,
   className,
 }: TableUnsavedBarProps) {
+  const messages = useUiMessages("table")
+  const formatNumber = useFormatNumber()
   if (count === 0) return null
   return (
     <div
@@ -1394,15 +1400,14 @@ export function TableUnsavedBar({
       )}
     >
       <p className="font-medium text-quebi-fg text-quebi-body-s" aria-live="polite">
-        <FormattedNumber value={count} />
-        {count === 1 ? " unsaved change" : " unsaved changes"}
+        {messages.unsavedChanges({ count, countText: formatNumber(count) })}
       </p>
       <div className="ms-auto flex items-center gap-1.5">
         <Button intent="primary" size="xs" isPending={isSaving} onPress={onSave}>
-          Save
+          {messages.save}
         </Button>
         <Button intent="ghost" size="xs" onPress={onDiscard}>
-          Discard
+          {messages.discard}
         </Button>
       </div>
     </div>

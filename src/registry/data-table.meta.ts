@@ -22,4 +22,5 @@ export const dataTableMeta: ComponentMeta = {
     "tanstack",
     "interactive",
   ],
+  messages: ["table", "filter", "pagination"],
 }

@@ -9,6 +9,7 @@ import {
   DescriptionTerm,
 } from "@/components/description-list"
 import { metaRegistry } from "@/registry/meta"
+import { messageDocs } from "@/registry/messages-docs"
 import { loadExamples } from "@/registry/examples-lazy"
 import { loadSource } from "@/registry/sources-lazy"
 import { CodeBlock } from "@/site/code-block"
@@ -76,6 +77,7 @@ function componentContents(
       items.push({ id: headingId("instead", example.title), title: example.title, level: 3 })
     }
   }
+  if (component.messages?.length) items.push({ id: "messages", title: "messages" })
   items.push({ id: "source", title: "source" })
   return items
 }
@@ -370,6 +372,46 @@ function AlternativeTable({ usage }: { usage: ComponentUsage }) {
   )
 }
 
+/**
+ * The texts the component draws, by key, with their English — so an app
+ * translating the library knows what there is to translate without reading the
+ * source. Plain data from the catalogue, so part of the frame.
+ */
+function MessageKeys({ namespaces }: { namespaces: NonNullable<ComponentMeta["messages"]> }) {
+  const rows = messageDocs(namespaces)
+  return (
+    <section className="mt-quebi-10">
+      <div className="flex items-end justify-between gap-4">
+        <h2 id="messages" className={cn(ANCHOR, "font-display text-quebi-display-s text-quebi-fg")}>
+          messages
+        </h2>
+        <span className="quebi-eyebrow">{rows.length} keys</span>
+      </div>
+      <p className="mt-3 max-w-[60ch] text-quebi-body-s text-quebi-fg-muted">
+        Every text this component draws comes from <Code>UiMessages</Code> in{" "}
+        <Code>@/lib/messages</Code>. Set them once at the root with{" "}
+        <Code>{"<UiMessagesProvider messages={…}>"}</Code> — any subset, the rest stay English. A key
+        with arguments is a function: it gets them and returns the sentence, so word order and
+        plurals are yours. Counts arrive as <Code>count</Code> and as <Code>countText</Code>, already
+        formatted for the locale.
+      </p>
+      <DescriptionList className="mt-5 max-w-quebi-content">
+        {rows.map((row) => (
+          <Fragment key={row.key}>
+            <DescriptionTerm>
+              <Code>
+                {row.key}
+                {row.args ? `({ ${row.args.join(", ")} })` : ""}
+              </Code>
+            </DescriptionTerm>
+            <DescriptionDetails>{row.english}</DescriptionDetails>
+          </Fragment>
+        ))}
+      </DescriptionList>
+    </section>
+  )
+}
+
 export default function ComponentDetail({ loaderData }: Route.ComponentProps) {
   const { slug } = useParams()
   const component = slug ? metaRegistry.find((c) => c.slug === slug) : undefined
@@ -447,6 +489,8 @@ export default function ComponentDetail({ loaderData }: Route.ComponentProps) {
           </div>
         </section>
       )}
+
+      {component.messages?.length ? <MessageKeys namespaces={component.messages} /> : null}
 
       <section className="mt-quebi-10">
         <div className="flex items-end justify-between gap-4">

@@ -17,4 +17,5 @@ export const tableShellMeta: ComponentMeta = {
     "tanstack",
     "interactive",
   ],
+  messages: ["table"],
 }

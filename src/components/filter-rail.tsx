@@ -8,12 +8,13 @@ import { Checkbox, CheckboxGroup } from "@/components/checkbox"
 import { DateField, DateInput } from "@/components/date-field"
 import { FieldError, Label } from "@/components/field"
 import { describeFilter, FilterChips } from "@/components/filter-bar"
-import { FormattedNumber } from "@/components/formatted-number"
+import { FormattedNumber, useFormatNumber } from "@/components/formatted-number"
 import { NumberField, NumberInput } from "@/components/number-field"
 import { Radio, RadioGroup } from "@/components/radio"
 import { SearchField, SearchInput } from "@/components/search-field"
 import { Slider, SliderFill, SliderOutput, SliderThumb, SliderTrack } from "@/components/slider"
 import { type FilterField, type FilterValues, isFilterSet } from "@/lib/data-table"
+import { useUiMessages } from "@/lib/messages"
 import { cn } from "@/lib/utils"
 
 /**
@@ -231,6 +232,8 @@ function EnumFacet({
   optionLimit: number
   labelledBy: string
 }) {
+  const messages = useUiMessages("filter")
+  const formatNumber = useFormatNumber()
   const [isExpanded, setExpanded] = useState(false)
   const options = field.options ?? []
   const selected = Array.isArray(value) ? (value as unknown[]).map(String) : []
@@ -245,7 +248,7 @@ function EnumFacet({
   const hidden = options.length - shown.length
 
   if (options.length === 0) {
-    return <p className="py-1 text-quebi-body-s text-quebi-fg-subtle">No values</p>
+    return <p className="py-1 text-quebi-body-s text-quebi-fg-subtle">{messages.noValues}</p>
   }
 
   return (
@@ -283,13 +286,9 @@ function EnumFacet({
           className="-ms-2 self-start"
           onPress={() => setExpanded((open) => !open)}
         >
-          {isExpanded ? (
-            "Show fewer"
-          ) : (
-            <>
-              Show <FormattedNumber value={hidden} /> more
-            </>
-          )}
+          {isExpanded
+            ? messages.showFewer
+            : messages.showMore({ count: hidden, countText: formatNumber(hidden) })}
         </Button>
       )}
     </>
@@ -321,6 +320,7 @@ function NumberFacet({
   onChange: (value: unknown) => void
   labelledBy: string
 }) {
+  const messages = useUiMessages("filter")
   const [drag, setDrag] = useState<[number, number] | null>(null)
   const [low, high] = asRange(value)
 
@@ -340,11 +340,11 @@ function NumberFacet({
         {([0, 1] as const).map((side) => (
           <NumberField
             key={side}
-            aria-label={`${field.label} ${side === 0 ? "from" : "to"}`}
+            aria-label={(side === 0 ? messages.rangeFrom : messages.rangeTo)({ field: field.label })}
             value={bound(side) == null ? Number.NaN : Number(bound(side))}
             onChange={(next) => commit(side, next)}
           >
-            <Label>{side === 0 ? "From" : "To"}</Label>
+            <Label>{side === 0 ? messages.from : messages.to}</Label>
             <NumberInput hideStepper size="xs" />
           </NumberField>
         ))}
@@ -392,8 +392,8 @@ function NumberFacet({
       <div className="px-3.5">
         <SliderTrack>
           <SliderFill />
-          <SliderThumb index={0} aria-label={`${field.label} from`} />
-          <SliderThumb index={1} aria-label={`${field.label} to`} />
+          <SliderThumb index={0} aria-label={messages.rangeFrom({ field: field.label })} />
+          <SliderThumb index={1} aria-label={messages.rangeTo({ field: field.label })} />
         </SliderTrack>
       </div>
       {/* The bounds are written out rather than left to react-aria's own thumb
@@ -434,6 +434,7 @@ function DateFacet({
   value: unknown
   onChange: (value: unknown) => void
 }) {
+  const messages = useUiMessages("filter")
   const [from, to] = asRange(value)
   const applied: [string, string] = [from == null ? "" : String(from), to == null ? "" : String(to)]
   const base = `${applied[0]}|${applied[1]}`
@@ -457,16 +458,16 @@ function DateFacet({
         <DateField
           key={side}
           className="w-full"
-          aria-label={`${field.label} ${side === 0 ? "from" : "to"}`}
+          aria-label={(side === 0 ? messages.rangeFrom : messages.rangeTo)({ field: field.label })}
           value={toCalendarDate(current[side]) ?? null}
           onChange={(date) => edit(side, date ? date.toString() : "")}
           isInvalid={isInverted}
         >
-          <Label>{side === 0 ? "From" : "To"}</Label>
+          <Label>{side === 0 ? messages.from : messages.to}</Label>
           <DateInput size="xs" />
         </DateField>
       ))}
-      {isInverted && <FieldError>The end date must not be before the start date</FieldError>}
+      {isInverted && <FieldError>{messages.invertedDateRange}</FieldError>}
     </div>
   )
 }
@@ -489,6 +490,7 @@ function BooleanFacet({
   onChange: (value: unknown) => void
   labelledBy: string
 }) {
+  const messages = useUiMessages("filter")
   const current = value === "true" || value === "false" ? String(value) : "any"
   return (
     <RadioGroup
@@ -497,9 +499,9 @@ function BooleanFacet({
       onChange={(next) => onChange(next === "any" ? undefined : next)}
       className="flex-row flex-wrap gap-x-4 gap-y-2"
     >
-      <Radio value="any">Any</Radio>
-      <Radio value="true">Yes</Radio>
-      <Radio value="false">No</Radio>
+      <Radio value="any">{messages.any}</Radio>
+      <Radio value="true">{messages.yes}</Radio>
+      <Radio value="false">{messages.no}</Radio>
     </RadioGroup>
   )
 }
@@ -552,9 +554,11 @@ export function FilterRail({
   onChange,
   optionLimit = 8,
   children,
-  "aria-label": ariaLabel = "Filters",
+  "aria-label": ariaLabelProp,
   className,
 }: FilterRailProps) {
+  const messages = useUiMessages("filter")
+  const ariaLabel = ariaLabelProp ?? messages.filters
   const groupId = useId()
   const active = fields.filter((field) => isFilterSet(values[field.id]))
 
@@ -599,7 +603,7 @@ export function FilterRail({
         {active.length > 0 && (
           <Button intent="outline" size="xs" onPress={() => onChange({})}>
             <RotateCcw data-slot="icon" aria-hidden="true" />
-            Clear all
+            {messages.clearAll}
           </Button>
         )}
       </div>
@@ -631,7 +635,7 @@ export function FilterRail({
                     className="-me-2"
                     onPress={() => onChange(without(field.id))}
                   >
-                    Clear
+                    {messages.clear}
                   </Button>
                 )}
               </div>
@@ -673,7 +677,7 @@ export function FilterRail({
                   value={typeof values[field.id] === "string" ? (values[field.id] as string) : ""}
                   onChange={(next) => set(field.id, next)}
                 >
-                  <SearchInput size="xs" placeholder="Type to match…" />
+                  <SearchInput size="xs" placeholder={messages.typeToMatch} />
                 </SearchField>
               )}
             </div>
@@ -715,6 +719,8 @@ export function FilterRailSummary({
   totalCount,
   className,
 }: FilterRailSummaryProps) {
+  const messages = useUiMessages("filter")
+  const formatNumber = useFormatNumber()
   const active = fields.filter((field) => isFilterSet(values[field.id]))
   const without = (fieldId: string): FilterValues => {
     const { [fieldId]: _dropped, ...rest } = values
@@ -724,20 +730,18 @@ export function FilterRailSummary({
     <div className={cn("flex flex-wrap items-center gap-x-3 gap-y-2", className)}>
       {resultCount != null && (
         <p className="text-quebi-body-s text-quebi-fg-muted tabular-nums">
-          <FormattedNumber value={resultCount} />
-          {totalCount != null && (
-            <>
-              {" of "}
-              <FormattedNumber value={totalCount} />
-            </>
-          )}
+          {messages.resultsOfTotal({
+            count: resultCount,
+            countText: formatNumber(resultCount),
+            total: totalCount == null ? undefined : formatNumber(totalCount),
+          })}
         </p>
       )}
       <FilterChips
         filters={active.map((field) => ({
           id: field.id,
           label: field.label,
-          text: describeFilter(field.variant, values[field.id]),
+          text: describeFilter(field.variant, values[field.id], undefined, messages),
         }))}
         onClear={(fieldId) => onChange(without(fieldId))}
         onClearAll={() => onChange({})}

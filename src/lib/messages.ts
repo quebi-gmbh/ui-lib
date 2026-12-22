@@ -1,0 +1,477 @@
+"use client"
+
+import { createContext, createElement, type ReactNode, use, useMemo } from "react"
+
+/**
+ * Every word the library itself says, in one catalogue an app can replace.
+ *
+ * The components draw text of their own: a pager says "Next page", a table says
+ * "No rows match your filters.", a filter chip's × says "Clear Status filter".
+ * Hard-coded, those are English in every app — and an app whose UI is German
+ * cannot translate them without editing the copied files, which is the edit a
+ * copy-paste library exists to never require. So they are read from here, and
+ * an app sets them once, at the root:
+ *
+ * ```tsx
+ * <UiMessagesProvider messages={{ pagination: { next: "Nächste Seite" } }}>
+ *   <App />
+ * </UiMessagesProvider>
+ * ```
+ *
+ * **One catalogue, not one per component.** A namespace per family — `table`,
+ * `filter`, `pagination` … — and all of them typed in this one file, because
+ * the catalogue is what a translator works from: the complete list of what the
+ * library can say is one type, and an app that writes its own as a full
+ * `UiMessages` (rather than a partial) is told by the compiler about every
+ * string it has not translated yet, including the ones a library update adds.
+ *
+ * **Partial, and merged.** `messages` is a deep partial: whatever is not given
+ * falls through to the provider above, and finally to the English defaults
+ * below, so an app with no provider renders exactly what it rendered before
+ * this file existed. Providers nest — a page can override one namespace for its
+ * subtree without restating the rest.
+ *
+ * **Interpolated texts are functions.** A count, a range or a column name is an
+ * argument, and the function owns the sentence — word order, plurals and
+ * agreement are the language's, not the component's. Numbers arrive twice: as
+ * `count` for choosing a plural form, and as `countText`, already formatted for
+ * the active locale (the `I18nProvider`'s), so a translation never has to call
+ * `Intl` itself and a prerendered page and its hydration agree on the digits.
+ *
+ * A prop the component already had — `placeholder`, `label`, `submitLabel`,
+ * `emptyMessage`, `aria-label` — still wins over the catalogue: a message is the
+ * default for every instance, a prop is the text for one.
+ *
+ * Nothing here imports another `@/lib/*` module: the API generator ships each
+ * one as its own registry item with no dependencies of its own.
+ */
+
+/** A count, as the number that picks a plural form and the text that shows it. */
+export interface Count {
+  count: number
+  /** `count`, formatted for the active locale. */
+  countText: string
+}
+
+/** The table family: `table`, `table-shell`, `table-controls`, `data-table`, `server-table`. */
+export interface TableMessages {
+  /** `Table`'s empty state when nobody passed one. */
+  noRecordsFound: string
+  /** `emptyMessage`: the dataset itself is empty. */
+  empty: string
+  /** `noResultsMessage`: the filters left nothing. */
+  noResults: string
+  /** The pager's summary when the page is empty, and the card layout's empty state. */
+  noRows: string
+  /** The pager's summary. `total` is undefined when nobody counted the rows. */
+  showing: (args: { from: string; to: string; total?: string }) => string
+  rowsPerPage: string
+  /** One option of the rows-per-page select. */
+  perPage: (args: { size: string }) => string
+  /** `TableSearch`'s accessible name when it has no visible label. */
+  search: string
+  searchPlaceholder: string
+  /** `DataTable`'s search, which matches every column. */
+  searchAllColumnsPlaceholder: string
+  columns: string
+  chooseColumns: string
+  visibleColumns: string
+  resetColumns: string
+  density: string
+  /** The density menu's accessible name, which says what is on. */
+  densityValue: (args: { density: string }) => string
+  densityCompact: string
+  densityNormal: string
+  densityComfortable: string
+  /** The bulk bar, when the selection is "all matching" and nobody counted them. */
+  allMatchingSelected: string
+  rowsSelected: (args: Count & { isAllMatching: boolean }) => string
+  /** Offered when the whole page is selected. `total` is undefined when unknown. */
+  selectAllMatching: (args: { total?: string }) => string
+  clearSelection: string
+  save: string
+  cancel: string
+  /** Read to a screen reader while a cell's edit is being saved. */
+  saving: string
+  unsavedChanges: (args: Count) => string
+  discard: string
+  expandRow: string
+  collapseRow: string
+  /** A header's filter button. */
+  filterColumn: (args: { column: string; isActive: boolean }) => string
+  /** A header's options menu. */
+  columnOptions: (args: { column: string }) => string
+  sortAscending: string
+  sortDescending: string
+  clearSort: string
+  groupByColumn: string
+  ungroup: string
+  pinToStart: string
+  pinToEnd: string
+  unpin: string
+  hideColumn: string
+  /** The row-actions column, named for screen readers only. */
+  actions: string
+  tryAgain: string
+  loadingMore: string
+  refreshing: string
+  refresh: string
+  export: string
+  exportVisible: string
+  exportAll: string
+  copySelection: string
+}
+
+/** The filter family: `filter-bar`, `filter-rail`, `filter-builder`. */
+export interface FilterMessages {
+  /** One word per operator, for a menu item, a label and a chip. */
+  operators: {
+    is: string
+    isNot: string
+    contains: string
+    doesNotContain: string
+    startsWith: string
+    between: string
+    notBetween: string
+  }
+  /** A text filter's label when the operator is not a control of its own. */
+  fieldWithOperator: (args: { field: string; operator: string }) => string
+  /** The operator select's accessible name. */
+  operatorOf: (args: { field: string }) => string
+  typeToMatch: string
+  any: string
+  yes: string
+  no: string
+  from: string
+  to: string
+  /** A range bound's accessible name in the rail. */
+  rangeFrom: (args: { field: string }) => string
+  rangeTo: (args: { field: string }) => string
+  /** Under a number bound, when the field knows its range. */
+  lowest: (args: { value: string }) => string
+  highest: (args: { value: string }) => string
+  invertedNumberRange: string
+  invertedDateRange: string
+  searchValues: (args: { field: string }) => string
+  searchValuesPlaceholder: string
+  /** The option list's accessible name. */
+  values: (args: { field: string }) => string
+  loading: string
+  noValues: string
+  clear: string
+  apply: string
+  clearFilter: (args: { field: string }) => string
+  clearAll: string
+  savedFilters: string
+  presets: string
+  saveAsPreset: string
+  /** `describeFilter`: a two-ended range. */
+  describeRange: (args: { from: string; to: string }) => string
+  describeAtLeast: (args: { from: string }) => string
+  describeAtMost: (args: { to: string }) => string
+  /** `describeFilter`: a range or a boolean that is not narrowing anything. */
+  describeAny: string
+  describeSelected: (args: Count) => string
+  /** `describeFilter`: a value under a non-default operator. */
+  describeWithOperator: (args: { operator: string; value: string }) => string
+  /** `FilterBar`'s and `FilterRail`'s heading and accessible name. */
+  filters: string
+  filtersCount: (args: Count) => string
+  resetAll: string
+  reset: string
+  showResults: string
+  showResultsCount: (args: Count) => string
+  addFilterLabel: string
+  addFilter: string
+  showFewer: string
+  showMore: (args: Count) => string
+  /** `FilterRailSummary`: the rows left, and of how many when that is known. */
+  resultsOfTotal: (args: Count & { total?: string }) => string
+  /** `FilterBuilder`'s accessible name. */
+  filterConditions: string
+  /** `FilterBuilder`: the word before the first condition. */
+  where: string
+  /** `FilterBuilder`: the word before every other condition. */
+  and: string
+  field: string
+  operator: string
+  valueFor: (args: { field: string }) => string
+  /** The value trigger of a condition with nothing chosen yet. */
+  chooseValue: string
+  removeCondition: (args: { field: string }) => string
+  conditionHasNoValue: string
+  addFirstCondition: string
+  addCondition: string
+  results: (args: Count) => string
+  conditionsNotApplied: (args: Count) => string
+}
+
+export interface PaginationMessages {
+  /** The `nav` landmark's name. */
+  label: string
+  first: string
+  previous: string
+  next: string
+  last: string
+  goToPage: string
+  go: string
+  enterPage: string
+  enterPageBetween: (args: { last: string }) => string
+}
+
+export interface FileTriggerMessages {
+  browseFile: string
+  browseFiles: string
+  browseFolder: string
+}
+
+export interface DialogMessages {
+  close: string
+}
+
+export interface NumberFieldMessages {
+  decrease: string
+  increase: string
+}
+
+export interface SearchFieldMessages {
+  label: string
+  placeholder: string
+}
+
+export interface UiMessages {
+  table: TableMessages
+  filter: FilterMessages
+  pagination: PaginationMessages
+  fileTrigger: FileTriggerMessages
+  dialog: DialogMessages
+  numberField: NumberFieldMessages
+  searchField: SearchFieldMessages
+}
+
+/** What a provider accepts: any subset, at any depth. */
+export type UiMessagesInput = {
+  [Namespace in keyof UiMessages]?: {
+    [Key in keyof UiMessages[Namespace]]?: UiMessages[Namespace][Key] extends (
+      ...args: never[]
+    ) => unknown
+      ? UiMessages[Namespace][Key]
+      : UiMessages[Namespace][Key] extends object
+        ? Partial<UiMessages[Namespace][Key]>
+        : UiMessages[Namespace][Key]
+  }
+}
+
+const plural = (count: number, one: string, other: string) => (count === 1 ? one : other)
+
+/** The English the library has always rendered. */
+export const defaultUiMessages: UiMessages = {
+  table: {
+    noRecordsFound: "No records found.",
+    empty: "No records yet.",
+    noResults: "No rows match your filters.",
+    noRows: "No rows",
+    showing: ({ from, to, total }) => `Showing ${from}–${to} of ${total ?? "many"}`,
+    rowsPerPage: "Rows per page",
+    perPage: ({ size }) => `${size} / page`,
+    search: "Search",
+    searchPlaceholder: "Search…",
+    searchAllColumnsPlaceholder: "Search all columns…",
+    columns: "Columns",
+    chooseColumns: "Choose columns",
+    visibleColumns: "Visible columns",
+    resetColumns: "Reset to defaults",
+    density: "Density",
+    densityValue: ({ density }) => `Density: ${density}`,
+    densityCompact: "Compact",
+    densityNormal: "Normal",
+    densityComfortable: "Comfortable",
+    allMatchingSelected: "Every row matching your filters is selected",
+    rowsSelected: ({ count, countText, isAllMatching }) =>
+      `${countText} ${plural(count, "row", "rows")} selected${isAllMatching ? " (all matching)" : ""}`,
+    selectAllMatching: ({ total }) =>
+      total == null ? "Select all matching" : `Select all ${total} matching`,
+    clearSelection: "Clear selection",
+    save: "Save",
+    cancel: "Cancel",
+    saving: "Saving…",
+    unsavedChanges: ({ count, countText }) =>
+      `${countText} ${plural(count, "unsaved change", "unsaved changes")}`,
+    discard: "Discard",
+    expandRow: "Expand row",
+    collapseRow: "Collapse row",
+    filterColumn: ({ column, isActive }) => `Filter ${column}${isActive ? " (active)" : ""}`,
+    columnOptions: ({ column }) => `Options for ${column}`,
+    sortAscending: "Sort ascending",
+    sortDescending: "Sort descending",
+    clearSort: "Clear sort",
+    groupByColumn: "Group by this column",
+    ungroup: "Ungroup",
+    pinToStart: "Pin to start",
+    pinToEnd: "Pin to end",
+    unpin: "Unpin",
+    hideColumn: "Hide column",
+    actions: "Actions",
+    tryAgain: "Try again",
+    loadingMore: "Loading more…",
+    refreshing: "Refreshing…",
+    refresh: "Refresh",
+    export: "Export",
+    exportVisible: "Visible columns, this page",
+    exportAll: "All columns, every filtered row",
+    copySelection: "Copy selection",
+  },
+  filter: {
+    operators: {
+      is: "is",
+      isNot: "is not",
+      contains: "contains",
+      doesNotContain: "does not contain",
+      startsWith: "starts with",
+      between: "between",
+      notBetween: "not between",
+    },
+    fieldWithOperator: ({ field, operator }) => `${field} ${operator}`,
+    operatorOf: ({ field }) => `${field} operator`,
+    typeToMatch: "Type to match…",
+    any: "Any",
+    yes: "Yes",
+    no: "No",
+    from: "From",
+    to: "To",
+    rangeFrom: ({ field }) => `${field} from`,
+    rangeTo: ({ field }) => `${field} to`,
+    lowest: ({ value }) => `lowest ${value}`,
+    highest: ({ value }) => `highest ${value}`,
+    invertedNumberRange: "The lower bound must not be above the upper one",
+    invertedDateRange: "The end date must not be before the start date",
+    searchValues: ({ field }) => `Search ${field} values`,
+    searchValuesPlaceholder: "Search values…",
+    values: ({ field }) => `${field} values`,
+    loading: "Loading…",
+    noValues: "No values",
+    clear: "Clear",
+    apply: "Apply",
+    clearFilter: ({ field }) => `Clear ${field} filter`,
+    clearAll: "Clear all",
+    savedFilters: "Saved filters",
+    presets: "Presets",
+    saveAsPreset: "Save as preset",
+    describeRange: ({ from, to }) => `${from} – ${to}`,
+    describeAtLeast: ({ from }) => `≥ ${from}`,
+    describeAtMost: ({ to }) => `≤ ${to}`,
+    describeAny: "any",
+    describeSelected: ({ countText }) => `${countText} selected`,
+    describeWithOperator: ({ operator, value }) => `${operator} ${value}`,
+    filters: "Filters",
+    filtersCount: ({ countText }) => `Filters (${countText})`,
+    resetAll: "Reset all",
+    reset: "Reset",
+    showResults: "Show results",
+    showResultsCount: ({ count, countText }) =>
+      `Show ${countText} ${plural(count, "result", "results")}`,
+    addFilterLabel: "Add a filter",
+    addFilter: "Filter",
+    showFewer: "Show fewer",
+    showMore: ({ countText }) => `Show ${countText} more`,
+    resultsOfTotal: ({ countText, total }) => (total == null ? countText : `${countText} of ${total}`),
+    filterConditions: "Filter conditions",
+    where: "Where",
+    and: "and",
+    field: "Field",
+    operator: "Operator",
+    valueFor: ({ field }) => `Value for ${field}`,
+    chooseValue: "Select…",
+    removeCondition: ({ field }) => `Remove condition on ${field}`,
+    conditionHasNoValue: "No value yet — this condition is not narrowing anything.",
+    addFirstCondition: "Add a condition",
+    addCondition: "Add condition",
+    results: ({ count, countText }) => `${countText} ${plural(count, "result", "results")}`,
+    conditionsNotApplied: ({ count, countText }) =>
+      `${countText} ${plural(count, "condition", "conditions")} not applied`,
+  },
+  pagination: {
+    label: "Pagination",
+    first: "First page",
+    previous: "Previous page",
+    next: "Next page",
+    last: "Last page",
+    goToPage: "Go to page",
+    go: "go",
+    enterPage: "Enter a page number",
+    enterPageBetween: ({ last }) => `Enter a page between 1 and ${last}`,
+  },
+  fileTrigger: {
+    browseFile: "browse a file...",
+    browseFiles: "browse files...",
+    browseFolder: "browse...",
+  },
+  dialog: {
+    close: "Close",
+  },
+  numberField: {
+    decrease: "Decrease",
+    increase: "Increase",
+  },
+  searchField: {
+    label: "Search",
+    placeholder: "Search",
+  },
+}
+
+const isPlainObject = (value: unknown): value is Record<string, unknown> =>
+  typeof value === "object" && value !== null && !Array.isArray(value)
+
+/**
+ * `base` with `patch` laid over it, at every depth. A function or a string is a
+ * leaf and is replaced whole; an `undefined` in the patch is "not given" and
+ * leaves the base alone, so a spread of an object with optional keys cannot
+ * blank a message.
+ */
+function merge<T>(base: T, patch: unknown): T {
+  if (!isPlainObject(base) || !isPlainObject(patch)) return base
+  const out: Record<string, unknown> = { ...base }
+  for (const [key, value] of Object.entries(patch)) {
+    if (value === undefined) continue
+    out[key] = isPlainObject(value) && isPlainObject(out[key]) ? merge(out[key], value) : value
+  }
+  return out as T
+}
+
+/** `messages` laid over the English defaults, for code that is not a component. */
+export function resolveUiMessages(messages?: UiMessagesInput): UiMessages {
+  return merge(defaultUiMessages, messages)
+}
+
+const UiMessagesContext = createContext<UiMessages>(defaultUiMessages)
+
+export interface UiMessagesProviderProps {
+  /** Any subset of the catalogue. What is missing comes from the provider above. */
+  messages: UiMessagesInput
+  children: ReactNode
+}
+
+/**
+ * Set the library's texts for everything below. Mount it once at the root —
+ * beside the `I18nProvider` that sets the locale — and again wherever a
+ * subtree needs something different; the inner one is laid over the outer.
+ *
+ * Pass a catalogue that keeps its identity between renders — a module-level
+ * constant, or one memoised on the locale. An object literal written inline is
+ * a new catalogue on every render of the component that writes it, and every
+ * component reading messages below re-renders with it.
+ */
+export function UiMessagesProvider({ messages, children }: UiMessagesProviderProps) {
+  const parent = use(UiMessagesContext)
+  const value = useMemo(() => merge(parent, messages), [parent, messages])
+  // `createElement` rather than JSX so this stays a `.ts` module, which the
+  // build scripts that document the catalogue can import without a JSX setting.
+  return createElement(UiMessagesContext, { value }, children)
+}
+
+/** One namespace of the catalogue in effect here. */
+export function useUiMessages<Namespace extends keyof UiMessages>(
+  namespace: Namespace,
+): UiMessages[Namespace] {
+  return use(UiMessagesContext)[namespace]
+}

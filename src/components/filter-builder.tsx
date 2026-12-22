@@ -4,7 +4,7 @@ import { Plus, RotateCcw, X } from "lucide-react"
 import { useId, useRef, useState } from "react"
 import { Button } from "@/components/button"
 import { describeFilter, FilterPanel } from "@/components/filter-bar"
-import { FormattedNumber } from "@/components/formatted-number"
+import { useFormatNumber } from "@/components/formatted-number"
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/popover"
 import { Select, SelectContent, SelectItem, SelectTrigger } from "@/components/select"
 import {
@@ -16,6 +16,7 @@ import {
   isConditionSet,
   newCondition,
 } from "@/lib/data-table"
+import { useUiMessages } from "@/lib/messages"
 import { cn } from "@/lib/utils"
 
 /**
@@ -93,7 +94,7 @@ export function FilterBuilder({
   isLoadingOptions,
   onSearchOptions,
   onLoadMoreOptions,
-  "aria-label": ariaLabel = "Filter conditions",
+  "aria-label": ariaLabelProp,
   className,
 }: FilterBuilderProps) {
   const [openValue, setOpenValue] = useState<string | null>(null)
@@ -105,6 +106,9 @@ export function FilterBuilder({
    * get two ids.
    */
   const idPrefix = useId()
+  const messages = useUiMessages("filter")
+  const ariaLabel = ariaLabelProp ?? messages.filterConditions
+  const formatNumber = useFormatNumber()
   const nextId = useRef(0)
   const makeId = () => `${idPrefix}-${nextId.current++}`
 
@@ -157,11 +161,11 @@ export function FilterBuilder({
                 className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2 border-t border-quebi-hairline pt-3 @2xl:col-span-full @2xl:grid-cols-subgrid @2xl:border-0 @2xl:pt-0"
               >
                 <span className="quebi-eyebrow col-start-1 row-start-1 @2xl:justify-self-end">
-                  {index === 0 ? "Where" : "and"}
+                  {index === 0 ? messages.where : messages.and}
                 </span>
 
                 <Select
-                  aria-label="Field"
+                  aria-label={messages.field}
                   className="col-start-2 row-start-1"
                   selectedKey={condition.fieldId}
                   onSelectionChange={(key) => {
@@ -176,7 +180,7 @@ export function FilterBuilder({
                 </Select>
 
                 <Select
-                  aria-label="Operator"
+                  aria-label={messages.operator}
                   className="col-span-3 col-start-1 row-start-2 @2xl:col-span-1 @2xl:col-start-3 @2xl:row-start-1"
                   selectedKey={condition.operator}
                   onSelectionChange={(key) =>
@@ -185,7 +189,7 @@ export function FilterBuilder({
                 >
                   <SelectTrigger size={ROW_SIZE} />
                   <SelectContent items={filterOperators(variant)}>
-                    {(item) => <SelectItem id={item.id}>{item.label}</SelectItem>}
+                    {(item) => <SelectItem id={item.id}>{messages.operators[item.id]}</SelectItem>}
                   </SelectContent>
                 </Select>
 
@@ -196,7 +200,7 @@ export function FilterBuilder({
                   <PopoverTrigger
                     size={ROW_SIZE}
                     intent="outline"
-                    aria-label={`Value for ${field?.label ?? condition.fieldId}`}
+                    aria-label={messages.valueFor({ field: field?.label ?? condition.fieldId })}
                     aria-describedby={isSet ? undefined : hintId}
                     className={cn(
                       "col-span-3 col-start-1 row-start-3 w-full justify-start font-normal @2xl:col-span-1 @2xl:col-start-4 @2xl:row-start-1",
@@ -213,7 +217,9 @@ export function FilterBuilder({
                     )}
                   >
                     <span className="truncate">
-                      {isSet ? describeFilter(variant, condition.value) : "Select…"}
+                      {isSet
+                        ? describeFilter(variant, condition.value, undefined, messages)
+                        : messages.chooseValue}
                     </span>
                   </PopoverTrigger>
                   <PopoverContent placement="bottom start" className="w-80">
@@ -255,7 +261,7 @@ export function FilterBuilder({
                 <Button
                   intent="outline"
                   size="sq-sm"
-                  aria-label={`Remove condition on ${field?.label ?? condition.fieldId}`}
+                  aria-label={messages.removeCondition({ field: field?.label ?? condition.fieldId })}
                   onPress={() =>
                     onChange(conditions.filter((entry) => entry.id !== condition.id))
                   }
@@ -269,7 +275,7 @@ export function FilterBuilder({
                     id={hintId}
                     className="col-span-3 col-start-1 row-start-4 text-quebi-caption text-quebi-fg-subtle @2xl:col-span-2 @2xl:col-start-4 @2xl:row-start-2"
                   >
-                    No value yet — this condition is not narrowing anything.
+                    {messages.conditionHasNoValue}
                   </p>
                 )}
               </li>
@@ -281,7 +287,7 @@ export function FilterBuilder({
       <div className="flex flex-wrap items-center gap-2">
         <Button intent="ghost" size={ROW_SIZE} onPress={add} isDisabled={atCeiling}>
           <Plus data-slot="icon" aria-hidden="true" />
-          {conditions.length === 0 ? "Add a condition" : "Add condition"}
+          {conditions.length === 0 ? messages.addFirstCondition : messages.addCondition}
         </Button>
         {/* The count belongs to the whole list, not to a row, and it is the
             only thing here that says what the conditions did. `n of m` rather
@@ -289,12 +295,14 @@ export function FilterBuilder({
             matches nothing, which reads as a broken page without the total. */}
         {resultCount != null && conditions.length > 0 && (
           <span className="text-quebi-body-s text-quebi-fg-muted tabular-nums">
-            <FormattedNumber value={resultCount} />
-            {resultCount === 1 ? " result" : " results"}
+            {messages.results({ count: resultCount, countText: formatNumber(resultCount) })}
             {incomplete > 0 && (
               <span className="text-quebi-fg-subtle">
                 {" · "}
-                {incomplete === 1 ? "1 condition" : `${incomplete} conditions`} not applied
+                {messages.conditionsNotApplied({
+                  count: incomplete,
+                  countText: formatNumber(incomplete),
+                })}
               </span>
             )}
           </span>
@@ -307,7 +315,7 @@ export function FilterBuilder({
             onPress={() => onChange([])}
           >
             <RotateCcw data-slot="icon" aria-hidden="true" />
-            Reset
+            {messages.reset}
           </Button>
         )}
       </div>

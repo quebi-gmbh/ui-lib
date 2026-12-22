@@ -8,6 +8,7 @@ import {
   type SearchFieldProps as PrimitiveSearchFieldProps,
 } from "react-aria-components"
 import { Input, InputGroup } from "@/components/input"
+import { useUiMessages } from "@/lib/messages"
 import { cn } from "@/lib/utils"
 import { fieldStyles } from "@/components/field"
 
@@ -26,12 +27,13 @@ export interface SearchFieldProps extends PrimitiveSearchFieldProps {
 }
 
 export function SearchField({ className, ref, ...props }: SearchFieldProps) {
+  const messages = useUiMessages("searchField")
   return (
     <SearchFieldPrimitive
       ref={ref}
       data-slot="control"
       {...props}
-      aria-label={props["aria-label"] ?? "Search"}
+      aria-label={props["aria-label"] ?? messages.label}
       className={composeRenderProps(className, (resolved) =>
         cn("group/search-field block", fieldStyles, resolved),
       )}
@@ -41,12 +43,13 @@ export function SearchField({ className, ref, ...props }: SearchFieldProps) {
 
 /** The input half of a SearchField. Takes `Input`'s props, including `size`. */
 export function SearchInput(props: React.ComponentProps<typeof Input>) {
+  const messages = useUiMessages("searchField")
   return (
     // The search box sits on `raised` where fields are boxed; `--q-field-boxed`
     // is 0 inside `quebi-editorial`, so an underlined one keeps no ground.
     <InputGroup className="[--q-field-bg:color-mix(in_srgb,var(--q-raised)_calc(var(--q-field-boxed)*100%),transparent)]">
       <Search data-slot="icon" />
-      <Input placeholder="Search" {...props} />
+      <Input placeholder={messages.placeholder} {...props} />
       <Button
         className={cn(
           "flex items-center justify-end ps-3 pe-(--q-field-px) text-quebi-fg-subtle outline-none",

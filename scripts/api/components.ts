@@ -13,6 +13,7 @@ import { existsSync } from "node:fs"
 import { mkdir, readFile, rm, writeFile } from "node:fs/promises"
 import { join } from "node:path"
 import { metaRegistry } from "../../src/registry/meta"
+import { messageDocs } from "../../src/registry/messages-docs"
 import {
   BASE_URL,
   COMPONENTS_DIR,
@@ -174,6 +175,9 @@ export async function emitComponents(highlight: Highlight): Promise<{
     //    detail page and agents get everything in one fetch)
     const componentJson = {
       ...meta,
+      // The keys behind `messages`, with their English — what an agent writing
+      // a translation for this component needs, in the same fetch.
+      ...(meta.messages ? { messageKeys: messageDocs(meta.messages) } : {}),
       dependencies,
       registryDependencies,
       files,

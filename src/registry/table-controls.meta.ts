@@ -17,4 +17,5 @@ export const tableControlsMeta: ComponentMeta = {
     "chrome",
     "interactive",
   ],
+  messages: ["table", "filter", "pagination"],
 }

@@ -7,6 +7,7 @@ import {
 import type { VariantProps } from "tailwind-variants"
 import { Button, type buttonStyles } from "@/components/button"
 import { Loader } from "@/components/loader"
+import { useUiMessages } from "@/lib/messages"
 
 /**
  * FileTrigger — quebi design system
@@ -91,6 +92,7 @@ export function FileTrigger({
   className,
   ...props
 }: FileTriggerProps) {
+  const messages = useUiMessages("fileTrigger")
   return (
     <FileTriggerPrimitive ref={ref} {...props}>
       <Button
@@ -114,14 +116,11 @@ export function FileTrigger({
         {props.children ? (
           props.children
         ) : (
-          <>
-            {props.allowsMultiple
-              ? "browse files"
-              : props.acceptDirectory
-                ? "browse"
-                : "browse a file"}
-            ...
-          </>
+          props.allowsMultiple
+            ? messages.browseFiles
+            : props.acceptDirectory
+              ? messages.browseFolder
+              : messages.browseFile
         )}
       </Button>
     </FileTriggerPrimitive>

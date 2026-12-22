@@ -4,7 +4,7 @@ import { useForm } from "@conform-to/react"
 import type { Submission } from "@conform-to/react"
 import { parseWithValibot } from "@conform-to/valibot"
 import { ChevronDown, Loader2, Plus, RotateCcw, SlidersHorizontal, X } from "lucide-react"
-import { type ReactNode, useEffect, useId, useRef, useState } from "react"
+import { type ReactNode, useEffect, useId, useMemo, useRef, useState } from "react"
 import * as v from "valibot"
 import { Badge } from "@/components/badge"
 import { Button } from "@/components/button"
@@ -37,8 +37,8 @@ import {
   filterOperators,
   type FilterValues,
   isFilterSet,
-  operatorLabel,
 } from "@/lib/data-table"
+import { defaultUiMessages, type FilterMessages, useUiMessages } from "@/lib/messages"
 import { cn } from "@/lib/utils"
 
 /**
@@ -120,7 +120,12 @@ function FilterForm({
 // every entry is optional and the array defaults are thunks — valibot only
 // applies a non-function default to a *present* undefined, which a form field
 // that was never rendered is not.
-const panelSchemas: Record<DataTableFilterVariant, v.GenericSchema> = {
+//
+// A function of the messages rather than a constant, because the two range
+// checks speak: their message is the field error a reader sees.
+const panelSchemas = (
+  messages: FilterMessages,
+): Record<DataTableFilterVariant, v.GenericSchema> => ({
   text: v.object({ text: v.optional(v.string()) }),
   boolean: v.object({ bool: v.optional(v.string()) }),
   enum: v.object({
@@ -135,7 +140,7 @@ const panelSchemas: Record<DataTableFilterVariant, v.GenericSchema> = {
     v.forward(
       v.check(
         ({ min, max }) => min === "" || max === "" || min == null || max == null || min <= max,
-        "The lower bound must not be above the upper one",
+        messages.invertedNumberRange,
       ),
       ["max"],
     ),
@@ -148,12 +153,12 @@ const panelSchemas: Record<DataTableFilterVariant, v.GenericSchema> = {
     v.forward(
       v.check(
         ({ from, to }) => !from || !to || String(from) <= String(to),
-        "The end date must not be before the start date",
+        messages.invertedDateRange,
       ),
       ["to"],
     ),
   ),
-}
+})
 
 /**
  * The form behind every variant. One shape rather than five keeps the field
@@ -310,6 +315,8 @@ export function FilterPanel({
   className,
 }: FilterPanelProps) {
   const isLive = apply === "live"
+  const messages = useUiMessages("filter")
+  const schemas = useMemo(() => panelSchemas(messages), [messages])
   /*
    * The pending operator, held exactly as long as the pending value is: it is
    * state rather than a prop echo, and nothing syncs it back down. A host that
@@ -350,7 +357,7 @@ export function FilterPanel({
     // type is not statically the form's; `filterValueFrom` narrows it by hand.
     onValidate: ({ formData }) =>
       parseWithValibot(formData, {
-        schema: panelSchemas[variant],
+        schema: schemas[variant],
       }) as unknown as Submission<PanelValues>,
     onSubmit: (event, { submission }) => {
       event.preventDefault()
@@ -379,7 +386,7 @@ export function FilterPanel({
   const commit = (patch: Partial<PanelValues>, nextOperator?: FilterOperator) => {
     const next = { ...draft.current, ...patch }
     draft.current = next
-    const result = v.safeParse(panelSchemas[variant], next)
+    const result = v.safeParse(schemas[variant], next)
     if (!result.success) {
       setLiveError(result.issues[0]?.message)
       return
@@ -410,7 +417,7 @@ export function FilterPanel({
           different place in each panel. */}
       {showOperator && (
         <Select
-          aria-label={`${label} operator`}
+          aria-label={messages.operatorOf({ field: label })}
           selectedKey={currentOperator}
           onSelectionChange={(key) => {
             const next = String(key) as FilterOperator
@@ -420,7 +427,7 @@ export function FilterPanel({
         >
           <SelectTrigger />
           <SelectContent items={operatorChoices}>
-            {(item) => <SelectItem id={item.id}>{item.label}</SelectItem>}
+            {(item) => <SelectItem id={item.id}>{messages.operators[item.id]}</SelectItem>}
           </SelectContent>
         </Select>
       )}
@@ -431,8 +438,15 @@ export function FilterPanel({
           /* The operator is said once. With a select above it saying `does not
              contain`, a label reading `Customer contains` is the same claim
              twice and one of them is stale. */
-          label={showOperator ? label : `${label} ${operatorLabel(currentOperator)}`}
-          placeholder="Type to match…"
+          label={
+            showOperator
+              ? label
+              : messages.fieldWithOperator({
+                  field: label,
+                  operator: messages.operators[currentOperator],
+                })
+          }
+          placeholder={messages.typeToMatch}
           onChange={live("text")}
         />
       )}
@@ -444,9 +458,9 @@ export function FilterPanel({
           aria-label={label}
           onSelectionChange={isLive ? (key) => commit({ bool: String(key ?? "") }) : undefined}
         >
-          <SelectItem id="">Any</SelectItem>
-          <SelectItem id="true">Yes</SelectItem>
-          <SelectItem id="false">No</SelectItem>
+          <SelectItem id="">{messages.any}</SelectItem>
+          <SelectItem id="true">{messages.yes}</SelectItem>
+          <SelectItem id="false">{messages.no}</SelectItem>
         </ConformSelect>
       )}
 
@@ -472,16 +486,16 @@ export function FilterPanel({
           <div className="flex flex-col gap-2 @3xs:flex-row @3xs:items-end">
             <ConformNumberField
               field={fields.min}
-              label="From"
+              label={messages.from}
               hideStepper
-              description={bounds ? `lowest ${bounds[0]}` : undefined}
+              description={bounds ? messages.lowest({ value: String(bounds[0]) }) : undefined}
               onChange={liveNumber("min")}
             />
             <ConformNumberField
               field={fields.max}
-              label="To"
+              label={messages.to}
               hideStepper
-              description={bounds ? `highest ${bounds[1]}` : undefined}
+              description={bounds ? messages.highest({ value: String(bounds[1]) }) : undefined}
               onChange={liveNumber("max")}
             />
           </div>
@@ -492,12 +506,12 @@ export function FilterPanel({
         <div className="flex flex-col gap-2">
           <ConformDateField
             field={fields.from}
-            label="From"
+            label={messages.from}
             onChange={isLive ? (date) => commit({ from: date ? date.toString() : "" }) : undefined}
           />
           <ConformDateField
             field={fields.to}
-            label="To"
+            label={messages.to}
             onChange={isLive ? (date) => commit({ to: date ? date.toString() : "" }) : undefined}
           />
         </div>
@@ -508,8 +522,8 @@ export function FilterPanel({
           {onSearchOptions && (
             <ConformSearchField
               field={fields.search}
-              aria-label={`Search ${label} values`}
-              placeholder="Search values…"
+              aria-label={messages.searchValues({ field: label })}
+              placeholder={messages.searchValuesPlaceholder}
               onChange={onSearchOptions}
             />
           )}
@@ -519,7 +533,7 @@ export function FilterPanel({
           <div className="quebi-scrollbar relative max-h-56 overflow-y-auto overflow-x-hidden" onScroll={onListScroll}>
             <ConformCheckboxGroup
               field={fields.values}
-              aria-label={`${label} values`}
+              aria-label={messages.values({ field: label })}
               onChange={live("values")}
             >
               {options.map((option) => (
@@ -544,10 +558,10 @@ export function FilterPanel({
                 {isLoadingOptions ? (
                   <>
                     <Loader2 className="size-4 animate-spin" aria-hidden="true" />
-                    Loading…
+                    {messages.loading}
                   </>
                 ) : (
-                  "No values"
+                  messages.noValues
                 )}
               </div>
             )}
@@ -571,10 +585,10 @@ export function FilterPanel({
               onClose?.()
             }}
           >
-            Clear
+            {messages.clear}
           </Button>
           <Button type="submit" intent="primary" size="xs" className="flex-1">
-            Apply
+            {messages.apply}
           </Button>
         </div>
       )}
@@ -612,6 +626,7 @@ export function FilterChips({
   onApplyPreset,
   onSavePreset,
 }: FilterChipsProps) {
+  const messages = useUiMessages("filter")
   if (filters.length === 0 && !presets?.length) return null
   return (
     <div className="flex min-h-7 flex-wrap items-center gap-1.5 print:hidden">
@@ -643,7 +658,7 @@ export function FilterChips({
             intent="ghost"
             size="sq-xs"
             isCircle
-            aria-label={`Clear ${filter.label} filter`}
+            aria-label={messages.clearFilter({ field: filter.label })}
             onPress={() => onClear(filter.id)}
             className="size-4 shrink-0 text-quebi-fg-subtle hover:bg-quebi-pressed hover:text-quebi-fg focus-visible:ring-offset-0"
           >
@@ -653,13 +668,13 @@ export function FilterChips({
       ))}
       {filters.length > 1 && (
         <Button intent="ghost" size="xs" onPress={onClearAll}>
-          Clear all
+          {messages.clearAll}
         </Button>
       )}
       {presets && presets.length > 0 && onApplyPreset && (
         <Menu>
-          <MenuTrigger aria-label="Saved filters">
-            <Badge intent="neutral">Presets</Badge>
+          <MenuTrigger aria-label={messages.savedFilters}>
+            <Badge intent="neutral">{messages.presets}</Badge>
           </MenuTrigger>
           <MenuContent onAction={(key) => onApplyPreset(String(key))}>
             {presets.map((preset) => (
@@ -672,7 +687,7 @@ export function FilterChips({
       )}
       {onSavePreset && filters.length > 0 && (
         <Button intent="ghost" size="xs" onPress={onSavePreset}>
-          Save as preset
+          {messages.saveAsPreset}
         </Button>
       )}
     </div>
@@ -692,29 +707,50 @@ export function describeFilter(
   variant: DataTableFilterVariant | undefined,
   value: unknown,
   operator?: FilterOperator,
+  messages: FilterMessages = defaultUiMessages.filter,
 ): string {
-  const text = describeFilterValue(variant, value)
+  const text = describeFilterValue(variant, value, messages)
   // The default operator is the one the variant has always implied, and naming
   // it turns every chip that was ever drawn into "Status is Paid". Only a
   // question the reader would otherwise get wrong is worth the words — which is
   // exactly the negated and narrowed ones.
   return operator == null || operator === defaultOperator(variant)
     ? text
-    : `${operatorLabel(operator)} ${text}`
+    : messages.describeWithOperator({ operator: messages.operators[operator], value: text })
 }
 
-function describeFilterValue(variant: DataTableFilterVariant | undefined, value: unknown): string {
+/**
+ * `describeFilter` with the messages in effect here — what a chip built outside
+ * this file should call, so it speaks the same language as the ones inside.
+ */
+export function useDescribeFilter() {
+  const messages = useUiMessages("filter")
+  return (variant: DataTableFilterVariant | undefined, value: unknown, operator?: FilterOperator) =>
+    describeFilter(variant, value, operator, messages)
+}
+
+function describeFilterValue(
+  variant: DataTableFilterVariant | undefined,
+  value: unknown,
+  messages: FilterMessages,
+): string {
   if (variant === "number" || variant === "date") {
     const [from, to] = Array.isArray(value) ? value : [null, null]
-    if (from != null && from !== "" && to != null && to !== "") return `${from} – ${to}`
-    if (from != null && from !== "") return `≥ ${from}`
-    if (to != null && to !== "") return `≤ ${to}`
-    return "any"
+    const hasFrom = from != null && from !== ""
+    const hasTo = to != null && to !== ""
+    if (hasFrom && hasTo) return messages.describeRange({ from: String(from), to: String(to) })
+    if (hasFrom) return messages.describeAtLeast({ from: String(from) })
+    if (hasTo) return messages.describeAtMost({ to: String(to) })
+    return messages.describeAny
   }
   if (Array.isArray(value)) {
-    return value.length === 1 ? String(value[0]) : `${value.length} selected`
+    return value.length === 1
+      ? String(value[0])
+      : messages.describeSelected({ count: value.length, countText: String(value.length) })
   }
-  if (variant === "boolean") return value === "true" ? "Yes" : value === "false" ? "No" : "any"
+  if (variant === "boolean") {
+    return value === "true" ? messages.yes : value === "false" ? messages.no : messages.describeAny
+  }
   return String(value)
 }
 
@@ -822,9 +858,11 @@ export function FilterBar({
   isLoadingOptions,
   onSearchOptions,
   onLoadMoreOptions,
-  "aria-label": ariaLabel = "Filters",
+  "aria-label": ariaLabelProp,
   className,
 }: FilterBarProps) {
+  const messages = useUiMessages("filter")
+  const ariaLabel = ariaLabelProp ?? messages.filters
   const formatCount = useFormatNumber()
   const [added, setAdded] = useState<string[]>([])
   const [openField, setOpenField] = useState<string | null>(null)
@@ -890,7 +928,7 @@ export function FilterBar({
   const chips = active.map((field) => ({
     id: field.id,
     label: field.label,
-    text: describeFilter(field.variant, values[field.id]),
+    text: describeFilter(field.variant, values[field.id], undefined, messages),
   }))
 
   if (asSheet) {
@@ -903,7 +941,12 @@ export function FilterBar({
             {/* One text node, not "Filters (" + a number + ")": three of them
                 make the accessible name "Filters ( 2 )", because the name is
                 joined from the elements it is spread across. */}
-            {active.length > 0 ? `Filters (${formatCount(active.length)})` : "Filters"}
+            {active.length > 0
+              ? messages.filtersCount({
+                  count: active.length,
+                  countText: formatCount(active.length),
+                })
+              : messages.filters}
           </Button>
         </div>
         <FilterChips filters={chips} onClear={clear} onClearAll={reset} />
@@ -938,17 +981,15 @@ export function FilterBar({
           <SheetFooter>
             <Button intent="ghost" onPress={reset}>
               <RotateCcw data-slot="icon" aria-hidden="true" />
-              Reset all
+              {messages.resetAll}
             </Button>
             <Button intent="primary" onPress={() => setSheetOpen(false)}>
-              {resultCount == null ? (
-                "Show results"
-              ) : (
-                <>
-                  Show <FormattedNumber value={resultCount} />{" "}
-                  {resultCount === 1 ? "result" : "results"}
-                </>
-              )}
+              {resultCount == null
+                ? messages.showResults
+                : messages.showResultsCount({
+                    count: resultCount,
+                    countText: formatCount(resultCount),
+                  })}
             </Button>
           </SheetFooter>
         </SheetContent>
@@ -985,7 +1026,7 @@ export function FilterBar({
                   <>
                     {": "}
                     <span className="font-normal opacity-80">
-                      {describeFilter(field.variant, values[field.id])}
+                      {describeFilter(field.variant, values[field.id], undefined, messages)}
                     </span>
                   </>
                 )}
@@ -1004,9 +1045,9 @@ export function FilterBar({
       })}
       {addable.length > 0 && (
         <Menu>
-          <Button aria-label="Add a filter" size={BAR_SIZE} intent="ghost" isCircle>
+          <Button aria-label={messages.addFilterLabel} size={BAR_SIZE} intent="ghost" isCircle>
             <Plus data-slot="icon" aria-hidden="true" />
-            Filter
+            {messages.addFilter}
           </Button>
           <MenuContent onAction={(key) => setAdded((current) => [...current, String(key)])}>
             {addable.map((field) => (
@@ -1020,7 +1061,7 @@ export function FilterBar({
       {active.length > 0 && (
         <Button intent="ghost" size={BAR_SIZE} className="ms-auto" onPress={reset}>
           <RotateCcw data-slot="icon" aria-hidden="true" />
-          Reset
+          {messages.reset}
         </Button>
       )}
     </div>

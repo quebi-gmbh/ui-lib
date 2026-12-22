@@ -39,6 +39,14 @@ build script can import under bun without pulling in React/JSX.
 5. **Quebi styling only.** Use quebi tokens, never the old Cellestial tokens (`brand-*`, `ink-*`,
    `text-body-*`, `rounded-xs`). See the styling section below.
 6. **`@/` is the `src/` alias.** It's fine — shadcn's CLI rewrites it for consumers.
+7. **No English the app cannot replace.** Text the component draws on its own — a button label,
+   an `aria-label`, an empty state, a validation message — is a key in `UiMessages`
+   (`src/lib/messages.ts`), read with `useUiMessages("<namespace>")`, with today's English as its
+   default. Anything with a count or a name in it is a function of its arguments, so the
+   translation owns word order and plurals. A prop that already sets the text still wins. Declare
+   the namespaces on the meta (`messages: [...]`) — the page lists their keys, and
+   `tests/ui-messages.test.tsx` fails on one read but not declared; add the component to that
+   test's pseudo-locale scenarios too.
 
 ## Quebi styling cheatsheet — the app surface
 
