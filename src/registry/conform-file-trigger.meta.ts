@@ -7,4 +7,5 @@ export const conformFileTriggerMeta: ComponentMeta = {
     "The quebi FileTrigger and DropZone wired to Conform. Binds a file field through a hidden file input, so FormData carries real File objects.",
   category: "Conform",
   tags: ["form", "conform", "file", "upload", "dropzone", "validation"],
+  messages: ["fileTrigger"],
 }

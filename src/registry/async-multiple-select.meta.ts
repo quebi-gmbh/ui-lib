@@ -18,4 +18,5 @@ export const asyncMultipleSelectMeta: ComponentMeta = {
     "pagination",
     "interactive",
   ],
+  messages: ["select"],
 }

@@ -7,6 +7,7 @@ import type { Selection } from "react-aria-components"
 import { ListBox, ListBoxItem } from "react-aria-components"
 import type { ListData } from "react-stately"
 import { type ConformListItem, useConformListControl } from "@/lib/conform-list-control"
+import { useUiMessages } from "@/lib/messages"
 import { cn } from "@/lib/utils"
 import { ColorSwatch } from "@/components/color-swatch"
 import {
@@ -96,6 +97,7 @@ export function ConformColorSwatchPicker({
   className,
 }: ConformColorSwatchPickerProps) {
   const fieldRef = useRef<HTMLDivElement>(null)
+  const messages = useUiMessages("colorPicker")
   const selection = useConformListControl({
     initialValue: field.initialValue,
     list,
@@ -149,7 +151,7 @@ export function ConformColorSwatchPicker({
           still announced — aria-describedby is in the labelable set and survives. */}
       <ListBox
         data-slot="control"
-        aria-label={label ?? "Colors"}
+        aria-label={label ?? messages.colors}
         data-invalid={hasErrors || undefined}
         aria-describedby={describedBy(
           hasErrors && field.errorId,

@@ -223,6 +223,8 @@ export interface FileTriggerMessages {
   browseFile: string
   browseFiles: string
   browseFolder: string
+  /** `ConformFileTrigger`'s drop surface, when it has no `dropZoneLabel`. */
+  dropFilesHere: string
 }
 
 export interface DialogMessages {
@@ -241,6 +243,78 @@ export interface SearchFieldMessages {
 
 // @merge-anchor interfaces calendar
 // @merge-anchor interfaces chrome
+/**
+ * The searchable pickers: `async-select`, `async-multiple-select`,
+ * `multiple-select`, and the Conform variants built on them.
+ */
+export interface SelectMessages {
+  /** The input's placeholder while nothing is selected. */
+  placeholder: string
+  /** `AsyncSelect`'s accessible name when nobody gave it one. */
+  selectAnItem: string
+  /** `AsyncSelect`'s ✕ that empties the field. */
+  clearSelection: string
+  /** In the results list while the first page is on its way. */
+  loading: string
+  /** In the results list when the search matched nothing. */
+  noResults: string
+  /** A chip's ✕ in a multiple select. */
+  removeItem: (args: { name: string }) => string
+  /** The results list's accessible name when the control has no `aria-label`. */
+  options: string
+}
+
+export interface TagFieldMessages {
+  /** The accessible name of the group of entered tags. */
+  selectedTags: string
+  /** A tag's ✕. */
+  removeTag: (args: { tag: string }) => string
+  /** The error of a required field left empty, when there is no `requiredMessage`. */
+  required: string
+}
+
+/**
+ * The colour family: `color-picker`, `color-field`, and the Conform colour
+ * field, picker and swatch picker.
+ */
+export interface ColorPickerMessages {
+  /** The `EyeDropper` button's accessible name. */
+  eyeDropper: string
+  /** Shown in place of the `EyeDropper` in a browser without the API. */
+  eyeDropperUnsupported: string
+  /** `ColorField`'s accessible name when nothing else names it. */
+  colorField: string
+  /** `ConformColorField`'s accessible name when it has no `label`. */
+  color: string
+  /** `ConformColorSwatchPicker`'s accessible name when it has no `label`. */
+  colors: string
+  /** `ConformColorPicker`'s trigger while no colour is chosen. */
+  selectColor: string
+  /** The hex input inside `ConformColorPicker`'s popover. */
+  hexColor: string
+}
+
+/** `conform-storage-picker`. */
+export interface StoragePickerMessages {
+  /** The group's accessible name when it has no `label`. */
+  label: string
+  /** A size chip in gigabytes. The submitted value stays `128GB` whatever this says. */
+  gigabytes: (args: Count) => string
+  /** A size chip in terabytes. The submitted value stays `1TB` whatever this says. */
+  terabytes: (args: Count) => string
+}
+
+export interface CommitGraphMessages {
+  /** The list's accessible name. */
+  label: string
+  /** In place of the list when there are no commits. */
+  empty: string
+  /** The load-more button. */
+  loadOlder: string
+  /** The load-more button while a page is in flight. */
+  loading: string
+}
+
 // @merge-anchor interfaces picker
 // @merge-anchor interfaces pinboard
 
@@ -254,6 +328,11 @@ export interface UiMessages {
   searchField: SearchFieldMessages
   // @merge-anchor catalogue calendar
   // @merge-anchor catalogue chrome
+  select: SelectMessages
+  tagField: TagFieldMessages
+  colorPicker: ColorPickerMessages
+  storagePicker: StoragePickerMessages
+  commitGraph: CommitGraphMessages
   // @merge-anchor catalogue picker
   // @merge-anchor catalogue pinboard
 }
@@ -414,6 +493,7 @@ export const defaultUiMessages: UiMessages = {
     browseFile: "browse a file...",
     browseFiles: "browse files...",
     browseFolder: "browse...",
+    dropFilesHere: "Drop files here",
   },
   dialog: {
     close: "Close",
@@ -428,6 +508,40 @@ export const defaultUiMessages: UiMessages = {
   },
   // @merge-anchor defaults calendar
   // @merge-anchor defaults chrome
+  select: {
+    placeholder: "Select…",
+    selectAnItem: "Select an item",
+    clearSelection: "Clear selection",
+    loading: "Loading…",
+    noResults: "No results",
+    removeItem: ({ name }) => `Remove ${name}`,
+    options: "Options",
+  },
+  tagField: {
+    selectedTags: "Selected tags",
+    removeTag: ({ tag }) => `Remove ${tag}`,
+    required: "At least one item is required",
+  },
+  colorPicker: {
+    eyeDropper: "Eye dropper",
+    eyeDropperUnsupported: "EyeDropper is not supported in your browser.",
+    colorField: "Color field",
+    color: "Color",
+    colors: "Colors",
+    selectColor: "Select color",
+    hexColor: "Hex color",
+  },
+  storagePicker: {
+    label: "Storage",
+    gigabytes: ({ countText }) => `${countText}GB`,
+    terabytes: ({ countText }) => `${countText}TB`,
+  },
+  commitGraph: {
+    label: "Commit history",
+    empty: "No commits to show.",
+    loadOlder: "Load older commits",
+    loading: "Loading…",
+  },
   // @merge-anchor defaults picker
   // @merge-anchor defaults pinboard
 }

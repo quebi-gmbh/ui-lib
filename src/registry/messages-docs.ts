@@ -77,6 +77,18 @@ const samples: Samples = {
   searchField: {},
   // @merge-anchor samples calendar
   // @merge-anchor samples chrome
+  select: {
+    removeItem: { name: "{name}" },
+  },
+  tagField: {
+    removeTag: { tag: "{tag}" },
+  },
+  colorPicker: {},
+  storagePicker: {
+    gigabytes: count("size"),
+    terabytes: count("size"),
+  },
+  commitGraph: {},
   // @merge-anchor samples picker
   // @merge-anchor samples pinboard
 }

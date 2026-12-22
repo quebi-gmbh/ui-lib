@@ -4,6 +4,7 @@ import { Check, ChevronDown, Loader2, X } from "lucide-react"
 import { useEffect, useId, useRef, useState } from "react"
 import { useAsyncList } from "react-stately"
 import { PopoverContent } from "@/components/popover"
+import { useUiMessages } from "@/lib/messages"
 import { cn } from "@/lib/utils"
 
 /**
@@ -69,7 +70,7 @@ export function AsyncSelect<T extends AsyncSelectOption>({
   value,
   defaultValue,
   onChange,
-  placeholder = "Select…",
+  placeholder: placeholderProp,
   searchDelay = 250,
   isDisabled,
   isInvalid,
@@ -77,9 +78,12 @@ export function AsyncSelect<T extends AsyncSelectOption>({
   form,
   className,
   id,
-  "aria-label": ariaLabel = "Select an item",
+  "aria-label": ariaLabelProp,
   "aria-describedby": ariaDescribedBy,
 }: AsyncSelectProps<T>) {
+  const messages = useUiMessages("select")
+  const placeholder = placeholderProp ?? messages.placeholder
+  const ariaLabel = ariaLabelProp ?? messages.selectAnItem
   const reactId = useId()
   const listboxId = `${reactId}-listbox`
   const optionId = (key: string) => `${reactId}-opt-${key}`
@@ -294,7 +298,7 @@ export function AsyncSelect<T extends AsyncSelectOption>({
           // biome-ignore lint/correctness/noRestrictedElements: needs onMouseDown preventDefault to keep focus on the combobox input, and stopPropagation so the click does not reopen the listbox — react-aria's Button exposes onPress, which is neither DOM event.
           <button
             type="button"
-            aria-label="Clear selection"
+            aria-label={messages.clearSelection}
             tabIndex={-1}
             onMouseDown={(e) => e.preventDefault()}
             onClick={(e) => {
@@ -340,10 +344,10 @@ export function AsyncSelect<T extends AsyncSelectOption>({
               {isLoading ? (
                 <>
                   <Loader2 className="size-4 animate-spin" aria-hidden="true" />
-                  Loading…
+                  {messages.loading}
                 </>
               ) : (
-                "No results"
+                messages.noResults
               )}
             </div>
           ) : (
