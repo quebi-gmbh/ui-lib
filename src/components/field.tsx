@@ -197,6 +197,21 @@ export function focusFirstControl(container: HTMLElement | null | undefined): bo
 }
 
 /**
+ * The class a registered `<BaseControl type="fieldset">` wears: hidden by CSS
+ * (see `focusFirstControl` above for why not by the `hidden` attribute), and
+ * sized to nothing.
+ *
+ * `sr-only` alone is not enough for a fieldset. Its 1px `width` loses to the
+ * UA's `min-inline-size: min-content` on `<fieldset>`, so the box grows to the
+ * width of the hidden inputs inside it — about 150px each — and, absolutely
+ * positioned at the end of a field, it reached 500px+ and made every page with
+ * a range picker, a range calendar or a week picker scroll sideways on a
+ * phone. `min-w-0` puts the 1px back. `tests/hidden-fieldset.test.ts` fails on
+ * a registered fieldset that does not use this.
+ */
+export const registeredFieldsetClass = "sr-only min-w-0"
+
+/**
  * The label → control → hint stack, in one place.
  *
  * Every field root in this library wears this: `Field` below, and the root of

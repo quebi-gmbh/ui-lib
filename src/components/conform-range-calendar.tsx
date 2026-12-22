@@ -12,6 +12,7 @@ import {
   Field,
   FieldError,
   focusFirstControl,
+  registeredFieldsetClass,
   Label,
 } from "@/components/field"
 import { RangeCalendar } from "@/components/range-calendar"
@@ -122,7 +123,7 @@ export function ConformRangeCalendar({
         defaultValue={control.defaultValue}
         hidden={false}
         tabIndex={-1}
-        className="sr-only"
+        className={registeredFieldsetClass}
       />
 
       {label && (

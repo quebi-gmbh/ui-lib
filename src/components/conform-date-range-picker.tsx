@@ -12,7 +12,14 @@ import {
   type DateRangePickerProps,
   DateRangePickerTrigger,
 } from "@/components/date-range-picker"
-import { Description, FieldError, fieldStyles, focusFirstControl, Label } from "@/components/field"
+import {
+  Description,
+  FieldError,
+  fieldStyles,
+  focusFirstControl,
+  Label,
+  registeredFieldsetClass,
+} from "@/components/field"
 
 /** The wire shape: two ISO `YYYY-MM-DD` strings, submitted as `<name>.start` / `<name>.end`. */
 export interface ConformDateRange {
@@ -127,7 +134,7 @@ export function ConformDateRangePicker({
         defaultValue={control.defaultValue}
         hidden={false}
         tabIndex={-1}
-        className="sr-only"
+        className={registeredFieldsetClass}
       />
       {label && (
         <Label className={cn(hasErrors && "text-quebi-danger")}>
