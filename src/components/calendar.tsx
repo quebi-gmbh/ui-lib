@@ -33,6 +33,7 @@ import { Button } from "@/components/button"
 import { MonthPicker } from "@/components/month-picker"
 import { Select, SelectContent, SelectItem, SelectLabel, SelectTrigger } from "@/components/select"
 import { getDateTimeFormat } from "@/lib/intl"
+import { useUiMessages } from "@/lib/messages"
 import { cn } from "@/lib/utils"
 
 /**
@@ -332,6 +333,7 @@ const CalendarBodyModeProvider = ({ children }: { children: React.ReactNode }) =
 const CalendarBody = ({ children }: { children: React.ReactNode }) => {
   const state = useCalendarHeaderState("CalendarBody")
   const { mode, setMode, bodyId } = useCalendarBodyMode("CalendarBody")
+  const messages = useUiMessages("calendar")
   const ref = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
@@ -352,7 +354,7 @@ const CalendarBody = ({ children }: { children: React.ReactNode }) => {
       {mode === "month" ? (
         <MonthPicker
           autoFocus
-          aria-label="Month and year"
+          aria-label={messages.monthAndYear}
           // `mx-auto` for the RangeCalendar case: two months of day grid are far
           // wider than one year of months, and an off-centre grid in a surface
           // sized for the other one reads as a mistake.
@@ -545,6 +547,7 @@ const SelectMonthYear = () => {
  */
 const SelectMonth = () => {
   const state = useCalendarHeaderState("SelectMonth")
+  const messages = useUiMessages("calendar")
   const { locale } = useLocale()
   const formatter = getDateTimeFormat(locale, {
     month: "short",
@@ -568,7 +571,7 @@ const SelectMonth = () => {
   return (
     <Select
       className="[popover-width:8rem]"
-      aria-label="Month"
+      aria-label={messages.month}
       style={{ flex: 1, width: "fit-content" }}
       selectedKey={state.focusedDate.month}
       onSelectionChange={(key) => {
@@ -604,6 +607,7 @@ const yearKey = (date: CalendarDate) => `${date.era}-${date.year}`
 
 const SelectYear = () => {
   const state = useCalendarHeaderState("SelectYear")
+  const messages = useUiMessages("calendar")
   const { locale } = useLocale()
   const formatter = getDateTimeFormat(locale, {
     year: "numeric",
@@ -647,7 +651,7 @@ const SelectYear = () => {
 
   return (
     <Select
-      aria-label="Year"
+      aria-label={messages.year}
       selectedKey={focusedKey}
       onSelectionChange={(key) => {
         const year = years.find((candidate) => candidate.id === key)
@@ -698,6 +702,7 @@ interface CalendarStepperProps {
  */
 const CalendarStepper = ({ unit, label, labelClassName }: CalendarStepperProps) => {
   const state = useCalendarHeaderState("CalendarStepper")
+  const messages = useUiMessages("calendar")
   const { direction } = useLocale()
   const step = (delta: number) =>
     constrain(
@@ -724,7 +729,7 @@ const CalendarStepper = ({ unit, label, labelClassName }: CalendarStepperProps) 
         className={buttonClassName}
         intent="ghost"
         slot={null}
-        aria-label={`Previous ${unit}`}
+        aria-label={unit === "year" ? messages.previousYear : messages.previousMonth}
         isDisabled={state.isDisabled || isSameUnit(unit, previous, state.focusedDate)}
         onPress={() => state.setFocusedDate(previous)}
       >
@@ -747,7 +752,7 @@ const CalendarStepper = ({ unit, label, labelClassName }: CalendarStepperProps) 
         className={buttonClassName}
         intent="ghost"
         slot={null}
-        aria-label={`Next ${unit}`}
+        aria-label={unit === "year" ? messages.nextYear : messages.nextMonth}
         isDisabled={state.isDisabled || isSameUnit(unit, next, state.focusedDate)}
         onPress={() => state.setFocusedDate(next)}
       >

@@ -18,6 +18,7 @@ import {
 import { Button } from "@/components/button"
 import { Popover, PopoverContent } from "@/components/popover"
 import { getDateTimeFormat } from "@/lib/intl"
+import { useUiMessages } from "@/lib/messages"
 import { cn } from "@/lib/utils"
 
 /**
@@ -85,6 +86,7 @@ export function YearPicker({
   "aria-describedby": ariaDescribedBy,
 }: YearPickerProps) {
   const { locale } = useLocale()
+  const messages = useUiMessages("calendar")
   const now = today(getLocalTimeZone())
   const isControlled = value !== undefined
 
@@ -133,13 +135,13 @@ export function YearPicker({
       <PagerHeader
         label={label}
         isDisabled={isDisabled}
-        previousLabel="Previous decade"
-        nextLabel="Next decade"
+        previousLabel={messages.previousDecade}
+        nextLabel={messages.nextDecade}
         onPrevious={() => setDecadeStart(decadeStart - 10)}
         onNext={() => setDecadeStart(decadeStart + 10)}
       />
       <ListBoxPrimitive
-        aria-label={ariaLabel ?? (ariaLabelledBy ? undefined : "Year")}
+        aria-label={ariaLabel ?? (ariaLabelledBy ? undefined : messages.year)}
         aria-labelledby={ariaLabelledBy}
         aria-describedby={ariaDescribedBy}
         layout="grid"
@@ -231,7 +233,7 @@ export function YearPickerField({
   value,
   defaultValue,
   onChange,
-  placeholder = "Select year",
+  placeholder,
   placement = "bottom start",
   className,
   isDisabled,
@@ -239,6 +241,7 @@ export function YearPickerField({
   ...props
 }: YearPickerFieldProps) {
   const { locale } = useLocale()
+  const messages = useUiMessages("calendar")
   const [isOpen, setIsOpen] = useState(false)
   const [uncontrolled, setUncontrolled] = useState<CalendarDate | null>(defaultValue ?? null)
   const selected = value !== undefined ? (value ?? null) : uncontrolled
@@ -247,12 +250,12 @@ export function YearPickerField({
   return (
     <Popover isOpen={isOpen} onOpenChange={setIsOpen}>
       <FieldTrigger
-        aria-label={ariaLabel ?? "Year"}
+        aria-label={ariaLabel ?? messages.year}
         isDisabled={isDisabled}
         className={cn(fieldTriggerStyles, "w-40", className)}
       >
         <span className={cn(!selected && "text-quebi-fg-subtle")}>
-          {selected ? formatter.format(selected.toDate("UTC")) : placeholder}
+          {selected ? formatter.format(selected.toDate("UTC")) : (placeholder ?? messages.selectYear)}
         </span>
         <ChevronDown data-slot="icon" className="text-quebi-fg-subtle" />
       </FieldTrigger>
@@ -260,7 +263,7 @@ export function YearPickerField({
         <YearPicker
           {...props}
           autoFocus
-          aria-label={ariaLabel ?? "Year"}
+          aria-label={ariaLabel ?? messages.year}
           value={selected}
           onChange={(next) => {
             if (value === undefined) setUncontrolled(next)

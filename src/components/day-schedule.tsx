@@ -3,6 +3,7 @@
 import { Time } from "@internationalized/date"
 import { useCallback, useLayoutEffect, useRef, useState } from "react"
 import type { TimeValue } from "react-aria-components"
+import { useUiMessages } from "@/lib/messages"
 import { cn } from "@/lib/utils"
 import { DayScheduleMinimap, minimapScrollTop } from "@/components/day-schedule-minimap"
 import { TimeField, TimeInput } from "@/components/time-field"
@@ -705,6 +706,7 @@ export function DaySchedule({
   className,
   ...props
 }: DayScheduleProps) {
+  const messages = useUiMessages("calendarViews")
   const labelMode: DayScheduleTimeLabels = timeLabels ?? (showTimeLabels ? "static" : "none")
   const isHorizontal = orientation === "horizontal"
   // `"none"` draws nothing in the lane, so neither the orientation nor the
@@ -1129,7 +1131,11 @@ export function DaySchedule({
               const tone = TONES[toneOf(span, index)]
               const laneX = laneOffset + index * laneGap
               const lane = `${laneX}px`
-              const valueText = `${span.label}, ${formatTime(span.start)} to ${formatTime(span.end)}`
+              const valueText = messages.spanRange({
+                span: span.label,
+                from: formatTime(span.start),
+                to: formatTime(span.end),
+              })
               // Rotated, a span's two times run away from each other along the
               // lane and cannot collide; upright they are one column, kept apart
               // by the sweep rather than by the span happening to be long enough.
@@ -1160,7 +1166,7 @@ export function DaySchedule({
                   <div
                     role="slider"
                     tabIndex={interactive ? 0 : -1}
-                    aria-label={`${span.label} span`}
+                    aria-label={messages.span({ span: span.label })}
                     aria-valuemin={0}
                     aria-valuemax={DAY_MINUTES}
                     aria-valuenow={span.start}
@@ -1200,7 +1206,7 @@ export function DaySchedule({
                       key={part}
                       role="slider"
                       tabIndex={interactive ? 0 : -1}
-                      aria-label={`${span.label} ${part} time`}
+                      aria-label={(part === "start" ? messages.spanStartTime : messages.spanEndTime)({ span: span.label })}
                       aria-valuemin={0}
                       aria-valuemax={DAY_MINUTES}
                       aria-valuenow={span[part]}
@@ -1297,7 +1303,7 @@ export function DaySchedule({
                     (["start", "end"] as const).map((edge) => (
                       <EdgeTimeField
                         key={edge}
-                        label={`${span.label} ${edge} time`}
+                        label={(edge === "start" ? messages.spanStartTime : messages.spanEndTime)({ span: span.label })}
                         minutes={span[edge]}
                         {...edgePosition(edge)}
                         transform={edgeTransform[edge]}

@@ -17,4 +17,5 @@ export const dateRangePickerMeta: ComponentMeta = {
     "interactive",
     "leading-zeros",
   ],
+  messages: ["calendar"],
 }

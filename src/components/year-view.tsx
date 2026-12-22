@@ -34,6 +34,7 @@ import { Heading } from "@/components/heading"
 import { Link } from "@/components/link"
 import { isAllDayEvent, weekRange } from "@/lib/calendar"
 import { getDateTimeFormat, getNumberFormat } from "@/lib/intl"
+import { useUiMessages } from "@/lib/messages"
 import { cn } from "@/lib/utils"
 
 /**
@@ -295,10 +296,9 @@ export function YearView<E extends CalendarEvent = CalendarEvent>({
   onDayAction,
   monthHref,
   onMonthAction,
-  dayLabel = (count, day, formatCount) =>
-    `${formatCount(count)} ${count === 1 ? "event" : "events"} on ${day}`,
+  dayLabel: dayLabelProp,
   maxItems = 2,
-  moreLabel = (count) => `+${count} more`,
+  moreLabel: moreLabelProp,
   onMoreClick,
   onEventClick,
   showLegend = true,
@@ -309,11 +309,13 @@ export function YearView<E extends CalendarEvent = CalendarEvent>({
   view,
   views,
   onViewChange,
-  previousYearLabel = "Previous year",
-  nextYearLabel = "Next year",
+  previousYearLabel,
+  nextYearLabel,
   className,
 }: YearViewProps<E>) {
   const locale = useCalendarLocale(localeProp)
+  const messages = useUiMessages("calendarViews")
+  const units = useUiMessages("calendar")
   const today = useCalendarToday(now, timeZone)
   const navigation = useCalendarNavigation({
     date,
@@ -348,6 +350,11 @@ export function YearView<E extends CalendarEvent = CalendarEvent>({
 
   const numbers = getNumberFormat(locale, {})
   const formatCount = (count: number) => numbers.format(count)
+  const dayLabel =
+    dayLabelProp ??
+    ((count: number, day: string) => messages.eventsOnDay({ count, countText: formatCount(count), date: day }))
+  const moreLabel =
+    moreLabelProp ?? ((count: number) => messages.more({ count, countText: formatCount(count) }))
   const dateFormat = getDateTimeFormat(locale, {
     weekday: "short",
     day: "numeric",
@@ -388,8 +395,8 @@ export function YearView<E extends CalendarEvent = CalendarEvent>({
           onNext={navigation.goToNext}
           onToday={navigation.goToToday}
           isTodayDisabled={today !== null && today.year === year.year}
-          previousLabel={previousYearLabel}
-          nextLabel={nextYearLabel}
+          previousLabel={previousYearLabel ?? units.previousYear}
+          nextLabel={nextYearLabel ?? units.nextYear}
         />
       ) : null}
 
@@ -446,15 +453,15 @@ export function YearView<E extends CalendarEvent = CalendarEvent>({
       {showLegend && variant === "heatmap" ? (
         <HeatmapLegend
           max={formatCount(scale)}
-          fewer={legendLabels?.fewer ?? "Fewer"}
-          more={legendLabels?.more ?? "More"}
-          maxText={legendLabels?.max ?? ((max) => `(up to ${max} in a day)`)}
+          fewer={legendLabels?.fewer ?? messages.fewer}
+          more={legendLabels?.more ?? messages.busier}
+          maxText={legendLabels?.max ?? ((max) => messages.upToInADay({ max }))}
           hasScale={scale > 0}
         />
       ) : null}
       {showLegend && variant === "count" ? (
         <p data-slot="year-view-legend" className="text-quebi-fg-muted text-xs">
-          {legendLabels?.count ?? "The number on a day is how many events it has."}
+          {legendLabels?.count ?? messages.countCaption}
         </p>
       ) : null}
     </div>

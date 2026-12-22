@@ -18,6 +18,7 @@ import { ToggleGroup, ToggleGroupItem } from "@/components/toggle-group"
 import { isoWeekNumber, WeekPicker } from "@/components/week-picker"
 import { YearPicker } from "@/components/year-picker"
 import { getDateTimeFormat, getNumberFormat } from "@/lib/intl"
+import { type CalendarMessages, type CalendarViewsMessages, useUiMessages } from "@/lib/messages"
 import { SteadyWidth, useSteadyWidth } from "@/lib/steady-width"
 import { cn } from "@/lib/utils"
 
@@ -244,21 +245,16 @@ export type CalendarViewName =
 export type CalendarViewOption = CalendarViewName | { id: string; label: string }
 
 /**
- * The word for each view the library names, when the caller does not.
+ * The word for each view the library names, when the caller does not — from
+ * `calendarViews.views` in `UiMessages`.
  *
  * A lookup rather than an exhaustive `Record<CalendarViewName, string>`, which
  * an open union cannot be. An unknown key with no `viewLabels` entry and no
  * object form falls back to the key itself — visible, unstyled and obviously
  * yours to fix, rather than an empty segment.
  */
-const DEFAULT_VIEW_LABELS: Record<string, string> = {
-  day: "Day",
-  week: "Week",
-  month: "Month",
-  timeline: "Timeline",
-  agenda: "Agenda",
-  year: "Year",
-}
+const defaultViewLabel = (messages: CalendarViewsMessages, view: string): string | undefined =>
+  Object.hasOwn(messages.views, view) ? messages.views[view as keyof typeof messages.views] : undefined
 
 /**
  * How the view switcher is drawn.
@@ -479,7 +475,7 @@ export function CalendarToolbar({
   view,
   views = ["day", "week", "month", "timeline"],
   viewLabels,
-  viewLabel = "Calendar view",
+  viewLabel: viewLabelProp,
   viewVariant = "responsive",
   onViewChange,
   onPrevious,
@@ -491,19 +487,25 @@ export function CalendarToolbar({
   todayVariant = "responsive",
   previousLabel,
   nextLabel,
-  todayLabel = "Today",
-  navigationLabel = "Calendar navigation",
-  menuLabel = "More options",
+  todayLabel: todayLabelProp,
+  navigationLabel: navigationLabelProp,
+  menuLabel: menuLabelProp,
   startContent,
   children,
   action,
   menu,
   className,
 }: CalendarToolbarProps) {
-  const barPreviousLabel = previousLabel ?? "Previous"
-  const barNextLabel = nextLabel ?? "Next"
-  const popoverPreviousLabel = previousLabel ?? `Previous ${pickerGranularity}`
-  const popoverNextLabel = nextLabel ?? `Next ${pickerGranularity}`
+  const messages = useUiMessages("calendarViews")
+  const units = useUiMessages("calendar")
+  const viewLabel = viewLabelProp ?? messages.viewSwitcher
+  const todayLabel = todayLabelProp ?? messages.today
+  const navigationLabel = navigationLabelProp ?? messages.navigation
+  const menuLabel = menuLabelProp ?? messages.moreOptions
+  const barPreviousLabel = previousLabel ?? messages.previous
+  const barNextLabel = nextLabel ?? messages.next
+  const popoverPreviousLabel = previousLabel ?? STEP_LABELS[pickerGranularity](units).previous
+  const popoverNextLabel = nextLabel ?? STEP_LABELS[pickerGranularity](units).next
 
   // A press that fetches is a press that must not be repeated, so `isPending`
   // reaches every control that moves the date — including the heading, which
@@ -597,7 +599,7 @@ export function CalendarToolbar({
   // name takes the caller's word, then the library's, then the key itself.
   const viewOptions = views.map((option) =>
     typeof option === "string"
-      ? { id: option, label: viewLabels?.[option] ?? DEFAULT_VIEW_LABELS[option] ?? option }
+      ? { id: option, label: viewLabels?.[option] ?? defaultViewLabel(messages, option) ?? option }
       : { id: option.id, label: viewLabels?.[option.id] ?? option.label },
   )
   const activeView = viewOptions.find((option) => option.id === view)
@@ -704,7 +706,7 @@ export function CalendarToolbar({
                 <MenuTrigger
                   // The button says the view; the group name says what kind of
                   // thing it is. `TableDensityToggle` names itself the same way.
-                  aria-label={`${viewLabel}: ${activeView?.label ?? view}`}
+                  aria-label={messages.currentView({ switcher: viewLabel, view: activeView?.label ?? view })}
                   isDisabled={switcherDisabled}
                   className={cn(
                     buttonStyles({ intent: "outline", size: "sm" }),
@@ -1047,8 +1049,9 @@ function CalendarToolbarPicker({
   labelShape,
 }: CalendarToolbarPickerProps) {
   const { locale: ambientLocale } = useLocale()
+  const messages = useUiMessages("calendarViews")
   const [isOpen, setIsOpen] = useState(false)
-  const gridLabel = pickerLabel ?? DEFAULT_GRID_LABELS[granularity]
+  const gridLabel = pickerLabel ?? GRID_LABELS[granularity](messages)
   const { ref: labelRef, style: labelStyle } = useSteadyWidth<HTMLSpanElement>(labelShape)
 
   // Computed here as well as inside the grid, and from the same two inputs, so
@@ -1199,11 +1202,25 @@ function CalendarToolbarPicker({
 }
 
 /** The accessible name of the grid, when the caller does not translate one. */
-const DEFAULT_GRID_LABELS: Record<CalendarToolbarPickerGranularity, string> = {
-  day: "Choose date",
-  week: "Choose week",
-  month: "Choose month",
-  year: "Choose year",
+const GRID_LABELS: Record<
+  CalendarToolbarPickerGranularity,
+  (messages: CalendarViewsMessages) => string
+> = {
+  day: (messages) => messages.chooseDate,
+  week: (messages) => messages.chooseWeek,
+  month: (messages) => messages.chooseMonth,
+  year: (messages) => messages.chooseYear,
+}
+
+/** The popover's chevrons, named for the unit the heading steps by. */
+const STEP_LABELS: Record<
+  CalendarToolbarPickerGranularity,
+  (messages: CalendarMessages) => { previous: string; next: string }
+> = {
+  day: (messages) => ({ previous: messages.previousDay, next: messages.nextDay }),
+  week: (messages) => ({ previous: messages.previousWeek, next: messages.nextWeek }),
+  month: (messages) => ({ previous: messages.previousMonth, next: messages.nextMonth }),
+  year: (messages) => ({ previous: messages.previousYear, next: messages.nextYear }),
 }
 
 /** How much of the date the heading spells out. */
