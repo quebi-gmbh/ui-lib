@@ -199,7 +199,7 @@ async function main() {
 
   console.log(
     auditOnly
-      ? `Measured ${slugs.length} OG scene(s): every one inside its stage, no text under ${TEXT_FLOOR_PX}px, nothing elided.`
+      ? `Measured ${slugs.length} OG scene(s): every one drawn and inside its stage, no text under ${TEXT_FLOOR_PX}px, nothing elided.`
       : `Photographed ${slugs.length} OG images into build/client/og/`,
   )
 }
