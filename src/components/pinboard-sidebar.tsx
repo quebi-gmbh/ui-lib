@@ -149,8 +149,11 @@ function RowText({ row }: { row: PinRow }) {
   return (
     <span className="flex min-w-0 flex-1 flex-col justify-center text-start">
       <span className="truncate leading-4">{row.area.label}</span>
+      {/* A space between the two lines: the column is flex, so it draws nothing, but text-content
+          readers (axe's label-content-name-mismatch, WCAG 2.5.3) would otherwise read "AB". */}
+      {second && " "}
       {second && (
-        <span className="truncate font-normal text-quebi-label leading-3 tracking-normal opacity-80">
+        <span className="truncate font-normal text-quebi-label leading-3 tracking-normal">
           {second}
         </span>
       )}
