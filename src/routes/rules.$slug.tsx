@@ -73,6 +73,28 @@ function replacementLabel(element: string) {
   return /^[A-Za-z][A-Za-z0-9.]*$/.test(element) ? `<${element}>` : element
 }
 
+/**
+ * A class-test chip is a Badge, which is one line by design — right for a tag,
+ * wrong for an entry like "text-quebi-{display-xl,…}, font-display, …". These
+ * wrap inside their column instead, and break inside a long token if they must.
+ */
+const CHIP_WRAP = "h-auto max-w-full whitespace-normal wrap-anywhere text-start"
+
+/**
+ * "src/site/component-sidebar.tsx (the docs-site sidebar, not a library
+ * primitive)": the path is code, the parenthetical is prose about it. Only the
+ * path goes in the code style.
+ */
+function SourceReference({ source }: { source: string }) {
+  const match = /^(\S+)\s+\((.+)\)$/.exec(source)
+  if (!match) return <Code>{source}</Code>
+  return (
+    <>
+      <Code>{match[1]}</Code> ({match[2]})
+    </>
+  )
+}
+
 export default function RuleDetail({ loaderData }: Route.ComponentProps) {
   const { slug } = useParams()
   const rule = getRule(slug)
@@ -197,23 +219,31 @@ export default function RuleDetail({ loaderData }: Route.ComponentProps) {
           <h2 id="class-test" className={cn(ANCHOR, "font-display text-quebi-display-s text-quebi-fg")}>
           the class test
         </h2>
+          {/* min-w-0 on both columns and wrapping chips: a grid column defaults
+              to its content's min width, and an unbreakable chip as wide as
+              "rounded-quebi-{s,l}, rounded-full (square is the default)" pushed
+              its column into the next one and the page off the right edge. */}
           <div className="mt-5 grid border-quebi-rule border-t sm:grid-cols-2">
-            <div className="py-4 sm:me-5 sm:border-quebi-hairline sm:border-e sm:pe-5">
+            <div className="min-w-0 py-4 sm:me-5 sm:border-quebi-hairline sm:border-e sm:pe-5">
               <h3 className="font-mono text-quebi-label text-quebi-success uppercase">allowed</h3>
               <ul className="mt-3 flex flex-wrap gap-1.5">
                 {rule.classPolicy.allowed.map((prefix) => (
-                  <li key={prefix}>
-                    <Badge intent="success">{prefix}</Badge>
+                  <li key={prefix} className="min-w-0 max-w-full">
+                    <Badge intent="success" className={CHIP_WRAP}>
+                      {prefix}
+                    </Badge>
                   </li>
                 ))}
               </ul>
             </div>
-            <div className="border-quebi-hairline border-t py-4 sm:border-t-0">
+            <div className="min-w-0 border-quebi-hairline border-t py-4 sm:border-t-0">
               <h3 className="font-mono text-quebi-danger text-quebi-label uppercase">violating</h3>
               <ul className="mt-3 flex flex-wrap gap-1.5">
                 {rule.classPolicy.violating.map((prefix) => (
-                  <li key={prefix}>
-                    <Badge intent="danger">{prefix}</Badge>
+                  <li key={prefix} className="min-w-0 max-w-full">
+                    <Badge intent="danger" className={CHIP_WRAP}>
+                      {prefix}
+                    </Badge>
                   </li>
                 ))}
               </ul>
@@ -243,7 +273,7 @@ export default function RuleDetail({ loaderData }: Route.ComponentProps) {
               {example.source ? (
                 <p className="mt-1 text-quebi-caption text-quebi-fg-subtle">
                   {example.sourceFixed ? "Was real code in " : "Real code from "}
-                  <Code>{example.source}</Code>
+                  <SourceReference source={example.source} />
                   {example.sourceFixed ? ", until it was fixed" : null}
                 </p>
               ) : null}

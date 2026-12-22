@@ -75,7 +75,7 @@ export const failureModes: FailureMode[] = [
  * it is why these are rules and not a paragraph in CLAUDE.md.
  */
 export const whyLintNotInstructions = {
-  title: "Why a linter, and not just instructions",
+  title: "why a linter, and not just instructions",
   points: [
     {
       title: "Instructions are read once, at best",

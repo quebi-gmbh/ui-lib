@@ -31,7 +31,7 @@ const pad = (n: number) => String(n).padStart(2, "0")
 /** The section head the design repeats: a display-s heading, a mono count on the right. */
 function SectionHead({ title, count }: { title: string; count: string }) {
   return (
-    <div className="mb-5 flex items-end justify-between gap-4">
+    <div className="mb-5 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
       <h2 className="font-display text-quebi-display-s text-quebi-fg">{title}</h2>
       <span className="quebi-eyebrow">{count}</span>
     </div>

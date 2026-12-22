@@ -61,7 +61,10 @@ export function IndexLinkList({ rows, className }: { rows: IndexRow[]; className
           <Link
             to={row.to}
             className={cn(
-              "grid grid-cols-[2.5rem_1fr_auto] items-baseline gap-3.5 px-1 py-3.5 text-quebi-fg",
+              // Below `sm` the meta caption moves under the title instead of
+              // taking a third column: at 390px that column squeezed titles to a
+              // word or two per line and cut descriptions to a stub.
+              "grid grid-cols-[2.5rem_1fr] items-baseline gap-x-3.5 gap-y-1 px-1 py-3.5 text-quebi-fg sm:grid-cols-[2.5rem_1fr_auto]",
               "transition-[padding,background-color] duration-300 ease-out hover:bg-quebi-raised hover:pl-3",
               "outline-none focus-visible:ring-2 focus-visible:ring-quebi-focus focus-visible:ring-inset",
             )}
@@ -78,10 +81,10 @@ export function IndexLinkList({ rows, className }: { rows: IndexRow[]; className
               ) : null}
             </span>
             {row.meta != null ? (
-              <span className="text-right text-quebi-caption text-quebi-fg-subtle">{row.meta}</span>
-            ) : (
-              <span />
-            )}
+              <span className="col-start-2 text-quebi-caption text-quebi-fg-subtle sm:col-start-auto sm:text-right">
+                {row.meta}
+              </span>
+            ) : null}
           </Link>
         </li>
       ))}
