@@ -79,6 +79,19 @@ export function formatCurrency(value: number, locale: string): string {
 }
 
 /**
+ * Format a fraction as a percentage string (0.964 → "96,4 %" in DE, "96.4%" in
+ * EN), with at most one decimal. The string-context twin of
+ * `FormattedPercentage`, so a chart label and a stat beside it agree on where
+ * the sign goes.
+ */
+export function formatPercentage(value: number, locale: string): string {
+  return getNumberFormat(locale, {
+    style: "percent",
+    maximumFractionDigits: 1,
+  }).format(value)
+}
+
+/**
  * A component for formatting numbers using Intl.NumberFormat.
  * Reads locale from the nearest I18nProvider (react-aria-components) when no locale prop is given.
  *

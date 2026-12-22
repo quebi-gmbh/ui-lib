@@ -7,6 +7,7 @@ import { dataTableCellExamples } from "./data-table-cells.examples"
 import { dataTableEditingExamples } from "./data-table-editing.examples"
 import { dataTableFilteringExamples } from "./data-table-filtering.examples"
 import {
+  MONEY_LOCALE,
   Money,
   type Order,
   SMALL_ORDERS,
@@ -66,6 +67,7 @@ const columnShowcase: DataTableColumn<Order>[] = [
         cell: ({ row }) => <Money value={row.amount} />,
         footer: (table) => (
           <FormattedCurrency
+            locale={MONEY_LOCALE}
             value={table
               .getFilteredRowModel()
               .rows.reduce((sum, row) => sum + Number(row.getValue("amount")), 0)}

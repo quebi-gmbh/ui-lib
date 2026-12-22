@@ -1,8 +1,9 @@
 "use client"
 
 import { useMemo } from "react"
-import { Button } from "react-aria-components"
+import { Button, useLocale } from "react-aria-components"
 import { Link } from "@/components/link"
+import { getNumberFormat } from "@/lib/intl"
 import { cn } from "@/lib/utils"
 
 /**
@@ -13,6 +14,8 @@ import { cn } from "@/lib/utils"
  * the value rendered in a fixed mono column on the right. Rows become
  * clickable Buttons when `onValueChange` is provided; a hovered row takes the
  * raised ground behind its bar. Names with an `href` render as a sibling Link.
+ * Without a `valueFormatter` the value is grouped in the nearest I18nProvider's
+ * locale (`8.420` under `de-DE`), never printed with `toString()`.
  */
 type Bar<T> = T & {
   key?: string
@@ -30,13 +33,15 @@ interface BarListProps<T = unknown> extends React.ComponentProps<"div"> {
 
 export function BarList<T>({
   data = [],
-  valueFormatter = (value) => value.toString(),
+  valueFormatter: valueFormatterProp,
   onValueChange,
   sortOrder = "descending",
   className,
   ref,
   ...props
 }: BarListProps<T>) {
+  const { locale } = useLocale()
+  const valueFormatter = valueFormatterProp ?? ((value: number) => getNumberFormat(locale).format(value))
   const Component = onValueChange ? Button : "div"
   const sortedData = useMemo(() => {
     if (sortOrder === "none") {

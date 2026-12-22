@@ -130,6 +130,7 @@ function Results({ rows }: { rows: Part[] }) {
             <span className="font-medium text-quebi-fg text-quebi-body-s tabular-nums">
               <FormattedNumber
                 value={row.price}
+                locale="de-DE"
                 options={{ style: "currency", currency: "EUR", maximumFractionDigits: 0 }}
               />
             </span>

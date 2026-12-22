@@ -6,7 +6,7 @@ export const calendarToolbarOgScene: OgScene = {
   scale: 1.5,
   render: () => (
     <div className="w-176">
-      <CalendarToolbar label="März 2024" view="week" />
+      <CalendarToolbar label="March 2024" view="week" />
     </div>
   ),
 }

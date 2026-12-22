@@ -96,13 +96,30 @@ export function Layout({ children }: { children: React.ReactNode }) {
  * two different strings for the same value and the second one would replace the
  * first at hydration. Declaring it fixes both halves to one answer.
  *
- * It is de-DE because that is what the library's own formatters default to
- * (FormattedDate pins "de" and Europe/Berlin), so the gallery shows components
- * behaving the way they will in a quebi app. `<html lang="en">` above describes
- * the language of the prose, which is a different question from how a number is
- * grouped, and the two are allowed to disagree.
+ * It is `en-DE` — English as spoken in Germany — because the provider answers
+ * two questions at once and this site wants a different answer to each:
+ *
+ * - **Words.** react-aria's built-in strings ("Select", "Remove", "Clear
+ *   search", "Today", the segment names a screen reader reads out, the
+ *   placeholder of an empty date field) are looked up by language and fall
+ *   back from `en-DE` to English. The prose on every page is English and
+ *   `<html lang="en">` says so; a provider of `de-DE` put "Auswählen" and
+ *   "tt.mm.jjjj" beside it, on every page, in every component.
+ * - **Formats.** `Intl` reads the region: under `en-DE` a number groups as
+ *   `8.420,5`, a percentage is `12 %`, a date is `30 Jun 2026` or `30/06/2026`,
+ *   the clock is 24-hour and a week starts on Monday. That is the shape the
+ *   library's own defaults were written for (Europe/Berlin, Monday weeks), so
+ *   the gallery shows components behaving the way they will in a quebi app.
+ *
+ * One thing CLDR does not regionalise: currency. `en-DE` writes money the
+ * English way, `€1,280.00`, which beside `8.420` is two conventions on one
+ * page. So money is pinned instead — every currency on the site (examples,
+ * scenes, routes) passes `locale="de-DE"` to `FormattedCurrency` /
+ * `formatCurrency` and reads `1.280,00 €` like the numbers around it. A new
+ * currency example that leaves the locale off is the one place this provider
+ * gives a different answer from the rest of the page.
  */
-const SITE_LOCALE = "de-DE"
+const SITE_LOCALE = "en-DE"
 
 export default function App() {
   // /og/<slug> is a screenshot canvas, not a page: it renders the 1200×630

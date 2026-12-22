@@ -85,17 +85,26 @@ export function StatusBadge({ status }: { status: Order["status"] }) {
   return <Badge intent={statusIntent[status]}>{status}</Badge>
 }
 
+/**
+ * Money is formatted in `de-DE` on purpose. This site's provider is `en-DE` —
+ * English words, German numbers — and CLDR spells currency in `en-DE` the
+ * English way (`€1,234.00`), which would make a price the one figure on the
+ * page grouped differently from the rest.
+ */
+export const MONEY_LOCALE = "de-DE"
+
 export function Money({ value }: { value: number }) {
-  return <FormattedCurrency value={value} />
+  return <FormattedCurrency value={value} locale={MONEY_LOCALE} />
 }
 
 /**
  * The same currency as `Money`, in the shape react-aria's NumberField takes.
  *
- * A cell that reads €1,234.00 at rest and `1234` once it opens is the value
+ * A cell that reads 1.234,00 € at rest and `1234` once it opens is the value
  * changing shape under the cursor, so an editable money column hands its editor
  * the format its `cell` renders — the one thing an editing cell cannot work out
- * for itself. The commit is unaffected: NumberField submits the parsed number
+ * for itself. NumberField reads its locale from the nearest I18nProvider, so
+ * the editor sits under one naming `MONEY_LOCALE` too. The commit is unaffected: NumberField submits the parsed number
  * whatever it displays.
  */
 export const MONEY_FORMAT: Intl.NumberFormatOptions = {

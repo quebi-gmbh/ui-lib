@@ -28,12 +28,14 @@ import {
 import {
   Money,
   MONEY_FORMAT,
+  MONEY_LOCALE,
   ORDERS,
   type Order,
   SMALL_ORDERS,
   StatusBadge,
   STATUSES,
 } from "./table-fixtures.examples"
+import { I18nProvider } from "react-aria-components"
 import type { ComponentExample } from "./types"
 
 const columns: DataTableColumn<Order>[] = [
@@ -87,7 +89,8 @@ const rowSchema = v.object({
  * height of the row it is in, with its digits still at the right edge and no
  * +/- pair eating the column. The one thing it cannot know is the format — the
  * Amount column renders `<Money>` at rest, so its editor is handed the same
- * options and the cell still reads €1,234.00 once it opens.
+ * options — and the same locale — and the cell still reads 1.234,00 € once it
+ * opens.
  */
 const editors: Record<string, DataTableColumn<Order>["editor"]> = {
   reference: ({ field, label }) => <ConformField field={field} label={label} />,
@@ -102,7 +105,9 @@ const editors: Record<string, DataTableColumn<Order>["editor"]> = {
     </ConformSelect>
   ),
   amount: ({ field, label }) => (
-    <ConformNumberField field={field} label={label} formatOptions={MONEY_FORMAT} />
+    <I18nProvider locale={MONEY_LOCALE}>
+      <ConformNumberField field={field} label={label} formatOptions={MONEY_FORMAT} />
+    </I18nProvider>
   ),
 }
 

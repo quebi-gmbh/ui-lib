@@ -1,5 +1,6 @@
 import { FilterRail, FilterRailLayout } from "@/components/filter-rail"
 import type { FilterField } from "@/lib/data-table"
+import { FormattedNumber } from "@/components/formatted-number"
 import type { OgScene } from "./types"
 
 const fields: FilterField[] = [
@@ -15,8 +16,8 @@ const fields: FilterField[] = [
 ]
 
 const parts = [
-  { name: 'Aperture 55" 4K', price: "€2,490" },
-  { name: "Tilt Mount 400", price: "€129" },
+  { name: 'Aperture 55" 4K', price: 2490 },
+  { name: "Tilt Mount 400", price: 129 },
 ]
 
 /**
@@ -32,9 +33,9 @@ const parts = [
  * "these are the rows the rail is filtering" — in a fifth of the height, which
  * is what leaves room for the rail itself to be readable.
  *
- * The prices are literal strings rather than `FormattedNumber`, because the
- * scene is a photograph: a number that formats per locale would publish a
- * different image depending on where the screenshot ran.
+ * The prices go through `FormattedNumber` with the locale named — `de-DE`, the
+ * locale every price on this site is pinned to — so the photograph is the same
+ * wherever the screenshot ran, and spells money the way the gallery does.
  *
  * The results sit **beside** the rail, which they could not do when this scene
  * was written: `FilterRailLayout` named its own container and then asked that
@@ -69,7 +70,13 @@ export const filterRailOgScene: OgScene = {
         {parts.map((part) => (
           <div key={part.name} className="flex items-center justify-between gap-3">
             <span className="font-medium text-quebi-fg text-sm">{part.name}</span>
-            <span className="text-quebi-fg-muted text-sm tabular-nums">{part.price}</span>
+            <span className="text-quebi-fg-muted text-sm tabular-nums">
+              <FormattedNumber
+                value={part.price}
+                locale="de-DE"
+                options={{ style: "currency", currency: "EUR", maximumFractionDigits: 0 }}
+              />
+            </span>
           </div>
         ))}
       </div>

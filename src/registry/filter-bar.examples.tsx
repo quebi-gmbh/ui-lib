@@ -86,6 +86,7 @@ function Results({ rows }: { rows: Kiosk[] }) {
                 {row.room} ·{" "}
                 <FormattedNumber
                   value={row.price}
+                  locale="de-DE"
                   options={{ style: "currency", currency: "EUR", maximumFractionDigits: 0 }}
                 />
               </span>

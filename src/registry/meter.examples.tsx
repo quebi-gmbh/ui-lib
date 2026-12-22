@@ -55,18 +55,19 @@ export const meterExamples: ComponentExample[] = [
   },
   {
     title: "Formatted value",
-    description: "Use formatOptions to render the value as a currency or unit.",
+    description:
+      "Use formatOptions to render the value as a unit or a currency. The value is formatted in the locale of the nearest I18nProvider, so `620 GB` groups and spaces like every other number on the page.",
     render: () => (
       <div className="w-full max-w-sm">
         <Meter
           value={620}
           minValue={0}
           maxValue={1000}
-          formatOptions={{ style: "currency", currency: "USD" }}
-          aria-label="Budget spent"
+          formatOptions={{ style: "unit", unit: "gigabyte" }}
+          aria-label="Storage used"
         >
           <MeterHeader>
-            <span>Budget spent</span>
+            <span>Storage used</span>
             <MeterValue />
           </MeterHeader>
           <MeterTrack />
