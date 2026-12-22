@@ -239,6 +239,11 @@ export interface SearchFieldMessages {
   placeholder: string
 }
 
+// @merge-anchor interfaces calendar
+// @merge-anchor interfaces chrome
+// @merge-anchor interfaces picker
+// @merge-anchor interfaces pinboard
+
 export interface UiMessages {
   table: TableMessages
   filter: FilterMessages
@@ -247,6 +252,10 @@ export interface UiMessages {
   dialog: DialogMessages
   numberField: NumberFieldMessages
   searchField: SearchFieldMessages
+  // @merge-anchor catalogue calendar
+  // @merge-anchor catalogue chrome
+  // @merge-anchor catalogue picker
+  // @merge-anchor catalogue pinboard
 }
 
 /** What a provider accepts: any subset, at any depth. */
@@ -417,6 +426,10 @@ export const defaultUiMessages: UiMessages = {
     label: "Search",
     placeholder: "Search",
   },
+  // @merge-anchor defaults calendar
+  // @merge-anchor defaults chrome
+  // @merge-anchor defaults picker
+  // @merge-anchor defaults pinboard
 }
 
 const isPlainObject = (value: unknown): value is Record<string, unknown> =>

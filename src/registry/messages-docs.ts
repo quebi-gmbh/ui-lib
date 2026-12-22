@@ -75,6 +75,10 @@ const samples: Samples = {
   dialog: {},
   numberField: {},
   searchField: {},
+  // @merge-anchor samples calendar
+  // @merge-anchor samples chrome
+  // @merge-anchor samples picker
+  // @merge-anchor samples pinboard
 }
 
 export interface MessageDoc {
