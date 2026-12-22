@@ -61,15 +61,14 @@ export const avatarExamples: ComponentExample[] = [
     title: "Sizes",
     description: "The scale runs xs through 9xl; here is a representative slice.",
     render: () => (
-      <Row>
-        <Avatar initials="XS" size="xs" />
-        <Avatar initials="SM" size="sm" />
-        <Avatar initials="MD" size="md" />
-        <Avatar initials="LG" size="lg" />
-        <Avatar initials="XL" size="xl" />
-        <Avatar initials="2X" size="2xl" />
-        <Avatar initials="4X" size="4xl" />
-      </Row>
+      <div className="flex flex-wrap items-end gap-3">
+        {(["xs", "sm", "md", "lg", "xl", "2xl", "4xl"] as const).map((size) => (
+          <div key={size} className="flex flex-col items-center gap-1.5">
+            <Avatar initials="AL" alt={`Ada Lovelace, ${size}`} size={size} />
+            <span className="font-mono text-quebi-caption text-quebi-fg-subtle">{size}</span>
+          </div>
+        ))}
+      </div>
     ),
   },
 ]

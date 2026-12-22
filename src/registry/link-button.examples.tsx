@@ -48,6 +48,7 @@ export const linkButtonExamples: ComponentExample[] = [
   },
   {
     title: "Sizes",
+    description: "The same five sizes as Button, so a link and a button side by side line up.",
     render: () => (
       <Row>
         <LinkButton href="#" size="xs">
@@ -70,6 +71,7 @@ export const linkButtonExamples: ComponentExample[] = [
   },
   {
     title: "With icon",
+    description: "A trailing arrow says the press goes somewhere — it is a link with a button's shape, not an action.",
     render: () => (
       <Row>
         <LinkButton href="#" intent="primary">
@@ -85,6 +87,7 @@ export const linkButtonExamples: ComponentExample[] = [
   },
   {
     title: "Disabled",
+    description: "isDisabled dims the link and marks it aria-disabled, and a press does not navigate.",
     render: () => (
       <Row>
         <LinkButton href="#" intent="primary" isDisabled>

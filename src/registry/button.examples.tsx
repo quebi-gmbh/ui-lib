@@ -1,23 +1,9 @@
+import { Play, Star } from "lucide-react"
 import { Button } from "@/components/button"
 import type { ComponentExample } from "./types"
 
 const Row = ({ children }: { children: React.ReactNode }) => (
-  <div className="flex flex-wrap items-center gap-3">{children}</div>
-)
-
-const StarIcon = () => (
-  <svg
-    data-slot="icon"
-    viewBox="0 0 24 24"
-    fill="none"
-    stroke="currentColor"
-    strokeWidth="1.5"
-    strokeLinecap="round"
-    strokeLinejoin="round"
-    aria-hidden="true"
-  >
-    <path d="M12 2l2.4 5 5.6.8-4 4 1 5.6L12 15l-5 2.4 1-5.6-4-4 5.6-.8z" />
-  </svg>
+  <div className="flex flex-wrap items-center justify-center gap-3">{children}</div>
 )
 
 export const buttonExamples: ComponentExample[] = [
@@ -52,11 +38,11 @@ export const buttonExamples: ComponentExample[] = [
     render: () => (
       <Row>
         <Button intent="primary">
-          <StarIcon />
+          <Play data-slot="icon" aria-hidden="true" />
           run match
         </Button>
         <Button intent="outline">
-          <StarIcon />
+          <Star data-slot="icon" aria-hidden="true" />
           favourite
         </Button>
       </Row>

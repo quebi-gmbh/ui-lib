@@ -14,7 +14,10 @@ export function DescriptionList({ className, ref, ...props }: React.ComponentPro
       ref={ref}
       data-slot="description-list"
       className={cn(
-        "grid grid-cols-1 text-quebi-body-s sm:grid-cols-[min(50%,calc(var(--spacing)*80))_auto]",
+        // `w-full`: the term column is a share of the list's width, so a list
+        // shrink-wrapped by a flex parent sized its own columns from its
+        // content and wrapped values in a narrow strip of a wide box.
+        "grid w-full grid-cols-1 text-quebi-body-s sm:grid-cols-[min(50%,calc(var(--spacing)*80))_auto]",
         className,
       )}
       {...props}

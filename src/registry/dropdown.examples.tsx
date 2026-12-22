@@ -63,7 +63,7 @@ export const dropdownExamples: ComponentExample[] = [
   },
   {
     title: "Icons & keyboard hints",
-    description: "Items can carry a leading icon and a trailing shortcut.",
+    description: "Items can carry a leading icon and a trailing shortcut. The shortcut shows where the pointer is a mouse or trackpad and stays hidden on a touch screen, where there is no keyboard to press it on.",
     render: () => (
       <Surface aria-label="Account" selectionMode="none">
         <DropdownItem textValue="Profile">

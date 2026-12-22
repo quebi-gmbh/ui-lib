@@ -212,7 +212,7 @@ const Filters = () => {
         }
       />
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        <div className="border border-quebi-hairline">
+        <PanelFrame title="Status">
           <TableFilterPanel
             columnId="status"
             label="Status"
@@ -222,8 +222,8 @@ const Filters = () => {
             onApply={(value) => apply("status", "enum", value)}
             onClear={() => apply("status", undefined, undefined)}
           />
-        </div>
-        <div className="border border-quebi-hairline">
+        </PanelFrame>
+        <PanelFrame title="Amount">
           <TableFilterPanel
             columnId="amount"
             label="Amount"
@@ -233,8 +233,8 @@ const Filters = () => {
             onApply={(value) => apply("amount", "number", value)}
             onClear={() => apply("amount", undefined, undefined)}
           />
-        </div>
-        <div className="border border-quebi-hairline">
+        </PanelFrame>
+        <PanelFrame title="Date">
           <TableFilterPanel
             columnId="date"
             label="Date"
@@ -243,7 +243,7 @@ const Filters = () => {
             onApply={(value) => apply("date", "date", value)}
             onClear={() => apply("date", undefined, undefined)}
           />
-        </div>
+        </PanelFrame>
       </div>
       <Note intent="info">
         Each panel is a Conform form over a valibot schema, and Apply is a real
@@ -372,6 +372,18 @@ const PagerAndSelection = () => {
     </div>
   )
 }
+
+/**
+ * A filter panel shown on its own. In a table the header it opens from says
+ * which column it filters; three side by side have no header, and "From" and
+ * "To" are ambiguous until the box says what they are from and to.
+ */
+const PanelFrame = ({ title, children }: { title: string; children: React.ReactNode }) => (
+  <div className="border border-quebi-hairline">
+    <p className="quebi-eyebrow border-b border-quebi-hairline px-3 py-2">{title}</p>
+    {children}
+  </div>
+)
 
 export const tableControlsExamples: ComponentExample[] = [
   {

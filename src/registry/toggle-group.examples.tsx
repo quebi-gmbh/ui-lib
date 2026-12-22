@@ -55,7 +55,8 @@ const UnderlineIcon = () => (
 export const toggleGroupExamples: ComponentExample[] = [
   {
     title: "Single selection",
-    description: "Exactly one item active at a time — items sit apart with a small gutter.",
+    description:
+      "Exactly one item active at a time: pressing another moves the selection to it. The difference from multiple mode is behaviour first — here the items keep a 2px gutter, there they butt together — so name the mode for what it does, not for how it looks.",
     render: () => (
       <ToggleGroup selectionMode="single" defaultSelectedKeys={["list"]}>
         <ToggleGroupItem id="list">list</ToggleGroupItem>
@@ -120,7 +121,7 @@ export const toggleGroupExamples: ComponentExample[] = [
     description: "isCircle rounds the shell and the items at its ends into a pill.",
     render: () => (
       <ToggleGroup selectionMode="multiple" isCircle defaultSelectedKeys={["wifi"]}>
-        <ToggleGroupItem id="wifi">Wi-Fi</ToggleGroupItem>
+        <ToggleGroupItem id="wifi">wi-fi</ToggleGroupItem>
         <ToggleGroupItem id="bt">bluetooth</ToggleGroupItem>
         <ToggleGroupItem id="air">airplane</ToggleGroupItem>
       </ToggleGroup>
