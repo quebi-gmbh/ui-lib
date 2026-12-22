@@ -20,7 +20,7 @@ import {
   GallerySkeleton,
   SourceUnavailable,
 } from "@/site/page-states"
-import { ANCHOR, headingId, OnThisPage, type PageSection } from "@/site/on-this-page"
+import { ANCHOR, headingId, OnThisPage, OnThisPageCompact, type PageSection } from "@/site/on-this-page"
 import { seo } from "@/lib/seo"
 import { cn } from "@/lib/utils"
 import type { ComponentExample, ComponentMeta, ComponentUsage } from "@/registry/types"
@@ -412,6 +412,7 @@ export default function ComponentDetail({ loaderData }: Route.ComponentProps) {
           ))}
         </ul>
       </header>
+      <OnThisPageCompact contents={loaderData.contents} />
 
       {component.usage && <UsageGuidance name={component.name} usage={component.usage} />}
 

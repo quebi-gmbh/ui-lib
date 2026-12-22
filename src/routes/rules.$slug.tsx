@@ -11,7 +11,7 @@ import { Note } from "@/components/note"
 import { Code } from "@/components/text"
 import { seo } from "@/lib/seo"
 import { cn } from "@/lib/utils"
-import { ANCHOR, headingId, OnThisPage, type PageSection } from "@/site/on-this-page"
+import { ANCHOR, headingId, OnThisPage, OnThisPageCompact, type PageSection } from "@/site/on-this-page"
 import { getRule, getRuleGroup, groupRules, severityIntent } from "@/registry/rules"
 import type { RuleMeta } from "@/registry/rules/types"
 import { ruleChecks, ruleExampleHighlights } from "@/registry/rules/highlighted.generated"
@@ -118,6 +118,7 @@ export default function RuleDetail({ loaderData }: Route.ComponentProps) {
           </div>
         ) : null}
       </header>
+      <OnThisPageCompact contents={loaderData.contents} />
 
       <section className="mt-quebi-9">
         <h2 id="catches" className={cn(ANCHOR, "font-display text-quebi-display-s text-quebi-fg")}>
