@@ -102,6 +102,7 @@
                   "DisclosureGroup",
                   "DisclosurePanel",
                   "DisclosureStateContext",
+                  "DropIndicator",
                   "DropZone",
                   "FieldError",
                   "FieldErrorContext",

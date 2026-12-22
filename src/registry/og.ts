@@ -136,6 +136,9 @@ import { numberFieldOgScene } from "./number-field.og"
 import { paginationOgScene } from "./pagination.og"
 import { panelOgScene } from "./panel.og"
 import { pieChartOgScene } from "./pie-chart.og"
+import { pinboardOgScene } from "./pinboard.og"
+import { pinboardDirectoryOgScene } from "./pinboard-directory.og"
+import { pinboardSidebarOgScene } from "./pinboard-sidebar.og"
 import { popoverOgScene } from "./popover.og"
 import { progressBarOgScene } from "./progress-bar.og"
 import { progressCircleOgScene } from "./progress-circle.og"
@@ -316,6 +319,9 @@ export const ogScenes: Record<string, OgScene> = {
   "pagination": paginationOgScene,
   "panel": panelOgScene,
   "pie-chart": pieChartOgScene,
+  "pinboard": pinboardOgScene,
+  "pinboard-directory": pinboardDirectoryOgScene,
+  "pinboard-sidebar": pinboardSidebarOgScene,
   "popover": popoverOgScene,
   "progress-bar": progressBarOgScene,
   "progress-circle": progressCircleOgScene,
