@@ -15,8 +15,8 @@ const EditableSchedule = () => {
 
   return (
     <div className="w-full max-w-md">
-      <div className="mb-5 flex items-baseline justify-between">
-        <div className="font-medium text-quebi-fg tracking-tight">wed 20 aug</div>
+      <div className="mb-5 flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
+        <div className="whitespace-nowrap font-medium text-quebi-fg tracking-tight">wed 20 aug</div>
         <span className="text-quebi-caption text-quebi-fg-subtle">snaps to 15 min</span>
       </div>
       <DaySchedule spans={spans} onSpansChange={setSpans} />
@@ -63,8 +63,8 @@ const TypedTimes = () => {
 
   return (
     <div className="w-full max-w-md">
-      <div className="mb-5 flex items-baseline justify-between">
-        <div className="font-medium text-quebi-fg tracking-tight">wed 20 aug</div>
+      <div className="mb-5 flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
+        <div className="whitespace-nowrap font-medium text-quebi-fg tracking-tight">wed 20 aug</div>
         <span className="text-quebi-caption text-quebi-fg-subtle">type a time, or drag</span>
       </div>
       <DaySchedule spans={spans} onSpansChange={setSpans} timeLabels="editable" height={400} />
@@ -73,12 +73,15 @@ const TypedTimes = () => {
 }
 
 const UprightTimes = () => {
-  const [spans, setSpans] = useState<DaySpan[]>(WORKDAY.slice(0, 3))
+  // Two lanes, not three: an upright lane is 64px wide, and three of them plus
+  // the name column are wider than a phone leaves a card. Past that width the
+  // schedule scrolls sideways rather than cutting the names off.
+  const [spans, setSpans] = useState<DaySpan[]>(WORKDAY.slice(0, 2))
 
   return (
     <div className="w-full max-w-md">
-      <div className="mb-5 flex items-baseline justify-between">
-        <div className="font-medium text-quebi-fg tracking-tight">wed 20 aug</div>
+      <div className="mb-5 flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
+        <div className="whitespace-nowrap font-medium text-quebi-fg tracking-tight">wed 20 aug</div>
         <span className="text-quebi-caption text-quebi-fg-subtle">times read left to right</span>
       </div>
       <DaySchedule
@@ -117,8 +120,8 @@ const HorizontalSchedule = () => {
 
   return (
     <div className="w-full">
-      <div className="mb-5 flex items-baseline justify-between">
-        <div className="font-medium text-quebi-fg tracking-tight">wed 20 aug</div>
+      <div className="mb-5 flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
+        <div className="whitespace-nowrap font-medium text-quebi-fg tracking-tight">wed 20 aug</div>
         <span className="text-quebi-caption text-quebi-fg-subtle">the day runs across</span>
       </div>
       <DaySchedule spans={spans} onSpansChange={setSpans} orientation="horizontal" />

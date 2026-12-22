@@ -26,7 +26,9 @@ export const dayScheduleOgScene: OgScene = {
     <div className="w-72">
       <DaySchedule
         defaultSpans={SPANS}
-        height={180}
+        // 164 and not 180: the box is `height` plus an 8px pad at each end
+        // (task #244), and 196px at 2× no longer fit the stage.
+        height={164}
         tickInterval={360}
         timeLabels="none"
       />

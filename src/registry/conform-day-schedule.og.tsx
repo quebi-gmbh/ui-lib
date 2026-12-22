@@ -17,7 +17,8 @@ export const conformDayScheduleOgScene: OgScene = {
           field={fields.agenda}
           label="Tomorrow's agenda"
           defaultSpans={SPANS}
-          height={130}
+          // The box is `height` plus 16px of end pads; 130 no longer fit at 1.9×.
+          height={122}
           tickInterval={360}
           timeLabels="none"
         />
