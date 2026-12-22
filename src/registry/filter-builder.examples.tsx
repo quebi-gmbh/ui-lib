@@ -1,10 +1,8 @@
-import { useState } from "react"
+import { Fragment, useState } from "react"
 import { Badge } from "@/components/badge"
 import { Card, CardContent } from "@/components/card"
 import { FilterBuilder } from "@/components/filter-builder"
-import { FormattedNumber } from "@/components/formatted-number"
 import { Note } from "@/components/note"
-import { Text } from "@/components/text"
 import type { FilterCondition, FilterField } from "@/lib/data-table"
 import { emptyQuery, facetCounts, filterRows, queryToSearchParams } from "@/lib/data-table"
 import { KIOSKS, type Kiosk } from "./filter-bar.examples"
@@ -50,13 +48,11 @@ function useKiosks(initial: FilterCondition[] = []) {
 function Results({ rows }: { rows: Kiosk[] }) {
   return (
     <div className="flex flex-col gap-2">
-      <Text className="text-quebi-caption text-quebi-fg-subtle">
-        <FormattedNumber value={rows.length} /> of <FormattedNumber value={KIOSKS.length} /> kiosks
-      </Text>
+      {/* No count here: the builder above reports it as resultCount. */}
       <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-5">
         {rows.map((row) => (
-          <Card key={row.id}>
-            <CardContent className="flex flex-col items-start gap-1 p-3">
+          <Card key={row.id} className="p-3">
+            <CardContent className="mt-0 flex flex-col items-start gap-1">
               <span className="font-medium text-quebi-fg text-quebi-body-s">{row.title}</span>
               <span className="text-quebi-caption text-quebi-fg-subtle">{row.room}</span>
               <Badge intent={row.status === "live" ? "success" : "neutral"}>{row.status}</Badge>
@@ -109,6 +105,28 @@ function Negation() {
 }
 
 /**
+ * A URL that wraps between the parts of its query — after `?`, `&` and `=` —
+ * rather than inside a value, which is where `break-all` cut it.
+ */
+function BreakableUrl({ url }: { url: string }) {
+  let offset = 0
+  return (
+    <>
+      {url.split(/(?<=[?&=])/).map((part) => {
+        const key = offset
+        offset += part.length
+        return (
+          <Fragment key={key}>
+            {part}
+            <wbr />
+          </Fragment>
+        )
+      })}
+    </>
+  )
+}
+
+/**
  * The conditions as the query they are.
  *
  * `matchesFilter` promises a client filter and a server query answer the same
@@ -133,10 +151,10 @@ function AsAQuery() {
         onChange={setConditions}
         resultCount={rows.length}
       />
-      <Card>
-        <CardContent className="p-3">
-          <code className="break-all text-quebi-caption text-quebi-fg-muted">
-            {params === "" ? "/kiosks" : `/kiosks?${params}`}
+      <Card className="p-3">
+        <CardContent className="mt-0">
+          <code className="break-words text-quebi-caption text-quebi-fg-muted">
+            <BreakableUrl url={params === "" ? "/kiosks" : `/kiosks?${params}`} />
           </code>
         </CardContent>
       </Card>
