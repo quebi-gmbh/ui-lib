@@ -92,11 +92,12 @@ describe("DayView", () => {
 
   test("a minute becomes a pixel offset on the axis", () => {
     // 8:00–18:00 at 48px/hour is a 480px grid, so 09:00 is 48px down and an
-    // hour is 48px tall.
+    // hour is 48px tall — less the 2px gap that keeps it apart from an event
+    // starting where it ends.
     const { container } = view()
     const block = blocks(container).get("long")
     expect(block?.style.top).toBe("48px")
-    expect(block?.style.height).toBe("96px")
+    expect(block?.style.height).toBe("94px")
   })
 
   test("overlapping events split the width and a free one keeps all of it", () => {
@@ -464,7 +465,8 @@ describe("nothing is drawn outside the axis", () => {
     })
     const block = blocks(container).get("long")
     expect(block?.style.top).toBe("0px")
-    expect(block?.style.height).toBe("256px")
+    // The whole 256px axis, less the 2px gap every block leaves at its foot.
+    expect(block?.style.height).toBe("254px")
   })
 
   test("a block too short to draw is pushed onto the axis, not past its foot", () => {

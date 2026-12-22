@@ -231,9 +231,9 @@ const DragToMove = () => {
 type HeadingVariant = "week" | "day" | "static"
 
 const HEADING_VARIANTS: readonly { id: HeadingVariant; label: string }[] = [
-  { id: "week", label: "Week grid (default)" },
-  { id: "day", label: "Day grid" },
-  { id: "static", label: "Plain heading" },
+  { id: "week", label: "Weeks" },
+  { id: "day", label: "Days" },
+  { id: "static", label: "Plain" },
 ]
 
 const HeadingVariants = () => {
@@ -296,7 +296,7 @@ const LEGEND_PLACEMENTS: readonly { id: LegendPlacement; label: string }[] = [
   { id: "above", label: "Above" },
   { id: "beside", label: "Beside" },
   { id: "below", label: "Below" },
-  { id: "overlay", label: "Over the grid" },
+  { id: "overlay", label: "Overlay" },
 ]
 
 const LegendPlacements = () => {
@@ -318,7 +318,7 @@ const LegendPlacements = () => {
   return (
     <div className="flex w-full flex-col gap-3">
       <ToggleGroup
-        size="sm"
+        size="xs"
         selectionMode="single"
         aria-label="Legend placement"
         selectedKeys={new Set([placement])}
@@ -344,10 +344,15 @@ const LegendPlacements = () => {
       ) : null}
 
       {placement === "beside" ? (
-        <div className="flex w-full items-start gap-4">
+        // Beside from `sm` up; on a phone there is no "beside" a week, so the
+        // legend drops under it rather than taking half the grid's width.
+        <div className="flex w-full flex-col gap-3 sm:flex-row sm:items-start sm:gap-4">
           {view}
           {/* A column rather than a row: direction is layout, so it is a class. */}
-          <CalendarLegend calendars={CALENDARS} className="w-28 shrink-0 flex-col items-start" />
+          <CalendarLegend
+            calendars={CALENDARS}
+            className="sm:w-28 sm:shrink-0 sm:flex-col sm:items-start"
+          />
         </div>
       ) : null}
 

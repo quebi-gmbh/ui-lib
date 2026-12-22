@@ -211,8 +211,11 @@ export type CalendarToolbarControlPlacement = "bar" | "popover"
  *   a square; this is the one control in it whose width is a word, and
  *   `Aujourd\u2019hui` next to a heading spelling out a date in full is the
  *   difference between a bar and a bar that wraps.
+ * - `responsive` — the default: the word, and the icon below 448px of
+ *   toolbar, where those pixels belong to the heading. A container query, like
+ *   the switcher's collapse, so it is right in the prerender (task #244).
  */
-export type CalendarToolbarTodayVariant = "text" | "icon"
+export type CalendarToolbarTodayVariant = "text" | "icon" | "responsive"
 
 /**
  * The views a toolbar can switch between. A subset is fine; the order is yours.
@@ -294,6 +297,19 @@ export type CalendarToolbarNavigationLayout = "bracketing" | "paired"
 export interface CalendarToolbarProps {
   /** What you are looking at — usually `calendarRangeLabel(...)`. */
   label: React.ReactNode
+  /**
+   * The heading on a narrow toolbar — usually `calendarRangeLabel(days, {
+   * length: "compact" })`: `21–27 Dec` for `21–27 December 2026`.
+   *
+   * Below 448px of toolbar (a phone, or a narrow column) the bar has about a
+   * hundred pixels for the heading once the chevrons and today have theirs,
+   * and a spelled-out date cut to `Friday, 30 …` says less than a short one
+   * said whole. The swap is a container query, so the prerender already has
+   * the right one; `label` stays the accessible name at every width, and a
+   * compact label that still does not fit wraps rather than being cut.
+   * Omit it and the heading truncates, as it always has (task #244).
+   */
+  compactLabel?: React.ReactNode
   /**
    * Draw the label as a date picker instead of as text. Default `static`.
    *
@@ -395,7 +411,7 @@ export interface CalendarToolbarProps {
   navigationLayout?: CalendarToolbarNavigationLayout
   /** Where the today button is drawn. Default `bar`; independent of the chevrons. */
   todayPlacement?: CalendarToolbarControlPlacement
-  /** The word or a square icon. Default `text`. */
+  /** The word, a square icon, or the word until the bar is narrow. Default `responsive`. */
   todayVariant?: CalendarToolbarTodayVariant
   /**
    * Accessible names for the two chevrons, and the text on the today button.
@@ -445,6 +461,7 @@ export interface CalendarToolbarProps {
 
 export function CalendarToolbar({
   label,
+  compactLabel,
   labelVariant = "static",
   date,
   onDateChange,
@@ -471,7 +488,7 @@ export function CalendarToolbar({
   navigationPlacement = "bar",
   navigationLayout = "bracketing",
   todayPlacement = "bar",
-  todayVariant = "text",
+  todayVariant = "responsive",
   previousLabel,
   nextLabel,
   todayLabel = "Today",
@@ -518,6 +535,7 @@ export function CalendarToolbar({
     labelVariant === "picker" && date && onDateChange ? (
       <CalendarToolbarPicker
         label={label}
+        compactLabel={compactLabel}
         date={date}
         onDateChange={onDateChange}
         granularity={pickerGranularity}
@@ -592,7 +610,14 @@ export function CalendarToolbar({
     <div
       data-slot="calendar-toolbar"
       aria-busy={isPending || undefined}
-      className={cn("flex flex-wrap items-center justify-between gap-3", className)}
+      // A container, so the heading and today ask how wide the *bar* is — a
+      // toolbar in a 280px column on a desktop is as short of room as one on a
+      // phone. `w-full`, because an inline-size container takes no width from
+      // its content and would collapse as an item in a row.
+      className={cn(
+        "@container/calendar-toolbar flex w-full min-w-0 flex-wrap items-center justify-between gap-3",
+        className,
+      )}
     >
       {/* `min-w-0` on the cluster and `max-w-full` on the group below are what
           let the heading's `truncate` take effect: a flex child's minimum size
@@ -627,7 +652,7 @@ export function CalendarToolbar({
               data-slot="calendar-toolbar-label"
               className="truncate font-display font-light text-base text-quebi-fg"
             >
-              {label}
+              <ToolbarLabelText label={label} compactLabel={compactLabel} />
             </span>
             {/* The spinner's box is drawn whether or not it is spinning. A
                 spinner that appears between the label and the bar is 16px plus
@@ -648,7 +673,10 @@ export function CalendarToolbar({
         )}
       </div>
 
-      <div className="flex items-center gap-2">
+      {/* Wraps too: a switcher, a search field, an action and a `⋯` are wider
+          than a phone, and a cluster that cannot wrap pushes the action — the
+          one thing the bar is for — off the edge of its card (task #244). */}
+      <div className="flex min-w-0 flex-wrap items-center gap-2">
         {view && viewOptions.length > 1 ? (
           <>
             {viewVariant === "menu" ? null : (
@@ -717,8 +745,10 @@ export function CalendarToolbar({
         {action ? (
           <>
             {/* The rule is the slot: without it the action reads as one more
-                segment of the switcher rather than as the thing the bar is for. */}
-            <Separator orientation="vertical" className="mx-1 h-5 self-center" />
+                segment of the switcher rather than as the thing the bar is for.
+                On a narrow bar the cluster wraps, and a rule left at the end of
+                a wrapped row separates nothing, so it goes. */}
+            <Separator orientation="vertical" className="mx-1 h-5 self-center @max-md/calendar-toolbar:hidden" />
             {action}
           </>
         ) : null}
@@ -824,7 +854,27 @@ function DateControls({
   ) : null
 
   const jumpToToday = onToday ? (
-    todayVariant === "icon" ? (
+    todayVariant === "responsive" ? (
+      // One button whose contents follow the bar's width, rather than two with
+      // one hidden: `ButtonGroup` squares its corners off `:first-child` and
+      // `:last-child`, and a hidden sibling still counts as one. The word goes
+      // `sr-only` rather than away, so it is the accessible name at every width
+      // without an `aria-label` repeating it.
+      <Button
+        intent="outline"
+        size="sm"
+        className="@max-md/calendar-toolbar:size-9.5 @max-md/calendar-toolbar:p-0"
+        isDisabled={isDisabled || isTodayDisabled}
+        onPress={onToday}
+      >
+        <CalendarCheck
+          data-slot="icon"
+          className="hidden size-4 @max-md/calendar-toolbar:block"
+          aria-hidden="true"
+        />
+        <span className="@max-md/calendar-toolbar:sr-only">{todayLabel}</span>
+      </Button>
+    ) : todayVariant === "icon" ? (
       // The word is still the accessible name: the icon is a width
       // decision, not a decision to say less.
       <Button
@@ -867,8 +917,40 @@ function DateControls({
   )
 }
 
+/**
+ * The heading's text: `label`, or `compactLabel` once the bar is narrow.
+ *
+ * Both are rendered and a container query picks, because a width read during
+ * render is a hydration bug on a prerendered page. The long one goes `sr-only`
+ * rather than `hidden`, so it stays the accessible name at every width; the
+ * short one is the picture of it and is hidden from the accessibility tree.
+ * The short one may wrap: it was chosen to fit, and a second line on a phone
+ * says more than an ellipsis does.
+ */
+function ToolbarLabelText({
+  label,
+  compactLabel,
+}: {
+  label: React.ReactNode
+  compactLabel: React.ReactNode | undefined
+}) {
+  if (compactLabel === undefined || compactLabel === null) return label
+  return (
+    <>
+      <span className="@max-md/calendar-toolbar:sr-only">{label}</span>
+      <span
+        aria-hidden="true"
+        className="hidden text-balance leading-tight @max-md/calendar-toolbar:block @max-md/calendar-toolbar:whitespace-normal"
+      >
+        {compactLabel}
+      </span>
+    </>
+  )
+}
+
 interface CalendarToolbarPickerProps {
   label: React.ReactNode
+  compactLabel: React.ReactNode
   date: CalendarDate
   onDateChange: (date: CalendarDate) => void
   granularity: CalendarToolbarPickerGranularity
@@ -939,6 +1021,7 @@ interface CalendarToolbarPickerProps {
  */
 function CalendarToolbarPicker({
   label,
+  compactLabel,
   date,
   onDateChange,
   granularity,
@@ -1004,7 +1087,7 @@ function CalendarToolbarPicker({
             wide September can get. It is a `width`, not a `min-width`, so a
             390px viewport still wins and the label still truncates (#208). */}
         <span ref={labelRef} style={labelStyle} className="truncate">
-          {label}
+          <ToolbarLabelText label={label} compactLabel={compactLabel} />
         </span>
         {isPending ? (
           <Loader className="text-quebi-fg-muted" />
@@ -1124,7 +1207,7 @@ const DEFAULT_GRID_LABELS: Record<CalendarToolbarPickerGranularity, string> = {
 }
 
 /** How much of the date the heading spells out. */
-export type RangeLabelLength = "long" | "short"
+export type RangeLabelLength = "long" | "short" | "compact"
 
 export interface RangeLabelOptions {
   locale?: string
@@ -1137,6 +1220,11 @@ export interface RangeLabelOptions {
    * A heading is the widest thing in the toolbar and the toolbar has to fit a
    * phone, so this is the caller's lever for that — the component's two are
    * truncation and the collapsing view switcher (task #208). Default `long`.
+   *
+   * `compact` is the phone heading, and what `compactLabel` wants: words, but
+   * abbreviated and without the year — `Tue, 22 Sep`, `21–27 Sep` — because a
+   * reader paging a week on a phone knows the year and wants the days
+   * (task #244). Intl puts the year back when a range crosses one.
    */
   length?: RangeLabelLength
   /**
@@ -1182,22 +1270,32 @@ export function calendarRangeLabel(
 
   const range =
     first.compare(last) === 0
-      ? getDateTimeFormat(locale, {
-          ...(length === "short"
-            ? { day: "2-digit", month: "2-digit" }
-            : { weekday: "long", day: "numeric", month: "long" }),
-          year: "numeric",
-          timeZone,
-        }).format(start)
+      ? getDateTimeFormat(
+          locale,
+          length === "compact"
+            ? { weekday: "short", day: "numeric", month: "short", timeZone }
+            : {
+                ...(length === "short"
+                  ? { day: "2-digit", month: "2-digit" }
+                  : { weekday: "long", day: "numeric", month: "long" }),
+                year: "numeric",
+                timeZone,
+              },
+        ).format(start)
       : // `formatRange` is the part of Intl written for exactly this: it elides
         // the shared month or year itself, in whatever way the locale does it.
-        getDateTimeFormat(locale, {
-          ...(length === "short"
-            ? { day: "2-digit", month: "2-digit" }
-            : { day: "numeric", month: first.month === last.month ? "long" : "short" }),
-          year: "numeric",
-          timeZone,
-        }).formatRange(start, end)
+        getDateTimeFormat(
+          locale,
+          length === "compact"
+            ? { day: "numeric", month: "short", timeZone }
+            : {
+                ...(length === "short"
+                  ? { day: "2-digit", month: "2-digit" }
+                  : { day: "numeric", month: first.month === last.month ? "long" : "short" }),
+                year: "numeric",
+                timeZone,
+              },
+        ).formatRange(start, end)
 
   if (!weekNumber) return range
   return `${weekNumberLabel(days, locale, weekNumber)} · ${range}`
@@ -1229,7 +1327,7 @@ export function calendarMonthLabel(
 ): string {
   if (!locale) return ""
   return getDateTimeFormat(locale, {
-    month: length === "short" ? "short" : "long",
+    month: length === "long" ? "long" : "short",
     year: "numeric",
     timeZone,
   }).format(dayToDate(month, timeZone))
@@ -1252,7 +1350,7 @@ export function calendarMonthRangeLabel(
   if (!locale) return ""
   if (first.compare(last) === 0) return calendarMonthLabel(first, { locale, timeZone, length })
   return getDateTimeFormat(locale, {
-    month: length === "short" ? "short" : "long",
+    month: length === "long" ? "long" : "short",
     year: "numeric",
     timeZone,
   }).formatRange(dayToDate(first, timeZone), dayToDate(last, timeZone))

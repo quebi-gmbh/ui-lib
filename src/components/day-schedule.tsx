@@ -137,6 +137,65 @@ const LABEL_GAP = 18
 const HORIZONTAL_AXIS_HEIGHT = 14
 const AXIS_GAP = 10
 
+/**
+ * Air above `00:00` and below `24:00` on a vertical schedule, in pixels.
+ *
+ * Every hour label is centred on its gridline, the two ends included — and a
+ * label centred on the track's first and last pixel has half of itself outside
+ * the track. This is the room for that half: the 9.5px label's line box is
+ * 11.4px, so 6 clears half of it, and 8 also clears the 11px handle of a span
+ * that starts at midnight. It comes out of `height` rather than being added to
+ * it, so the box is still exactly as tall as the prop says.
+ *
+ * It replaced tucking the two end labels inside the track (task #244). A
+ * tucked `00:00` sat below its own rule and `24:00` above its own, so the first
+ * and last gaps of the axis read 30% shorter than the rest and two labels of
+ * thirteen were off their lines — on the one axis whose whole job is spacing.
+ */
+const VERTICAL_END_PAD = 8
+
+/**
+ * The least distance between two hour labels across the page, beyond their own
+ * width. Below it the axis thins — see `horizontalLabelStep`.
+ */
+const HORIZONTAL_LABEL_GAP = 8
+
+/**
+ * Every how-many ticks a horizontal axis labels, for a track `trackWidth` wide
+ * whose widest label is `labelWidth`.
+ *
+ * Across the page the hours share one line, and twelve `00:00`s need ~400px of
+ * it — so a phone-width schedule drew them over each other into one smear of
+ * digits. The gridlines stay (they cost no width); the labels keep every
+ * `step`-th one, where `step` is the smallest that leaves a label's width plus
+ * `HORIZONTAL_LABEL_GAP` between neighbours. The steps are the divisors of the
+ * tick count, so the labels that survive are evenly spaced and still include
+ * both ends of the day.
+ *
+ * The ends are tucked inside the track (`tickShift`), so `00:00` runs its full
+ * width to the right of its rule and its neighbour is centred on its own: the
+ * spacing has to clear one and a half labels, not one.
+ */
+export function horizontalLabelStep(tickCount: number, trackWidth: number, labelWidth: number) {
+  const intervals = Math.max(1, tickCount - 1)
+  const need = labelWidth * 1.5 + HORIZONTAL_LABEL_GAP
+  for (let step = 1; step < intervals; step++) {
+    if (intervals % step !== 0) continue
+    if ((step / intervals) * trackWidth >= need) return step
+  }
+  return intervals
+}
+
+/**
+ * What a horizontal axis is assumed to be before it has been measured: the
+ * track a phone-width card leaves, and a `00:00` at 9.5px. The site is
+ * prerendered, so the first paint has to choose without a width — and the
+ * narrow guess errs towards too few labels for one frame on a wide screen,
+ * which is a gap, rather than a smear on a narrow one.
+ */
+const ASSUMED_TRACK_WIDTH = 180
+const ASSUMED_LABEL_WIDTH = 28
+
 type SpanEdge = "start" | "end"
 
 /** Which way an edge time faces: rotated into its lane, or upright beside it. */
@@ -212,15 +271,20 @@ const EDGE_TRANSFORM: Record<EdgePlacement, Record<SpanEdge, string>> = {
  * tick with track on both sides is untouched, which on an ordinary
  * `tickInterval` is all the rest of them.
  *
- * Across the page it is the same three cases about the same two ends, on the
- * other axis: `00:00` hangs to the right of its rule and `24:00` to the left of
- * its own, so neither half leaves the track and neither is what the viewport
- * finds to scroll.
+ * That is now only the horizontal case: `00:00` hangs to the right of its rule
+ * and `24:00` to the left of its own, so neither half leaves the track and
+ * neither is what the viewport finds to scroll. Down the page the tuck made the
+ * first and last gaps of the axis visibly shorter than the rest, so there the
+ * track keeps `VERTICAL_END_PAD` of air at each end instead and every label —
+ * the ends included — is centred on its rule. Across the page a shortened end
+ * gap is hidden by the label thinning, and padding the ends would cost the
+ * same width the thinning is rationing.
  */
 function tickShift(minute: number, isHorizontal: boolean) {
-  if (minute === 0) return isHorizontal ? "translate-x-0" : "translate-y-0"
-  if (minute === DAY_MINUTES) return isHorizontal ? "-translate-x-full" : "-translate-y-full"
-  return isHorizontal ? "-translate-x-1/2" : "-translate-y-1/2"
+  if (!isHorizontal) return "-translate-y-1/2"
+  if (minute === 0) return "translate-x-0"
+  if (minute === DAY_MINUTES) return "-translate-x-full"
+  return "-translate-x-1/2"
 }
 
 /**
@@ -505,7 +569,9 @@ export interface DayScheduleProps extends Omit<React.ComponentProps<"div">, "onC
   orientation?: DayScheduleOrientation
   /**
    * Height in pixels of the part you can see. At the default `zoom` of 1 that
-   * is also the track's height, because the whole day fits in it.
+   * is also the track's height, because the whole day fits in it. The box is
+   * 16px taller than this: 8px above `00:00` and below `24:00`, so those two
+   * labels centre on their rules like every other hour.
    *
    * It sizes the *day*, so it only applies while the day runs down the page.
    * Horizontal, the day is as wide as the box the schedule was given and the
@@ -669,6 +735,9 @@ export function DaySchedule({
   // Zoom below 1 would be a track shorter than the box holding it, which is a
   // gap at the bottom rather than a smaller day.
   const scale = Math.max(1, zoom)
+  // The air at either end that lets `00:00` and `24:00` centre on their rules.
+  // See `VERTICAL_END_PAD`; across the page this is unused.
+  const endPad = isHorizontal ? 0 : VERTICAL_END_PAD
   const trackHeight = Math.round(height * scale)
   // Whether the track is taller than the box around it — which is the same
   // question as whether that box has anything at all to scroll.
@@ -678,26 +747,91 @@ export function DaySchedule({
   // a scroll applied in a passive effect is a visible jump away from midnight.
   // It runs on mount and when the minute asked for changes — not on every
   // render, which would fight the user's own scrolling.
+  //
+  // And again whenever the viewport changes size *until the reader scrolls*:
+  // a scroll position is pixels, and one taken while the box was still being
+  // laid out — a frame that hydrated before its fonts, a card that grew — is
+  // the right minute in the wrong pixels. The first scroll that is not ours
+  // ends that; after it the position is the reader's.
   useLayoutEffect(() => {
     const viewport = viewportRef.current
     if (!viewport || startMinute === undefined) return
-    // `minimapScrollTop` is named for its caller, but the arithmetic in it —
-    // put this fraction of the content in the middle of this window, without
-    // running off either end — knows nothing about which axis it is on.
-    if (isHorizontal) {
-      viewport.scrollLeft = minimapScrollTop(
-        startMinute / DAY_MINUTES,
-        viewport.scrollWidth,
-        viewport.clientWidth,
-      )
-      return
+    let applied: number | null = null
+    const apply = () => {
+      // `minimapScrollTop` is named for its caller, but the arithmetic in it —
+      // put this fraction of the content in the middle of this window, without
+      // running off either end — knows nothing about which axis it is on.
+      if (isHorizontal) {
+        viewport.scrollLeft = minimapScrollTop(
+          startMinute / DAY_MINUTES,
+          viewport.scrollWidth,
+          viewport.clientWidth,
+        )
+        applied = viewport.scrollLeft
+        return
+      }
+      const trackSpan = trackHeight
+      // The minute's pixel is past the top pad, so the fraction is of the
+      // whole scrolled height rather than of the track alone.
+      const fraction =
+        viewport.scrollHeight > 0
+          ? (endPad + (startMinute / DAY_MINUTES) * trackSpan) / viewport.scrollHeight
+          : 0
+      const centred = minimapScrollTop(fraction, viewport.scrollHeight, viewport.clientHeight)
+      // Snapped to the nearest hour rule, so the window opens with a whole
+      // label at its top edge — `endPad` below it, exactly as the unscrolled
+      // axis shows `00:00` — rather than with whichever one the centring
+      // happened to cut in half.
+      const tickPx = (tickInterval / DAY_MINUTES) * trackSpan
+      const snapped = tickPx > 0 ? Math.round(centred / tickPx) * tickPx : centred
+      viewport.scrollTop = Math.min(snapped, viewport.scrollHeight - viewport.clientHeight)
+      applied = viewport.scrollTop
     }
-    viewport.scrollTop = minimapScrollTop(
-      startMinute / DAY_MINUTES,
-      viewport.scrollHeight,
-      viewport.clientHeight,
-    )
-  }, [startMinute, isHorizontal])
+    apply()
+    if (typeof ResizeObserver === "undefined") return
+    const observer = new ResizeObserver(() => apply())
+    function onScroll() {
+      const now = isHorizontal ? viewport?.scrollLeft : viewport?.scrollTop
+      if (applied !== null && now !== undefined && Math.abs(now - applied) > 1) release()
+    }
+    function release() {
+      observer.disconnect()
+      viewport?.removeEventListener("scroll", onScroll)
+    }
+    observer.observe(viewport)
+    viewport.addEventListener("scroll", onScroll, { passive: true })
+    return release
+  }, [startMinute, isHorizontal, endPad, tickInterval, trackHeight])
+
+  // Across the page every label shares one line, so how many fit is a question
+  // about the width — measured, because the schedule takes its width from its
+  // container. See `horizontalLabelStep`.
+  const axisRef = useRef<HTMLDivElement>(null)
+  const [axisWidths, setAxisWidths] = useState({
+    track: ASSUMED_TRACK_WIDTH * scale,
+    label: ASSUMED_LABEL_WIDTH,
+  })
+  useLayoutEffect(() => {
+    const axis = axisRef.current
+    if (!isHorizontal || !axis || typeof ResizeObserver === "undefined") return
+    const measure = () => {
+      let label = 0
+      for (const child of Array.from(axis.children)) {
+        label = Math.max(label, (child as HTMLElement).offsetWidth)
+      }
+      const track = axis.clientWidth
+      if (track <= 0) return
+      setAxisWidths((previous) =>
+        previous.track === track && previous.label === label
+          ? previous
+          : { track, label: label || ASSUMED_LABEL_WIDTH },
+      )
+    }
+    measure()
+    const observer = new ResizeObserver(measure)
+    observer.observe(axis)
+    return () => observer.disconnect()
+  }, [isHorizontal])
 
   const interactive = !isDisabled && !isReadOnly
 
@@ -817,6 +951,12 @@ export function DaySchedule({
     { length: Math.floor(DAY_MINUTES / tickInterval) + 1 },
     (_, i) => i * tickInterval,
   )
+  // Every how-many ticks carry a label. Down the page each label has its own
+  // line and they all fit; across it they share one. A thinned label is still
+  // rendered, invisibly, so the measurement above can read its width.
+  const labelStep = isHorizontal
+    ? horizontalLabelStep(tickMinutes.length, axisWidths.track, axisWidths.label)
+    : 1
   // Push the name column clear of the widest lane so labels never overlap bars.
   // The clearance does not come from `laneGap`: it is what the *last* lane
   // needs, and the last lane is the one `laneGap` never applies to.
@@ -897,32 +1037,48 @@ export function DaySchedule({
         data-day-schedule-viewport=""
         className={cn(
           "min-w-0 flex-1",
-          isZoomed
-            ? cn(
-                isHorizontal
-                  ? "relative overflow-x-auto overflow-y-hidden overscroll-x-contain"
-                  : "relative overflow-y-auto overflow-x-hidden overscroll-y-contain",
+          isHorizontal
+            ? isZoomed
+              ? "relative overflow-x-auto overflow-y-hidden overscroll-x-contain quebi-scrollbar"
+              : "overflow-visible"
+            : cn(
+                // Down the page the box always clips its own height — the end
+                // pads keep the axis and a midnight handle inside it — and
+                // scrolls sideways when the name column does not fit beside the
+                // lanes: three upright lanes and a name are wider than a phone
+                // gives a card, and a name cut off at the card's edge is a name
+                // nobody can read. On a wide enough box there is nothing to
+                // scroll and no bar is drawn.
+                isZoomed
+                  ? "relative overflow-x-auto overflow-y-auto overscroll-contain quebi-scrollbar"
+                  : "relative overflow-x-auto overflow-y-hidden overscroll-x-contain quebi-scrollbar",
                 // The map replaces the bar rather than sitting next to it — which
                 // is exactly what `quebi-scrollbar-none` is for, so the two
                 // browsers' ways of saying "no bar" are declared in one place and
                 // not here. There is no horizontal map, so there the bar stays.
-                "quebi-scrollbar",
-                minimap && !isHorizontal && "quebi-scrollbar-none",
-              )
-            : "overflow-visible",
+                isZoomed && minimap && "quebi-scrollbar-none",
+              ),
         )}
-        style={isHorizontal ? undefined : { height }}
+        // The day plus the end pads: `height` is the day you see, and the
+        // pads are the room its first and last labels are centred into.
+        style={isHorizontal ? undefined : { height: height + 2 * endPad }}
       >
         <div
           className={cn("flex", isHorizontal ? "flex-col" : "w-full gap-2.5")}
           // Horizontal, `zoom` is the width: the track becomes that many
           // viewports wide and the box above scrolls sideways through it. The
           // gap is the number the name column had to lead in by, so the two
-          // cannot drift.
-          style={isHorizontal ? { width: `${scale * 100}%`, gap: AXIS_GAP } : undefined}
+          // cannot drift. Vertical, the pads are the room the end labels are
+          // centred into.
+          style={
+            isHorizontal
+              ? { width: `${scale * 100}%`, gap: AXIS_GAP }
+              : { paddingBlock: endPad }
+          }
         >
           {/* Hour axis */}
           <div
+            ref={axisRef}
             className={cn(
               "relative flex-none border-quebi-hairline",
               isHorizontal ? "border-b" : "w-10 border-r",
@@ -930,14 +1086,15 @@ export function DaySchedule({
             style={{ height: isHorizontal ? HORIZONTAL_AXIS_HEIGHT : trackHeight }}
             aria-hidden="true"
           >
-            {tickMinutes.map((minute) => (
+            {tickMinutes.map((minute, index) => (
               <div
                 key={minute}
                 className={cn(
-                  "absolute text-[9.5px] text-quebi-fg-subtle tabular-nums",
+                  "absolute whitespace-nowrap text-[9.5px] text-quebi-fg-subtle tabular-nums",
                   // Sitting on the rule it labels, whichever edge that is.
                   isHorizontal ? "bottom-0" : "left-0",
                   tickShift(minute, isHorizontal),
+                  index % labelStep !== 0 && "invisible",
                 )}
                 style={isHorizontal ? { left: toPercent(minute) } : { top: toPercent(minute) }}
               >
@@ -959,9 +1116,10 @@ export function DaySchedule({
                 className={cn(
                   "absolute bg-quebi-hairline",
                   isHorizontal ? "inset-y-0 w-px" : "inset-x-0 h-px",
-                  // Only the last rule moves: a 1px line has no half to centre.
-                  minute === DAY_MINUTES &&
-                    (isHorizontal ? "-translate-x-full" : "-translate-y-full"),
+                  // Only the last rule moves, and only across the page: a 1px
+                  // line has no half to centre, and down the page the end pad
+                  // is there for it to be drawn in.
+                  minute === DAY_MINUTES && isHorizontal && "-translate-x-full",
                 )}
                 style={isHorizontal ? { left: toPercent(minute) } : { top: toPercent(minute) }}
               />
@@ -1105,10 +1263,18 @@ export function DaySchedule({
                   {!isHorizontal && (
                     <div
                       className={cn(
-                        "absolute -translate-y-1/2 whitespace-nowrap text-xs",
+                        // A name that does not fit the room left of the track
+                        // wraps at its spaces before it overflows — and what
+                        // still does not fit scrolls, see the viewport.
+                        "absolute -translate-y-1/2 text-xs leading-tight",
                         tone.text,
                       )}
-                      style={{ left: `${labelOffset}px`, top: `${nameTop}px` }}
+                      style={{
+                        left: `${labelOffset}px`,
+                        top: `${nameTop}px`,
+                        width: "max-content",
+                        maxWidth: `max(calc(100% - ${labelOffset}px), 3rem)`,
+                      }}
                     >
                       {span.label}
                     </div>

@@ -3,20 +3,20 @@
  * scrollbar.
  *
  * A DaySchedule used to be its own outermost box. `zoom` wrapped it in a
- * viewport that scrolls, and at zoom 1 — every schedule that existed before
- * that, and every one on the gallery page — the track is exactly as tall as the
- * viewport, so the claim was that the wrapper changed nothing.
+ * viewport that scrolls, and at zoom 1 the track was exactly as tall as the
+ * viewport. A scroll container clips, so `00:00`, centred on minute 0, lost its
+ * top half and `24:00` its bottom half, and what hung below the last pixel was
+ * scrollable overflow — a 6px bar down a schedule with nothing to scroll.
  *
- * It changed two things, both of them at the ends of the day. A scroll
- * container clips: `00:00`, centred on minute 0, lost its top half, and `24:00`
- * lost its bottom half. And what hung below the last pixel — that label's other
- * half, plus the rule drawn at `top: 100%` — was scrollable overflow, so the
- * browser drew a 6px bar down a schedule with nothing to scroll.
- *
- * Both halves are pinned here, because both are invisible in a DOM without
- * layout and neither has an obvious owner: the ends of the hour axis tuck
- * inside the track, and the viewport only becomes a scroll container when there
- * is something to scroll.
+ * The first answer tucked the two end labels inside the track. That fixed the
+ * clipping and broke the axis: `00:00` sat below its own rule and `24:00` above
+ * its own, so the first and last gaps read visibly shorter than the rest (the
+ * task #244 audit). The answer pinned here is room instead — an 8px pad above
+ * and below the track, added to `height` rather than taken from it — so every
+ * label, the ends included, is centred on its rule and nothing overhangs the
+ * box. Down the page the box therefore always clips its own height, and it
+ * scrolls sideways when a name column too wide for it would otherwise be cut
+ * off at the card's edge.
  */
 import { describe, expect, test } from "bun:test"
 import { render } from "@testing-library/react"
@@ -43,42 +43,36 @@ const rulesOf = (container: HTMLElement) =>
   ).map((el) => /-?translate-y-\S+/.exec(el.className)?.[0])
 
 describe("the ends of the hour axis", () => {
-  test("tuck inside the track — every tick between them stays on its minute", () => {
-    const [first, ...rest] = axisOf(render(<DaySchedule defaultSpans={WORKDAY} />).container)
-    const last = rest.pop()
-    // Midnight hangs below its rule and 24:00 sits above its own; neither has
-    // track on the side its other half would need.
-    expect(first).toEqual(["00:00", "translate-y-0"])
-    expect(last).toEqual(["24:00", "-translate-y-full"])
-    expect(rest.map(([, shift]) => shift)).toEqual(Array(rest.length).fill("-translate-y-1/2"))
+  test("are centred on their rules like every other tick", () => {
+    const axis = axisOf(render(<DaySchedule defaultSpans={WORKDAY} />).container)
+    expect(axis[0]).toEqual(["00:00", "-translate-y-1/2"])
+    expect(axis.at(-1)).toEqual(["24:00", "-translate-y-1/2"])
+    expect(axis.map(([, shift]) => shift)).toEqual(Array(axis.length).fill("-translate-y-1/2"))
   })
 
-  test("are the ends of the day, not the ends of the array", () => {
-    // 500-minute ticks stop at 1000, which has track above and below it like
-    // any other tick and is therefore centred on its minute.
-    const axis = axisOf(render(<DaySchedule defaultSpans={WORKDAY} tickInterval={500} />).container)
-    expect(axis).toEqual([
-      ["00:00", "translate-y-0"],
-      ["08:20", "-translate-y-1/2"],
-      ["16:40", "-translate-y-1/2"],
-    ])
+  test("have the room to be: the track is padded, and the box is `height` plus the pads", () => {
+    const { container } = render(<DaySchedule defaultSpans={WORKDAY} height={400} />)
+    const viewport = viewportOf(container)
+    expect(viewport?.style.height).toBe("416px")
+    expect((viewport?.firstElementChild as HTMLElement | null)?.style.paddingBlock).toBe("8px")
   })
 
-  test("the last gridline is drawn on the track's final pixel, not the row after it", () => {
+  test("every gridline is drawn on its minute, the last one included", () => {
     const rules = rulesOf(render(<DaySchedule defaultSpans={WORKDAY} />).container)
-    // A 1px line has no half to centre, so only the last one moves at all.
-    expect(rules.pop()).toBe("-translate-y-full")
+    expect(rules.length).toBe(13)
     expect(rules).toEqual(Array(rules.length).fill(undefined))
   })
 })
 
 describe("the viewport", () => {
-  test("at zoom 1 is not a scroll container, so nothing clips and no bar is drawn", () => {
+  test("at zoom 1 never scrolls down the page, only sideways when a name needs it", () => {
     const viewport = viewportOf(render(<DaySchedule defaultSpans={WORKDAY} />).container)
-    expect(viewport?.className).toContain("overflow-visible")
+    expect(viewport?.className).toContain("overflow-y-hidden")
     expect(viewport?.className).not.toContain("overflow-y-auto")
-    // No bar is asked for either: there would be nothing for it to scroll.
-    expect(viewport?.className).not.toContain("quebi-scrollbar")
+    expect(viewport?.className).toContain("overflow-x-auto")
+    // A scroll container carries a position, so a hidden input inside it is
+    // laid out against it rather than against a frame above it.
+    expect(viewport?.className).toContain("relative")
   })
 
   test("becomes one with a zoom, wearing the library's bar", () => {
@@ -86,7 +80,7 @@ describe("the viewport", () => {
       render(<DaySchedule defaultSpans={WORKDAY} zoom={3} />).container,
     )
     expect(viewport?.className).toContain("overflow-y-auto")
-    expect(viewport?.className).toContain("overscroll-y-contain")
+    expect(viewport?.className).toContain("overscroll-contain")
     expect(viewport?.className).toContain("quebi-scrollbar")
     expect(viewport?.className).not.toContain("quebi-scrollbar-none")
   })
