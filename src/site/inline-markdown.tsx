@@ -46,7 +46,14 @@ export function renderInlineMarkdown(text: string): ReactNode[] {
   for (const match of text.matchAll(CODE_SPAN)) {
     const start = match.index ?? 0
     if (start > last) out.push(...renderEmphasis(text.slice(last, start), out.length))
-    out.push(<Code key={`c${out.length}`}>{match[1]}</Code>)
+    // A code span in prose can be one long unbreakable token
+    // (`new Intl.DateTimeFormat().resolvedOptions().timeZone`), which pushed a
+    // 390px page sideways; it may break anywhere rather than overflow.
+    out.push(
+      <Code key={`c${out.length}`} className="wrap-break-word">
+        {match[1]}
+      </Code>,
+    )
     last = start + match[0].length
   }
   if (last < text.length) out.push(...renderEmphasis(text.slice(last), out.length))
