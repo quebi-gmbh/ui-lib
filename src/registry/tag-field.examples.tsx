@@ -11,7 +11,7 @@ export const tagFieldExamples: ComponentExample[] = [
       <TagField
         label="Tags"
         placeholder="Add a tag…"
-        className="w-80"
+        className="w-full max-w-80"
         aria-label="Tags"
       />
     ),
@@ -36,7 +36,7 @@ export const tagFieldExamples: ComponentExample[] = [
         label="Topics"
         defaultValue={["design", "engineering", "research"]}
         placeholder="Add a topic…"
-        className="w-80"
+        className="w-full max-w-80"
         aria-label="Topics"
       />
     ),
@@ -50,7 +50,7 @@ export const tagFieldExamples: ComponentExample[] = [
         description="Separate entries with a comma or semicolon."
         defaultValue={["typescript", "react"]}
         placeholder="Add a skill…"
-        className="w-80"
+        className="w-full max-w-80"
         aria-label="Skills"
       />
     ),
@@ -64,7 +64,7 @@ export const tagFieldExamples: ComponentExample[] = [
         isRequired
         requiredMessage="Add at least one recipient"
         placeholder="Add a recipient…"
-        className="w-80"
+        className="w-full max-w-80"
         aria-label="Recipients"
       />
     ),
@@ -77,7 +77,7 @@ export const tagFieldExamples: ComponentExample[] = [
         label="Labels"
         isReadOnly
         defaultValue={["bug", "wontfix"]}
-        className="w-80"
+        className="w-full max-w-80"
         aria-label="Labels"
       />
     ),
@@ -90,7 +90,7 @@ export const tagFieldExamples: ComponentExample[] = [
         label="Categories"
         isDisabled
         defaultValue={["news", "sports"]}
-        className="w-80"
+        className="w-full max-w-80"
         aria-label="Categories"
       />
     ),

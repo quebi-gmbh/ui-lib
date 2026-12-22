@@ -79,7 +79,9 @@ export function Tag({ children, className, color, ...props }: TagProps) {
           "outline-none focus-visible:ring-2 focus-visible:ring-quebi-focus focus-visible:ring-offset-2 focus-visible:ring-offset-quebi-bg",
           "hover:bg-quebi-pressed hover:text-quebi-fg",
           color && tagColors[color],
-          "data-[selected]:bg-quebi-selected data-[selected]:text-quebi-on-selected",
+          // The signal edge as well as the ground: the selected tint alone sits
+          // too close to the resting raised ground to tell the two apart.
+          "data-[selected]:bg-quebi-selected data-[selected]:text-quebi-on-selected data-[selected]:inset-ring data-[selected]:inset-ring-quebi-signal",
           "data-[href]:cursor-pointer",
           allowsRemoving && "pr-1.5",
           isDisabled && "cursor-not-allowed opacity-50",

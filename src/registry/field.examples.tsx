@@ -1,6 +1,5 @@
 import {
   Description,
-  Field,
   FieldError,
   FieldGroup,
   FieldRow,
@@ -24,14 +23,12 @@ export const fieldExamples: ComponentExample[] = [
   {
     title: "Label and description",
     description:
-      "The label → control → hint stack. Field spaces the parts by what they are, so a field with no description and a field with no error still agree: 6px from the label to the control, 6px from the control to the hint, 4px where a description sits directly under the label.",
+      "The label → control → hint stack. Field spaces the parts by what they are, so a field with no description and a field with no error still agree: 6px from the label to the control, 6px from the control to the hint, 4px where a description sits directly under the label. A react-aria field — TextField, Select, NumberField — already wears this stack, so its parts go straight inside it; wrap a control in Field only when it is not one.",
     render: () => (
-      <TextField className="w-72">
-        <Field>
-          <Label>Workspace name</Label>
-          <Description>This is how your team will see it.</Description>
-          <Input placeholder="Acme Inc." />
-        </Field>
+      <TextField className="w-full max-w-72">
+        <Label>Workspace name</Label>
+        <Description>This is how your team will see it.</Description>
+        <Input placeholder="Acme Inc." />
       </TextField>
     ),
   },
@@ -39,12 +36,10 @@ export const fieldExamples: ComponentExample[] = [
     title: "Validation error",
     description: "FieldError renders the message in red when the field is invalid.",
     render: () => (
-      <TextField className="w-72" isInvalid>
-        <Field>
-          <Label>Email</Label>
-          <Input defaultValue="not-an-email" type="email" />
-          <FieldError>Please enter a valid email address.</FieldError>
-        </Field>
+      <TextField className="w-full max-w-72" isInvalid defaultValue="not-an-email">
+        <Label>Email</Label>
+        <Input type="email" />
+        <FieldError>Please enter a valid email address.</FieldError>
       </TextField>
     ),
   },
@@ -55,11 +50,9 @@ export const fieldExamples: ComponentExample[] = [
     render: () => (
       <FieldRow className="w-full max-w-2xl">
         <TextField>
-          <Field>
-            <Label>Notes</Label>
-            <Textarea placeholder="Anything we should know?" />
-            <Description>Markdown is fine.</Description>
-          </Field>
+          <Label>Notes</Label>
+          <Textarea placeholder="Anything we should know?" />
+          <Description>Markdown is fine.</Description>
         </TextField>
         <Select aria-label="Country" defaultSelectedKey="de">
           <Label>Country</Label>
@@ -79,17 +72,13 @@ export const fieldExamples: ComponentExample[] = [
     render: () => (
       <FieldRow className="w-full max-w-2xl">
         <TextField>
-          <Field>
-            <Label>First name</Label>
-            <Input placeholder="Jane" />
-          </Field>
+          <Label>First name</Label>
+          <Input placeholder="Jane" />
         </TextField>
         <TextField isInvalid>
-          <Field>
-            <Label>Last name</Label>
-            <Input defaultValue="" />
-            <FieldError>Required.</FieldError>
-          </Field>
+          <Label>Last name</Label>
+          <Input />
+          <FieldError>Required.</FieldError>
         </TextField>
       </FieldRow>
     ),
@@ -102,24 +91,18 @@ export const fieldExamples: ComponentExample[] = [
       <FieldGroup className="w-full max-w-2xl">
         <FieldRow>
           <TextField>
-            <Field>
-              <Label>First name</Label>
-              <Input placeholder="Jane" />
-            </Field>
+            <Label>First name</Label>
+            <Input placeholder="Jane" />
           </TextField>
           <TextField>
-            <Field>
-              <Label>Last name</Label>
-              <Input placeholder="Doe" />
-            </Field>
+            <Label>Last name</Label>
+            <Input placeholder="Doe" />
           </TextField>
         </FieldRow>
         <TextField>
-          <Field>
-            <Label>Email</Label>
-            <Input type="email" placeholder="jane@example.com" />
-            <Description>We only use this to reach you.</Description>
-          </Field>
+          <Label>Email</Label>
+          <Input type="email" placeholder="jane@example.com" />
+          <Description>We only use this to reach you.</Description>
         </TextField>
       </FieldGroup>
     ),
@@ -128,21 +111,17 @@ export const fieldExamples: ComponentExample[] = [
     title: "Fieldset and legend",
     description: "Group related fields under a Legend with Fieldset.",
     render: () => (
-      <Fieldset className="w-72">
+      <Fieldset className="w-full max-w-72">
         <Legend>Contact details</Legend>
         <Description data-slot="text">We'll only use these to reach you.</Description>
         <FieldGroup>
           <TextField>
-            <Field>
-              <Label>First name</Label>
-              <Input placeholder="Jane" />
-            </Field>
+            <Label>First name</Label>
+            <Input placeholder="Jane" />
           </TextField>
           <TextField>
-            <Field>
-              <Label>Last name</Label>
-              <Input placeholder="Doe" />
-            </Field>
+            <Label>Last name</Label>
+            <Input placeholder="Doe" />
           </TextField>
         </FieldGroup>
       </Fieldset>
@@ -152,12 +131,10 @@ export const fieldExamples: ComponentExample[] = [
     title: "Disabled",
     description: "The whole field dims when the control is disabled.",
     render: () => (
-      <TextField className="w-72" isDisabled>
-        <Field>
-          <Label>Account ID</Label>
-          <Description>Assigned automatically and cannot be changed.</Description>
-          <Input defaultValue="acct_8f31a2" />
-        </Field>
+      <TextField className="w-full max-w-72" isDisabled defaultValue="acct_8f31a2">
+        <Label>Account ID</Label>
+        <Description>Assigned automatically and cannot be changed.</Description>
+        <Input />
       </TextField>
     ),
   },

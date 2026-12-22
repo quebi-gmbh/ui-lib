@@ -249,20 +249,20 @@ export const fieldStackStyles = [
 ].join(" ")
 
 /**
- * The whole look of a field root: the stack above, one footprint rule, and the
- * disabled dimming.
+ * The whole look of a field root: the stack above and one footprint rule.
  *
  * `w-full` is the footprint rule, and it is one rule on purpose. Fields used
  * to be `w-full`, `w-fit` or nothing at all depending on which variant you
  * reached for, so half of them did not fill their cell in a
  * `grid sm:grid-cols-2`. The only fields that keep `w-fit` are the four built
  * on a calendar grid, which say why in their own source.
+ *
+ * There is no disabled dimming here, deliberately. Every part dims itself —
+ * `Label`, `Description` and `FieldError` above, and the control — and opacity
+ * multiplies: a root at 50% over parts at 50% drew a disabled field at 25%,
+ * a label and a border nobody could read.
  */
-export const fieldStyles = cn(
-  "w-full",
-  fieldStackStyles,
-  "in-disabled:opacity-50 disabled:opacity-50",
-)
+export const fieldStyles = cn("w-full", fieldStackStyles)
 
 export function Field({ className, ...props }: React.ComponentProps<"div">) {
   return <div {...props} className={cn(fieldStyles, className)} />
@@ -343,6 +343,12 @@ export function FieldRow({ className, columns = 2, ...props }: FieldRowProps) {
         // (`Slider` does, for its thumb row) is a plain `.flex` at the same
         // specificity as this rule, and the winner would be sheet order.
         "sm:supports-[grid-template-rows:subgrid]:*:grid!",
+        // …except a `<template>`, which react-aria's collection components
+        // (`Select`, `ComboBox`) render beside their field to build the
+        // collection. It is `display: none` until the rule above makes it a
+        // grid, and then it takes a cell of its own and pushes the next field
+        // onto a second line. The higher specificity is what wins here.
+        "[&>template]:hidden!",
         "sm:supports-[grid-template-rows:subgrid]:*:grid-rows-subgrid",
         "sm:supports-[grid-template-rows:subgrid]:[&>*>[data-slot=label]]:row-start-1",
         "sm:supports-[grid-template-rows:subgrid]:[&>*>[slot=description]]:row-start-3",
@@ -383,9 +389,15 @@ export function Fieldset({ className, ...props }: React.ComponentProps<"fieldset
  * a form built from `FieldGroup` and `FieldRow` has one vertical rhythm however
  * the fields are arranged. It carries `data-slot="control"` so a `Fieldset`
  * treats the whole group as one control under its legend.
+ *
+ * The 24px is a flex `gap`, not `space-y-6`. Tailwind's `space-y` is a bottom
+ * margin on every child but the last, and a `FieldRow` sets its own bottom
+ * margin (`-mb-6`, which takes its last line's spacing back off): the row's
+ * class won, the group's 24px under a row was cancelled, and the field after a
+ * row sat flush against it. A gap is not a margin, so the two cannot meet.
  */
 export function FieldGroup({ className, ...props }: React.ComponentPropsWithoutRef<"div">) {
-  return <div data-slot="control" className={cn("space-y-6", className)} {...props} />
+  return <div data-slot="control" className={cn("flex flex-col gap-6", className)} {...props} />
 }
 
 export function Legend({ className, ...props }: React.ComponentProps<"legend">) {

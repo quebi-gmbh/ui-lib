@@ -111,7 +111,9 @@ export function FileTrigger({
             <PaperClipIcon />
           )
         ) : (
-          <Loader />
+          // The button text's colour, not ink: on a primary fill the default
+          // ink spinner was dark on dark.
+          <Loader className="text-current" />
         )}
         {props.children ? (
           props.children

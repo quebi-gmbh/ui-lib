@@ -2,7 +2,7 @@
 
 import { OTPInput, OTPInputContext } from "input-otp"
 import { Minus } from "lucide-react"
-import { use, useCallback, useRef } from "react"
+import { use, useCallback, useRef, useState } from "react"
 import { FieldSizeContext, useFieldSizing } from "@/lib/field-size"
 import { cn } from "@/lib/utils"
 
@@ -42,14 +42,20 @@ function slotIndexAt(input: HTMLInputElement, clientX: number, clientY: number):
  *
  * `md` was 40px before task #186, a step of its own that matched nothing.
  *
+ * Only the width is set; `aspect-square` on the slot makes the height. That is
+ * what lets a row of slots in a column narrower than the code — six `md` slots
+ * and a separator are ~316px, more than a phone's card has — give up width
+ * evenly (`min-w-0` on slot and group) and stay square, where fixed sizes ran
+ * the last slot off the edge.
+ *
  * Written out rather than imported from `input.tsx`, as in `select.tsx` and
  * `number-field.tsx`: three strings are not worth making `Input` a registry
  * dependency of this file.
  */
 const inputOtpSlotSizeStyles = {
-  xs: "size-7.5 text-xs",
-  sm: "size-9.5 text-sm",
-  md: "size-10.5 text-sm",
+  xs: "w-7.5 text-xs",
+  sm: "w-9.5 text-sm",
+  md: "w-10.5 text-sm",
 } as const
 
 type InputOtpSize = keyof typeof inputOtpSlotSizeStyles
@@ -91,10 +97,29 @@ export function InputOTP({
   containerClassName,
   onPointerDown,
   size: sizeProp,
+  value: valueProp,
+  defaultValue,
+  onChange,
   ...props
 }: InputOTPProps) {
   const sizing = useFieldSizing({ size: sizeProp })
   const inputRef = useRef<HTMLInputElement>(null)
+
+  // `OTPInput` keeps its own state seeded from `defaultValue`, but it also
+  // passes `defaultValue` on to the `<input>` beside the `value` it always
+  // sets — and React warns about an input given both. So the uncontrolled case
+  // is held here and the package only ever sees a controlled one.
+  const [uncontrolled, setUncontrolled] = useState(() =>
+    typeof defaultValue === "string" ? defaultValue : "",
+  )
+  const value = valueProp ?? uncontrolled
+  const handleChange = useCallback(
+    (next: string) => {
+      setUncontrolled(next)
+      onChange?.(next)
+    },
+    [onChange],
+  )
 
   /**
    * Put the caret on the slot that was clicked, when the value reaches that
@@ -143,6 +168,8 @@ export function InputOTP({
         )}
         className={cn("disabled:cursor-not-allowed", className)}
         {...props}
+        value={value}
+        onChange={handleChange}
         ref={inputRef}
         onPointerDown={handlePointerDown}
       />
@@ -154,7 +181,7 @@ export function InputOTPGroup({ className, ...props }: React.ComponentProps<"div
   return (
     <div
       data-slot="input-otp-group"
-      className={cn("flex items-center gap-2", className)}
+      className={cn("flex min-w-0 items-center gap-2", className)}
       {...props}
     />
   )
@@ -182,7 +209,7 @@ export function InputOTPSlot({
       data-index={index}
       data-active={isActive}
       className={cn(
-        "relative flex items-center justify-center text-quebi-fg",
+        "relative flex aspect-square min-w-0 items-center justify-center text-quebi-fg",
         inputOtpSlotSizeStyles[size],
         "quebi-field outline-none",
         "transition-[border-color,box-shadow] duration-150",

@@ -3,9 +3,12 @@
 import type { RadioGroupProps, RadioProps } from "react-aria-components"
 import {
   composeRenderProps,
+  LabelContext,
   Label as LabelPrimitive,
+  Provider,
   RadioGroup as RadioGroupPrimitive,
   Radio as RadioPrimitive,
+  TextContext,
 } from "react-aria-components"
 import { cn } from "@/lib/utils"
 
@@ -77,7 +80,19 @@ export function Radio({ className, children, ...props }: RadioProps) {
                 isInvalid && isFocusVisible && "ring-quebi-danger/50",
               )}
             />
-            {content}
+            {/* The group hands its own label and description ids down through
+                these contexts, for the group's Label and Description. An
+                option's RadioLabel and Description would pick them up too, and
+                every option in the group would carry the same two ids. They
+                are the option's text, inside its <label>, and need none. */}
+            <Provider
+              values={[
+                [LabelContext, null],
+                [TextContext, null],
+              ]}
+            >
+              {content}
+            </Provider>
           </div>
         )
       })}

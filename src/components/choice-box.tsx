@@ -48,15 +48,29 @@ function deriveTextValueFromChildren(children: ReactNode): string | undefined {
 }
 
 const choiceBoxStyles = tv({
-  base: "grid [--gutter:--spacing(4)]",
+  base: "grid w-full [--gutter:--spacing(4)]",
   variants: {
+    /**
+     * As many columns as fit, up to `columns`, each card at least the minimum.
+     *
+     * The track is `minmax(min, 1fr)` and the root is `w-full`, and both
+     * matter. `auto-fit` counts its columns by the track's *maximum* when that
+     * is a length, so a `22rem` cap asked three cards for 1088px before it gave
+     * them three columns, and a gallery card at 1440 showed two and an orphan.
+     * And a grid that sizes to its content counts one repetition, so without
+     * `w-full` a centred `ChoiceBox` stacked in one column at any width.
+     *
+     * The `calc(100% / (columns + 1) + 1px)` floor is the "up to": a track
+     * wider than one (columns + 1)th of the row means one more never fits, so
+     * `columns={2}` stays two across in a wide form instead of becoming four.
+     */
     columns: {
       1: "col-span-full grid-cols-[auto_1fr]",
-      2: "grid-cols-1 sm:grid-cols-[repeat(auto-fit,minmax(min(20rem,100%),26rem))] sm:justify-center",
-      3: "grid-cols-1 sm:grid-cols-[repeat(auto-fit,minmax(min(16rem,100%),22rem))] sm:justify-center",
-      4: "grid-cols-1 sm:grid-cols-[repeat(auto-fit,minmax(min(14rem,100%),18rem))] sm:justify-center",
-      5: "grid-cols-1 sm:grid-cols-[repeat(auto-fit,minmax(min(12rem,100%),16rem))] sm:justify-center",
-      6: "grid-cols-1 sm:grid-cols-[repeat(auto-fit,minmax(min(11rem,100%),14rem))] sm:justify-center",
+      2: "grid-cols-1 sm:grid-cols-[repeat(auto-fit,minmax(max(min(16rem,100%),calc(100%/3_+_1px)),1fr))]",
+      3: "grid-cols-1 sm:grid-cols-[repeat(auto-fit,minmax(max(min(13rem,100%),calc(100%/4_+_1px)),1fr))]",
+      4: "grid-cols-1 sm:grid-cols-[repeat(auto-fit,minmax(max(min(10rem,100%),calc(100%/5_+_1px)),1fr))]",
+      5: "grid-cols-1 sm:grid-cols-[repeat(auto-fit,minmax(max(min(9rem,100%),calc(100%/6_+_1px)),1fr))]",
+      6: "grid-cols-1 sm:grid-cols-[repeat(auto-fit,minmax(max(min(8rem,100%),calc(100%/7_+_1px)),1fr))]",
     },
     gap: {
       0: "gap-0",
@@ -103,6 +117,17 @@ const ChoiceBox = <T extends object>({
   isReadOnly,
   ...props
 }: ChoiceBoxProps<T>) => {
+  // GridList has no read-only mode of its own, so read-only is a selection
+  // that cannot move: pinned to what it was given, with changes dropped. The
+  // cards still draw it — a read-only group that hid its answer would say
+  // nothing at all.
+  const readOnlySelection = isReadOnly
+    ? {
+        selectedKeys: props.selectedKeys ?? props.defaultSelectedKeys ?? [],
+        defaultSelectedKeys: undefined,
+        onSelectionChange: undefined,
+      }
+    : {}
   return (
     <ChoiceBoxContext value={{ columns, gap, isReadOnly }}>
       <GridList
@@ -119,6 +144,7 @@ const ChoiceBox = <T extends object>({
           ),
         )}
         {...props}
+        {...readOnlySelection}
       />
     </ChoiceBoxContext>
   )
@@ -221,7 +247,7 @@ const ChoiceBoxItem = ({
         className,
         (className, { isFocusVisible, isSelected, ...renderProps }) => {
           const isFocused = !isReadOnly && renderProps.isFocused
-          const isActive = (!isReadOnly && isSelected) || isFocusVisible
+          const isActive = isSelected || isFocusVisible
           const drawsRing = isFocused || isInvalid
           return choiceBoxItemStyles({
             ...renderProps,
@@ -242,7 +268,7 @@ const ChoiceBoxItem = ({
         },
       )}
     >
-      {composeRenderProps(children, (children, { selectionMode }) => {
+      {composeRenderProps(children, (children, { selectionMode, isSelected }) => {
         const isStringChild = typeof children === "string"
         const hasCustomChildren = typeof children !== "undefined"
 
@@ -265,6 +291,22 @@ const ChoiceBoxItem = ({
               <Checkbox
                 className="col-start-2 self-start group-has-data-[slot=avatar]:col-start-3 group-has-data-[slot=icon]:col-start-3"
                 slot="selection"
+              />
+            )}
+            {/* Single selection gets its own mark, the radio's circle, so a card
+                says which kind of choice it is before anything is chosen —
+                the multiple mode has always said so with its checkbox. The
+                row carries aria-selected; this is only the picture of it. */}
+            {selectionMode === "single" && (
+              <span
+                aria-hidden="true"
+                data-slot="choice-box-indicator"
+                className={cn(
+                  "col-start-2 row-start-1 mt-0.5 flex size-4.5 shrink-0 items-center justify-center self-start rounded-full border border-quebi-fg-muted",
+                  "group-has-data-[slot=avatar]:col-start-3 group-has-data-[slot=icon]:col-start-3",
+                  "transition-colors duration-150 before:size-2 before:rounded-full before:content-['']",
+                  isSelected && "border-quebi-signal before:bg-quebi-signal",
+                )}
               />
             )}
           </>

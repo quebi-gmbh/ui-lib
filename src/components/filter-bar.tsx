@@ -6,8 +6,7 @@ import { parseWithValibot } from "@conform-to/valibot"
 import { ChevronDown, Loader2, Plus, RotateCcw, SlidersHorizontal, X } from "lucide-react"
 import { type ReactNode, useEffect, useId, useMemo, useRef, useState } from "react"
 import * as v from "valibot"
-import { Badge } from "@/components/badge"
-import { Button } from "@/components/button"
+import { Button, buttonStyles } from "@/components/button"
 import { Checkbox } from "@/components/checkbox"
 import { ConformCheckboxGroup } from "@/components/conform-checkbox-group"
 import { ConformDateField } from "@/components/conform-date-field"
@@ -673,8 +672,15 @@ export function FilterChips({
       )}
       {presets && presets.length > 0 && onApplyPreset && (
         <Menu>
-          <MenuTrigger aria-label={messages.savedFilters}>
-            <Badge intent="neutral">{messages.presets}</Badge>
+          {/* Drawn as the ghost button "Clear all" beside it is, with the
+              chevron a menu trigger carries: an outlined Badge here read as a
+              status label, or as a control that had lost its styling. */}
+          <MenuTrigger
+            aria-label={messages.savedFilters}
+            className={buttonStyles({ intent: "ghost", size: "xs" })}
+          >
+            {messages.presets}
+            <ChevronDown data-slot="chevron" aria-hidden="true" />
           </MenuTrigger>
           <MenuContent onAction={(key) => onApplyPreset(String(key))}>
             {presets.map((preset) => (

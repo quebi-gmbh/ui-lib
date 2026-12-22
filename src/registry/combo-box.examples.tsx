@@ -138,13 +138,14 @@ export const comboBoxExamples: ComponentExample[] = [
   },
   {
     title: "Controlled",
+    description: "selectedKey and onSelectionChange; the line below reads the selection back by name.",
     render: () => {
       const ControlledExample = () => {
         const [key, setKey] = useState<string | number | null>("mango")
+        const selected = fruits.find((fruit) => fruit.id === key)
         return (
-          <div className="flex flex-col gap-2">
+          <div className="flex w-full max-w-xs flex-col gap-2">
             <ComboBox
-              className="max-w-xs"
               aria-label="Fruit"
               selectedKey={key}
               onSelectionChange={setKey}
@@ -156,7 +157,7 @@ export const comboBoxExamples: ComponentExample[] = [
                 {(item) => <ComboBoxItem id={item.id}>{item.name}</ComboBoxItem>}
               </ComboBoxContent>
             </ComboBox>
-            <p className="text-quebi-fg-muted text-sm">Selected: {key ?? "none"}</p>
+            <p className="text-quebi-fg-muted text-sm">Selected: {selected?.name ?? "none"}</p>
           </div>
         )
       }

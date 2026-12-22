@@ -156,7 +156,7 @@ export function ConformStoragePicker({
                 "rounded-(--q-radius-control) border px-3 py-1.5 font-medium text-sm transition-colors duration-150",
                 "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-quebi-focus focus-visible:ring-offset-2 focus-visible:ring-offset-quebi-bg",
                 isSelected
-                  ? "border-quebi-hairline bg-quebi-selected text-quebi-signal"
+                  ? "border-quebi-signal bg-quebi-selected text-quebi-signal"
                   : "border-quebi-hairline bg-transparent text-quebi-fg hover:bg-quebi-raised",
               )}
             >

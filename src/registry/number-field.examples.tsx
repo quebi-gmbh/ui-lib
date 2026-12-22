@@ -44,14 +44,14 @@ export const numberFieldExamples: ComponentExample[] = [
       "xs, sm, and the default md — the same scale Input publishes, so xs (30px) and sm (38px) match Button's xs and sm. Narrow fields want hideStepper: the pair costs ~74px before a digit is drawn.",
     render: () => (
       <div className="flex max-w-xs flex-col gap-3">
-        <NumberField defaultValue={1} minValue={0}>
-          <NumberInput size="xs" aria-label="Extra small" hideStepper />
+        <NumberField defaultValue={1} minValue={0} aria-label="Extra small">
+          <NumberInput size="xs" hideStepper />
         </NumberField>
-        <NumberField defaultValue={2} minValue={0}>
-          <NumberInput size="sm" aria-label="Small" hideStepper />
+        <NumberField defaultValue={2} minValue={0} aria-label="Small">
+          <NumberInput size="sm" hideStepper />
         </NumberField>
-        <NumberField defaultValue={3} minValue={0}>
-          <NumberInput aria-label="Medium" hideStepper />
+        <NumberField defaultValue={3} minValue={0} aria-label="Medium">
+          <NumberInput hideStepper />
         </NumberField>
       </div>
     ),
@@ -94,17 +94,19 @@ export const numberFieldExamples: ComponentExample[] = [
   },
   {
     title: "Invalid",
-    description: "Validation styling with an error message.",
+    description:
+      "Validation styling with an error message. A rule the field cannot enforce itself is isInvalid plus a FieldError — a minValue or maxValue is not one: the field clamps to it, so the value could never be out of range to complain about.",
     render: () => (
-      <NumberField defaultValue={120} maxValue={100} isInvalid className="max-w-xs">
+      <NumberField defaultValue={60} minValue={0} maxValue={100} isInvalid className="max-w-xs">
         <Label>Discount</Label>
         <NumberInput suffix="%" />
-        <FieldError>Must be 100 or less.</FieldError>
+        <FieldError>A discount above 50% needs approval.</FieldError>
       </NumberField>
     ),
   },
   {
     title: "Disabled",
+    description: "The label, control and steppers dim together and take no input.",
     render: () => (
       <NumberField defaultValue={3} isDisabled className="max-w-xs">
         <Label>Quantity</Label>
@@ -114,6 +116,7 @@ export const numberFieldExamples: ComponentExample[] = [
   },
   {
     title: "Controlled",
+    description: "value and onChange; the label reads the value back as you type or step.",
     render: () => {
       const ControlledExample = () => {
         const [value, setValue] = useState(8)
