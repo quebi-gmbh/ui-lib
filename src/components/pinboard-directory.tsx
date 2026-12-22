@@ -110,11 +110,15 @@ function DirectoryRow({
       >
         <PinAreaIcon area={area} className="text-quebi-fg-muted" />
         <span className="truncate">{area.label}</span>
+        {/* Spaces between label and badges: the row is flex, so they draw nothing, but the link's
+            visible text must read as words for its name to contain it (WCAG 2.5.3). */}
+        {context && " "}
         {context && (
           <Badge intent={context === labels.workflow ? "neutral" : (hue ?? "neutral")}>
             {context}
           </Badge>
         )}
+        {area.isNew && " "}
         {area.isNew && <Badge intent="brand">{labels.isNew}</Badge>}
         <span className="flex-1" />
         {!!area.count && (

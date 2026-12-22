@@ -78,6 +78,34 @@ const barLinks = () =>
     .getAllByRole("link")
     .map((link) => link.getAttribute("aria-label"))
 
+/**
+ * What axe's `label-content-name-mismatch` (WCAG 2.5.3) reads: the link's visible text, its text
+ * nodes joined with nothing between them, must sit inside its accessible name. A label and a
+ * second line drawn next to each other with no space read as one word ("invoicesstudio a").
+ * Like axe, both sides are compared with punctuation dropped and whitespace collapsed.
+ */
+const curate = (s: string) =>
+  s
+    .replace(/[\p{P}]/gu, "")
+    .replace(/\s+/g, " ")
+    .trim()
+    .toLowerCase()
+const visibleText = (el: Element): string =>
+  Array.from(el.childNodes)
+    .map((node) =>
+      node.nodeType === Node.TEXT_NODE
+        ? (node.textContent ?? "")
+        : node instanceof Element && node.getAttribute("aria-hidden") !== "true"
+          ? visibleText(node)
+          : "",
+    )
+    .join("")
+const expectNameContainsText = (links: HTMLElement[]) => {
+  for (const link of links) {
+    expect(curate(link.getAttribute("aria-label") ?? "")).toContain(curate(visibleText(link)))
+  }
+}
+
 describe("the bar", () => {
   test("lists the fixed block first, then the user's entries, each named with its workspace", () => {
     setup()
@@ -93,6 +121,13 @@ describe("the bar", () => {
       "aria-current",
       "page",
     )
+  })
+
+  test("an entry outside its group names its workspace in words that match what it shows", () => {
+    setup({ initial: { ...emptyPinboard, entries: ["calendar", "a/reports"] } })
+    const link = within(bar()).getByRole("link", { name: "reports, studio a" })
+    expect(within(link).getByText("studio a")).toBeInTheDocument()
+    expectNameContainsText(within(bar()).getAllByRole("link"))
   })
 
   test("says on the directory entry that something is waiting outside the bar", () => {
@@ -295,6 +330,7 @@ describe("the directory window", () => {
       "invoices, studio a",
       "invoices, studio b",
     ])
+    expectNameContainsText(results)
     await user.keyboard("{Enter}")
     await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument())
   })
