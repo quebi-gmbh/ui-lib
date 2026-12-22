@@ -246,6 +246,7 @@ export const fieldStackStyles = [
   "[&>[slot=description]+[data-slot=control]]:mt-1.5",
   "[&>[data-slot=control]+[slot=description]]:mt-1.5",
   "[&>[data-slot=control]+[slot=errorMessage]]:mt-1.5",
+  "[&>[slot=description]+[slot=errorMessage]]:mt-1",
 ].join(" ")
 
 /**
@@ -278,11 +279,20 @@ export function Field({ className, ...props }: React.ComponentProps<"div">) {
  * questions about the *row*, which is why they are answered here rather than
  * in each of the thirty-three variants.
  *
- * The row is a three-row grid — label, control, hint — and each field is
- * handed a `grid-template-rows: subgrid` spanning all three, so every label
- * lands on row 1, every control on row 2 and every description-or-error on row
- * 3. Each row then sizes to its tallest member and the fields share three
- * baselines whatever their heights.
+ * The row is a four-row grid — label, control, hint, and an error that has a
+ * hint above it — and each field is handed a `grid-template-rows: subgrid`
+ * spanning all four, so every label lands on row 1, every control on row 2 and
+ * every description-or-error on row 3. Each row then sizes to its tallest
+ * member and the fields share their baselines whatever their heights.
+ *
+ * The fourth row is for a field that has both. With three rows its description
+ * and its error both asked for row 3 of one column, and auto-placement answered
+ * by opening an implicit second column: the field split down the middle into
+ * two narrow halves (173px of a 328px cell). An error that follows a
+ * description goes to row 4 instead, under the hint; an error on its own stays
+ * on row 3, in the space reserved for it. Row 4 is empty — 0px plus one row
+ * gap — until some field in the row needs it, and the field's bottom margin
+ * below gives that gap back.
  *
  * The hint row carries a floor of one line of caption text, so a field going
  * invalid fills reserved space instead of pushing the page down. That
@@ -331,28 +341,35 @@ export function FieldRow({ className, columns = 2, ...props }: FieldRowProps) {
         // and it is the `grid sm:grid-cols-2` a consumer writes today.
         "sm:grid sm:gap-x-4 sm:gap-y-6",
         fieldRowColumns[columns],
-        // With subgrid: three rows, the last with a floor of one line of hint.
-        "sm:supports-[grid-template-rows:subgrid]:[grid-template-rows:auto_auto_minmax(--spacing(4.5),auto)]",
+        // With subgrid: four rows — label, control, a hint row with a floor of
+        // one line, and the row an error takes when a hint is already above it.
+        "sm:supports-[grid-template-rows:subgrid]:[grid-template-rows:auto_auto_minmax(--spacing(4.5),auto)_auto]",
         // `!` for the same reason as the margins below: `sm:gap-y-6` above and
         // this differ only by a variant, so tailwind-merge keeps both and the
         // winner would be sheet order.
         "sm:supports-[grid-template-rows:subgrid]:gap-y-1.5!",
-        // A field spans all three rows and lays its parts out on them.
-        "sm:supports-[grid-template-rows:subgrid]:*:row-span-3",
+        // A field spans all four rows and lays its parts out on them.
+        "sm:supports-[grid-template-rows:subgrid]:*:row-span-4",
         // `!` on the display: a field root that keeps a flex column of its own
         // (`Slider` does, for its thumb row) is a plain `.flex` at the same
         // specificity as this rule, and the winner would be sheet order.
-        "sm:supports-[grid-template-rows:subgrid]:*:grid!",
-        // …except a `<template>`, which react-aria's collection components
-        // (`Select`, `ComboBox`) render beside their field to build the
-        // collection. It is `display: none` until the rule above makes it a
-        // grid, and then it takes a cell of its own and pushes the next field
-        // onto a second line. The higher specificity is what wins here.
+        //
+        // Not on a `<template>`. react-aria's collection components (`Select`,
+        // `ComboBox`) render one right before their field to build the
+        // collection; it is `display: none` until a rule like this makes it a
+        // grid, and then it takes a cell of its own: the select moves one
+        // column right and leaves an empty cell where it belonged. Excluding it
+        // from the selector, rather than winning it back with a second `!`
+        // rule, leaves nothing to a specificity contest.
+        "sm:supports-[grid-template-rows:subgrid]:[&>:not(template)]:grid!",
         "[&>template]:hidden!",
         "sm:supports-[grid-template-rows:subgrid]:*:grid-rows-subgrid",
         "sm:supports-[grid-template-rows:subgrid]:[&>*>[data-slot=label]]:row-start-1",
         "sm:supports-[grid-template-rows:subgrid]:[&>*>[slot=description]]:row-start-3",
         "sm:supports-[grid-template-rows:subgrid]:[&>*>[slot=errorMessage]]:row-start-3",
+        // An error after a description goes under it, on the fourth row; the
+        // longer selector outranks the one above.
+        "sm:supports-[grid-template-rows:subgrid]:[&>*>[slot=description]~[slot=errorMessage]]:row-start-4",
         "sm:supports-[grid-template-rows:subgrid]:[&>*>*:not([data-slot=label]):not([slot=description]):not([slot=errorMessage])]:row-start-2",
         // The row's gap replaces the stack's margins. The `!` is load-bearing
         // for the same reason it is in `pagination.tsx`: tailwind-merge groups
@@ -362,10 +379,11 @@ export function FieldRow({ className, columns = 2, ...props }: FieldRowProps) {
         "sm:supports-[grid-template-rows:subgrid]:[&>*>*]:mt-0!",
         // A row that overflows its columns wraps, and the 6px row gap is then
         // also the gap between the two lines — far too tight. The margin puts
-        // 24px back between them; the negative one on the row takes the last
-        // line's copy of it off again.
+        // 24px back between them: 18px of it, plus the 6px gap above the
+        // fourth row, which is there whether or not an error fills it. The
+        // negative margin on the row takes the last line's copy off again.
         "sm:supports-[grid-template-rows:subgrid]:-mb-6",
-        "sm:supports-[grid-template-rows:subgrid]:*:mb-6",
+        "sm:supports-[grid-template-rows:subgrid]:*:mb-4.5",
         className,
       )}
     />

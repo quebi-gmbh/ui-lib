@@ -69,6 +69,12 @@ interface InputProps extends Omit<PrimitiveInputProps, "size"> {
 
 export function Input({ className, ref, size: sizeProp, ...props }: InputProps) {
   const { size } = useFieldSizing({ size: sizeProp })
+  // A hidden input is a value, not a control: no frame, and no block wrapper.
+  // The `<span>` below is `display: block`, so in a `grid gap-*` form every
+  // hidden value wrapped in one added an empty row and a gap above it.
+  if (props.type === "hidden") {
+    return <InputPrimitive ref={ref} className={className} {...props} />
+  }
   return (
     <span data-slot="control" className="relative block w-full">
       <InputPrimitive
