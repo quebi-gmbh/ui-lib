@@ -10,7 +10,8 @@ const TriggerButton = ({ children }: { children: React.ReactNode }) => (
 export const tooltipExamples: ComponentExample[] = [
   {
     title: "Default",
-    description: "Hover or focus the trigger to reveal the tooltip.",
+    description:
+      "Hover or focus the trigger to reveal the tooltip. Touch has neither — a tap presses the trigger and shows nothing — so a tooltip adds to a control's own label and never carries the only copy of what it does: on a phone it is never seen.",
     render: () => (
       <Tooltip>
         <TriggerButton>hover me</TriggerButton>

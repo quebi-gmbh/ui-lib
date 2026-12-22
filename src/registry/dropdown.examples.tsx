@@ -36,7 +36,7 @@ const Surface = ({
 export const dropdownExamples: ComponentExample[] = [
   {
     title: "Items",
-    description: "Plain items with hover and keyboard focus on the dark surface.",
+    description: "Plain items, with the raised ground under hover and keyboard focus.",
     render: () => (
       <Surface aria-label="Actions" selectionMode="none">
         <DropdownItem>profile</DropdownItem>

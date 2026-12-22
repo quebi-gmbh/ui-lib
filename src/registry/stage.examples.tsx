@@ -9,14 +9,13 @@ export const stageExamples: ComponentExample[] = [
   {
     title: "Cinematic",
     description:
-      "The default: the stage light from the top right, the mark as a watermark, a label under the nav and the headline set low.",
+      "The default: the stage light from the top right, the mark as a watermark, a label under the nav and the headline set low. On a page of its own the first stage's LowTitle takes `as=\"h1\"`, and the larger cut on a wide screen with it; here it is the default h2, because this page already has its h1.",
     frame: "none",
     render: () => (
       <Stage>
         <Logo />
         <Eyebrow>scene 01 — the studio</Eyebrow>
         <LowTitle
-          as="h1"
           title="full-stack software development."
           action={<TextLink href="#">get started →</TextLink>}
         >

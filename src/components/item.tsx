@@ -18,7 +18,11 @@ import { cn } from "@/lib/utils"
  * Every slot is optional and they lay out in source order, so a row can be a
  * title alone, or a title and an action, without an empty column holding space.
  * The content slot takes the free width and truncates the title and the
- * secondary line rather than wrapping them under the trailing slots.
+ * secondary line rather than wrapping them under the trailing slots — down to
+ * 10rem. Below that the trailing slots wrap to a second line of their own,
+ * the action at the end, instead: at phone width a role and a button left the name
+ * "Aurelia Va…" and the email "aurelia@queb…", which is truncation the row
+ * paid for nothing.
  */
 export function ItemGroup({ className, ref, ...props }: React.ComponentProps<"ul">) {
   return (
@@ -43,7 +47,7 @@ export function Item({ className, ref, ...props }: React.ComponentProps<"li">) {
     <li
       ref={ref}
       data-slot="item"
-      className={cn("flex min-w-0 items-center gap-3 py-3", className)}
+      className={cn("flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1.5 py-3", className)}
       {...props}
     />
   )
@@ -67,7 +71,7 @@ export function ItemContent({ className, ref, ...props }: React.ComponentProps<"
     <div
       ref={ref}
       data-slot="item-content"
-      className={cn("flex min-w-0 flex-1 flex-col", className)}
+      className={cn("flex min-w-40 flex-1 flex-col", className)}
       {...props}
     />
   )
@@ -120,7 +124,10 @@ export function ItemActions({ className, ref, ...props }: React.ComponentProps<"
     <div
       ref={ref}
       data-slot="item-actions"
-      className={cn("flex shrink-0 items-center gap-2", className)}
+      className={cn(
+        "ms-auto flex shrink-0 items-center gap-2",
+        className,
+      )}
       {...props}
     />
   )
