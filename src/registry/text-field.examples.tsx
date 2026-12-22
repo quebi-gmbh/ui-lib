@@ -29,6 +29,7 @@ export const textFieldExamples: ComponentExample[] = [
   },
   {
     title: "Disabled",
+    description: "The label and the control dim together and take no input; the value stays readable.",
     render: () => (
       <TextField className="w-full max-w-64" isDisabled>
         <Label>API key</Label>
