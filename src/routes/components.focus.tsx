@@ -147,7 +147,9 @@ function DemoField({ variant, trigger, state }: DemoFieldProps) {
 
 function VariantTile({ variant, trigger, state, surface }: DemoFieldProps & { surface: Surface }) {
   return (
-    <Card className="gap-4">
+    // min-w-0: a grid item is as wide as its widest unbreakable line by default,
+    // and the box-shadow recipes pushed a 390px page 100px sideways.
+    <Card className="min-w-0 gap-4">
       <div className="flex items-start justify-between gap-3">
         <h3 className="font-display text-quebi-fg text-quebi-title">{variant.name}</h3>
         <Badge intent={VERDICT_INTENT[variant.verdict]}>{VERDICT_LABEL[variant.verdict]}</Badge>
@@ -157,11 +159,14 @@ function VariantTile({ variant, trigger, state, surface }: DemoFieldProps & { su
         <DemoField variant={variant} trigger={trigger} state={state} />
       </div>
 
-      <pre className="relative overflow-x-auto overflow-y-hidden bg-quebi-raised p-3 font-mono text-quebi-caption text-quebi-fg-muted">
+      {/* Wrapped, not scrolled: a recipe is a few declarations, and a cut-off
+          one with no scroll cue read as the whole of it. */}
+      <pre className="whitespace-pre-wrap wrap-break-word bg-quebi-raised p-3 font-mono text-quebi-caption text-quebi-fg-muted">
         {variant.css}
       </pre>
 
-      <Text className="text-quebi-body-s text-quebi-fg-muted"><InlineMarkdown>{variant.note}</InlineMarkdown>
+      <Text className="text-quebi-body-s text-quebi-fg-muted">
+        <InlineMarkdown>{variant.note}</InlineMarkdown>
       </Text>
       <Text className="mt-auto text-quebi-caption text-quebi-fg-subtle">{variant.verdictWhy}</Text>
     </Card>
