@@ -2,6 +2,7 @@
 
 import type { FieldMetadata } from "@conform-to/react"
 import { composeRenderProps } from "react-aria-components"
+import { useUiMessages } from "@/lib/messages"
 import { cn } from "@/lib/utils"
 import {
   ColorField,
@@ -43,6 +44,7 @@ export function ConformColorField({
   className,
   ...props
 }: ConformColorFieldProps) {
+  const messages = useUiMessages("colorPicker")
   const hasErrors = !field.valid && !!field.errors
   const isRequired = field.required ?? false
   const initialValue = (field.initialValue as string) ?? ""
@@ -61,7 +63,7 @@ export function ConformColorField({
       // it — so `?? label` announced "Brand color Brand color" (task #147).
       // The literal is only for the unlabelled case, where nothing else names
       // the control.
-      aria-label={props["aria-label"] ?? (label ? undefined : "Color")}
+      aria-label={props["aria-label"] ?? (label ? undefined : messages.color)}
       className={composeRenderProps(className, (resolved) => cn(fieldStyles, resolved))}
     >
       {label && (

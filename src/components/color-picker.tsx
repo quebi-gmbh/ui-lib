@@ -8,6 +8,7 @@ import {
   parseColor,
 } from "react-aria-components"
 import { Button, type ButtonProps } from "@/components/button"
+import { useUiMessages } from "@/lib/messages"
 import { cn } from "@/lib/utils"
 
 /**
@@ -75,12 +76,13 @@ interface EyeDropperProps {
 
 const EyeDropper = ({ size = "sq-sm", className }: EyeDropperProps) => {
   const state = use(ColorPickerStateContext)
+  const messages = useUiMessages("colorPicker")
   if (!state) throw new Error("EyeDropper must be used within a ColorPicker")
 
   if (typeof window !== "undefined" && !window.EyeDropper) {
     return (
       <span className="text-quebi-caption text-quebi-fg-muted">
-        EyeDropper is not supported in your browser.
+        {messages.eyeDropperUnsupported}
       </span>
     )
   }
@@ -88,7 +90,7 @@ const EyeDropper = ({ size = "sq-sm", className }: EyeDropperProps) => {
   return (
     <Button
       className={cn("shrink-0", className)}
-      aria-label="Eye dropper"
+      aria-label={messages.eyeDropper}
       size={size}
       intent="outline"
       onPress={() => {

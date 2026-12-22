@@ -13,6 +13,7 @@ import {
 } from "react"
 import { type Key, useFilter } from "react-aria-components"
 import { useFieldSizing } from "@/lib/field-size"
+import { useUiMessages } from "@/lib/messages"
 import { cn } from "@/lib/utils"
 import { PopoverContent } from "@/components/popover"
 
@@ -146,8 +147,8 @@ export function MultiSelectControl<T extends MultiSelectOption>({
   isLoading,
   isLoadingMore,
   onLoadMore,
-  emptyMessage = "No results",
-  placeholder = "Select…",
+  emptyMessage: emptyMessageProp,
+  placeholder: placeholderProp,
   isDisabled,
   isInvalid,
   isRequired,
@@ -160,6 +161,9 @@ export function MultiSelectControl<T extends MultiSelectOption>({
   size: sizeProp,
 }: MultiSelectControlProps<T>) {
   const { size } = useFieldSizing({ size: sizeProp })
+  const messages = useUiMessages("select")
+  const emptyMessage = emptyMessageProp ?? messages.noResults
+  const placeholder = placeholderProp ?? messages.placeholder
   const reactId = useId()
   const listboxId = `${reactId}-listbox`
   const optionId = (key: string) => `${reactId}-opt-${key}`
@@ -319,7 +323,7 @@ export function MultiSelectControl<T extends MultiSelectOption>({
                 // biome-ignore lint/correctness/noRestrictedElements: as in async-select — onMouseDown preventDefault holds focus on the input and stopPropagation stops chip removal reopening the listbox; onPress is neither DOM event.
                 <button
                   type="button"
-                  aria-label={`Remove ${item.name}`}
+                  aria-label={messages.removeItem({ name: item.name })}
                   tabIndex={-1}
                   // Keep focus in the input so removing a chip never opens/closes
                   // the menu or blurs the field.
@@ -388,7 +392,7 @@ export function MultiSelectControl<T extends MultiSelectOption>({
           role="listbox"
           id={listboxId}
           aria-multiselectable="true"
-          aria-label={ariaLabel ?? "Options"}
+          aria-label={ariaLabel ?? messages.options}
           onScroll={handleScroll}
           className="quebi-scrollbar relative max-h-72 overflow-y-auto overflow-x-hidden overscroll-contain p-1"
         >
@@ -397,7 +401,7 @@ export function MultiSelectControl<T extends MultiSelectOption>({
               {isLoading ? (
                 <>
                   <Loader2 className="size-4 animate-spin" aria-hidden="true" />
-                  Loading…
+                  {messages.loading}
                 </>
               ) : (
                 emptyMessage
@@ -630,7 +634,6 @@ function MultipleSelect<T extends MultiSelectOption>({
         search={search}
         onSearchChange={setSearch}
         renderOption={(option) => nodeFor(option) ?? option.name}
-        emptyMessage="No results"
         placeholder={placeholder}
         isDisabled={isDisabled}
         isInvalid={isInvalid}

@@ -116,6 +116,18 @@ const samples: Samples = {
   statusDot: {},
   alertDialog: {},
   // @merge-anchor samples chrome
+  select: {
+    removeItem: { name: "{name}" },
+  },
+  tagField: {
+    removeTag: { tag: "{tag}" },
+  },
+  colorPicker: {},
+  storagePicker: {
+    gigabytes: count("size"),
+    terabytes: count("size"),
+  },
+  commitGraph: {},
   // @merge-anchor samples picker
   pinboard: {
     openElsewhere: count(),

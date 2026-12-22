@@ -11,6 +11,7 @@ import {
   parseColor,
 } from "react-aria-components"
 import { ColorSwatch } from "@/components/color-swatch"
+import { useUiMessages } from "@/lib/messages"
 import { cn } from "@/lib/utils"
 import { fieldStyles } from "@/components/field"
 
@@ -53,6 +54,7 @@ export function ColorField({
   isWheelDisabled = true,
   ...props
 }: ColorFieldProps) {
+  const messages = useUiMessages("colorPicker")
   return (
     <ColorFieldPrimitive
       {...props}
@@ -66,7 +68,7 @@ export function ColorField({
       // there; `aria-labelledby` is the other way to name the standalone
       // field. Same shape as the month / week / year pickers.
       aria-label={
-        props["aria-label"] ?? (children || props["aria-labelledby"] ? undefined : "Color field")
+        props["aria-label"] ?? (children || props["aria-labelledby"] ? undefined : messages.colorField)
       }
       data-slot="control"
       className={composeRenderProps(className, (resolved) =>
