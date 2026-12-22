@@ -1,6 +1,7 @@
 "use client"
 
-import { Fragment, useState } from "react"
+import { useState } from "react"
+import { type FieldSize, useFieldSizing } from "@/lib/field-size"
 import { cn } from "@/lib/utils"
 import {
   InputOTP,
@@ -340,13 +341,101 @@ export type StructuredInputProps = Omit<
   slotClassName?: string
 }
 
+/**
+ * How wide each drawn separator is. Fixed, so a group's widest and narrowest
+ * extent can be written down — see `groupStyle`. `"gap"` draws nothing: it is
+ * the wider space between groups (`gap-x-5`), which at the end of a wrapped
+ * line is simply not there.
+ */
+const separatorWidth = { dash: "1rem", glyph: "0.625rem" } as const
+
+type DrawnSeparator = keyof typeof separatorWidth
+
+function drawnSeparator(kind: NonNullable<StructuredFormat["separator"]>): DrawnSeparator | null {
+  if (kind === "gap") return null
+  return kind === "dash" ? "dash" : "glyph"
+}
+
 function Separator({ kind }: { kind: NonNullable<StructuredFormat["separator"]> }) {
-  if (kind === "dash") return <InputOTPSeparator />
-  if (kind === "gap") return <span aria-hidden="true" className="w-1" />
+  if (kind === "dash") return <InputOTPSeparator className="w-4 shrink-0" />
   return (
-    <span aria-hidden="true" className="text-lg text-quebi-fg-subtle">
+    <span aria-hidden="true" className="w-2.5 shrink-0 text-center text-lg text-quebi-fg-subtle">
       {kind}
     </span>
+  )
+}
+
+/**
+ * A slot's full size (the field scale, as in `input-otp.tsx`) and the smallest
+ * it may shrink to before its group moves to the next line instead.
+ */
+const slotExtent = {
+  xs: { full: "1.875rem", least: "1.25rem" },
+  sm: { full: "2.375rem", least: "1.5rem" },
+  md: { full: "2.625rem", least: "1.75rem" },
+} as const
+
+/** The space between two slots, and between a group and its separator. */
+const slotGap = "0.5rem"
+
+/**
+ * One group and the separator after it, as a single flex item of the row.
+ *
+ * Two things follow from that. A separator always travels with the group it
+ * follows, so a wrapped code never starts a line with a dash or strands one
+ * on a line of its own. And the group can be measured: it grows in proportion
+ * to its slot count, between every slot at its smallest and every slot at full
+ * size — so a nine-digit code in a 300px column shrinks its slots to fit rather
+ * than running off the edge, and a long code (an IBAN) wraps group by group
+ * only when even the smallest slots would not fit on one line.
+ */
+function groupStyle(
+  count: number,
+  size: FieldSize,
+  separator: DrawnSeparator | null,
+): React.CSSProperties {
+  const { full, least } = slotExtent[size]
+  const extent = (slot: string) =>
+    separator
+      ? `calc(${count} * ${slot} + ${count} * ${slotGap} + ${separatorWidth[separator]})`
+      : `calc(${count} * ${slot} + ${count - 1} * ${slotGap})`
+  return { flex: `${count} 1 0%`, minWidth: extent(least), maxWidth: extent(full) }
+}
+
+/**
+ * What a group asks for when its parent sizes to content, which it cannot
+ * say by itself.
+ *
+ * A slot holds one character, so measured by its content a group is every
+ * slot at its smallest: in a parent that shrinks to fit — a centred column, a
+ * card — the code would be drawn small with room to spare. A fixed `width`
+ * says the opposite and is as wrong: it is also the group's *narrowest*, and a
+ * narrow column then overflows instead of shrinking the slots.
+ *
+ * This is a row with no height under the group, of one full-size strip per
+ * slot (and one for the separator) that may wrap. A block is as wide as its
+ * widest child would like, so laid end to end the strips give the group its
+ * full width as its widest measure; and since they may stack, they never ask
+ * for more than one slot as its narrowest.
+ */
+function IntrinsicWidth({
+  positions,
+  size,
+  separator,
+}: {
+  /** The value offsets of the group's slots. */
+  positions: number[]
+  size: FieldSize
+  separator: DrawnSeparator | null
+}) {
+  const { full } = slotExtent[size]
+  return (
+    <div aria-hidden="true" className="flex h-0 flex-wrap gap-x-2 overflow-hidden">
+      {positions.map((position) => (
+        <span key={position} className="shrink-0" style={{ width: full }} />
+      ))}
+      {separator && <span className="shrink-0" style={{ width: separatorWidth[separator] }} />}
+    </div>
   )
 }
 
@@ -374,8 +463,12 @@ export function StructuredInput({
   slotClassName,
   containerClassName,
   inputMode,
+  size: sizeProp,
   ...props
 }: StructuredInputProps) {
+  const { size } = useFieldSizing({ size: sizeProp })
+  const separator = format.separator ?? "dash"
+  const drawn = drawnSeparator(separator)
   // Always controlled underneath: the upper-casing has to reach the slots, and
   // `OTPInput` left to itself would keep the lower-case letters it accepted.
   const [uncontrolled, setUncontrolled] = useState(() => defaultValue.toUpperCase())
@@ -405,7 +498,14 @@ export function StructuredInput({
       pasteTransformer={(pasted) => pasted.replace(/[\s\-/.:]/g, "").toUpperCase()}
       placeholder={format.placeholder}
       aria-invalid={invalid || undefined}
-      containerClassName={cn("flex-wrap", containerClassName)}
+      // As wide as the column allows and no wider than the code at full size;
+      // the groups below share that width out between them.
+      containerClassName={cn(
+        "w-full max-w-max flex-wrap",
+        drawn === null && "gap-x-5",
+        containerClassName,
+      )}
+      size={size}
       {...props}
       value={value}
       onChange={handleChange}
@@ -413,20 +513,31 @@ export function StructuredInput({
       {format.groups.map((group, groupIndex) => {
         const start = offset
         offset += group.length
+        const trailing = groupIndex < format.groups.length - 1 ? drawn : null
+        const positions = Array.from(group, (_, i) => start + i)
         return (
-          <Fragment key={start}>
-            {groupIndex > 0 && <Separator kind={format.separator ?? "dash"} />}
-            <InputOTPGroup>
-              {Array.from(group, (_, i) => start + i).map((index) => (
-                <InputOTPSlot
-                  key={index}
-                  index={index}
-                  aria-invalid={invalid || undefined}
-                  className={slotClassName}
-                />
-              ))}
-            </InputOTPGroup>
-          </Fragment>
+          <div
+            key={start}
+            data-slot="structured-input-unit"
+            style={groupStyle(group.length, size, trailing)}
+          >
+            <div className="flex items-center gap-2">
+              <InputOTPGroup className="min-w-0 flex-1">
+                {positions.map((index) => (
+                  <InputOTPSlot
+                    key={index}
+                    index={index}
+                    aria-invalid={invalid || undefined}
+                    // Square at whatever width the group gives it, which
+                    // `groupStyle` keeps between its smallest and full size.
+                    className={cn("aspect-square size-auto min-w-0 flex-1", slotClassName)}
+                  />
+                ))}
+              </InputOTPGroup>
+              {trailing && <Separator kind={separator} />}
+            </div>
+            <IntrinsicWidth positions={positions} size={size} separator={trailing} />
+          </div>
         )
       })}
     </InputOTP>
