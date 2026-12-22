@@ -14,6 +14,7 @@ import type {
 } from "react-aria-components"
 import {
   composeRenderProps,
+  Dialog,
   Disclosure,
   DisclosureGroup,
   DisclosurePanel,
@@ -232,7 +233,6 @@ const SidebarMobile = ({ side = "left", className, children, ...props }: Sidebar
       <Modal
         data-slot="sidebar"
         data-intent="default"
-        aria-label={messages.label}
         className={composeRenderProps(className, (resolved) =>
           cn(
             "fixed inset-y-0 z-50 flex w-(--sidebar-width) flex-col bg-quebi-elevated text-quebi-fg shadow-quebi-float [--sidebar-width:18rem]",
@@ -246,7 +246,13 @@ const SidebarMobile = ({ side = "left", className, children, ...props }: Sidebar
           ),
         )}
       >
-        {children}
+        {/* The name lives on a Dialog, not on the Modal: react-aria's `Modal`
+            does not forward `aria-label` to the DOM, so the overlay used to be
+            announced without one. The Dialog also takes initial focus on open
+            and hands it back to the trigger on close. */}
+        <Dialog aria-label={messages.label} className="flex min-h-0 flex-1 flex-col outline-none">
+          {children}
+        </Dialog>
       </Modal>
     </ModalOverlay>
   )
