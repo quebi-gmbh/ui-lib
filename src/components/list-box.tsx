@@ -52,6 +52,12 @@ const ListBoxItem = <T extends object>({ children, className, ...props }: ListBo
             "group not-has-[[slot=description]]:items-start",
             "has-data-[slot=drag-icon]:*:[[slot=label]]:col-start-3",
             "has-data-[slot=drag-icon]:*:data-[slot=icon]:col-start-2",
+            // A row with its own icon keeps it in the first column and puts the
+            // selection check at the end instead, where Dropdown puts it: in the
+            // flow the check took the label's cell and pushed the label and its
+            // description down a line.
+            "has-data-[slot=icon]:*:data-[slot=check-icon]:absolute has-data-[slot=icon]:*:data-[slot=check-icon]:end-2.5 has-data-[slot=icon]:*:data-[slot=check-icon]:top-2 sm:has-data-[slot=icon]:*:data-[slot=check-icon]:top-1.5",
+            "has-data-[slot=icon]:selected:pe-9",
             "href" in props ? "cursor-pointer" : "cursor-default",
             className,
           ),
