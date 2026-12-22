@@ -2,7 +2,7 @@
 
 import { OTPInput, OTPInputContext } from "input-otp"
 import { Minus } from "lucide-react"
-import { use, useCallback, useRef } from "react"
+import { use, useCallback, useRef, useState } from "react"
 import { FieldSizeContext, useFieldSizing } from "@/lib/field-size"
 import { cn } from "@/lib/utils"
 
@@ -91,10 +91,29 @@ export function InputOTP({
   containerClassName,
   onPointerDown,
   size: sizeProp,
+  value: valueProp,
+  defaultValue,
+  onChange,
   ...props
 }: InputOTPProps) {
   const sizing = useFieldSizing({ size: sizeProp })
   const inputRef = useRef<HTMLInputElement>(null)
+
+  // `OTPInput` keeps its own state seeded from `defaultValue`, but it also
+  // passes `defaultValue` on to the `<input>` beside the `value` it always
+  // sets — and React warns about an input given both. So the uncontrolled case
+  // is held here and the package only ever sees a controlled one.
+  const [uncontrolled, setUncontrolled] = useState(() =>
+    typeof defaultValue === "string" ? defaultValue : "",
+  )
+  const value = valueProp ?? uncontrolled
+  const handleChange = useCallback(
+    (next: string) => {
+      setUncontrolled(next)
+      onChange?.(next)
+    },
+    [onChange],
+  )
 
   /**
    * Put the caret on the slot that was clicked, when the value reaches that
@@ -143,6 +162,8 @@ export function InputOTP({
         )}
         className={cn("disabled:cursor-not-allowed", className)}
         {...props}
+        value={value}
+        onChange={handleChange}
         ref={inputRef}
         onPointerDown={handlePointerDown}
       />
