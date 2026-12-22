@@ -55,7 +55,7 @@ const Block = ({
       <Button
         aria-label={tooltip}
         onPress={() => setOpen(true)}
-        className={cn(cellClassName, "block cursor-default outline-hidden focus-visible:ring-2 focus-visible:ring-quebi-focus")}
+        className={cn(cellClassName, "block cursor-default outline-hidden focus-visible:ring-2 focus-visible:ring-quebi-focus focus-visible:ring-inset")}
       >
         {fill}
       </Button>
