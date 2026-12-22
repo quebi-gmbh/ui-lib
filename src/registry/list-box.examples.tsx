@@ -6,6 +6,7 @@ import {
   ListBoxLabel,
   ListBoxSection,
 } from "@/components/list-box"
+import { FormattedNumber } from "@/components/formatted-number"
 import type { ComponentExample } from "./types"
 
 export const listBoxExamples: ComponentExample[] = [
@@ -45,7 +46,9 @@ export const listBoxExamples: ComponentExample[] = [
         <ListBoxItem id="photos" textValue="Photos">
           <Image data-slot="icon" />
           <ListBoxLabel>photos</ListBoxLabel>
-          <ListBoxDescription>1,204 items</ListBoxDescription>
+          <ListBoxDescription>
+            <FormattedNumber value={1204} /> items
+          </ListBoxDescription>
         </ListBoxItem>
         <ListBoxItem id="music" textValue="Music">
           <Music data-slot="icon" />

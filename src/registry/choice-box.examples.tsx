@@ -6,6 +6,7 @@ import {
   ChoiceBoxItem,
   ChoiceBoxLabel,
 } from "@/components/choice-box"
+import { FormattedCurrency, FormattedPercentage } from "@/components/formatted-number"
 import type { ComponentExample } from "./types"
 
 export const choiceBoxExamples: ComponentExample[] = [
@@ -58,11 +59,16 @@ export const choiceBoxExamples: ComponentExample[] = [
       <ChoiceBox aria-label="Billing" columns={2} gap={4} defaultSelectedKeys={["yearly"]}>
         <ChoiceBoxItem id="monthly" textValue="Monthly">
           <ChoiceBoxLabel>Monthly</ChoiceBoxLabel>
-          <ChoiceBoxDescription>$12 / month, billed monthly.</ChoiceBoxDescription>
+          <ChoiceBoxDescription>
+            <FormattedCurrency value={12} locale="de-DE" /> a month, billed monthly.
+          </ChoiceBoxDescription>
         </ChoiceBoxItem>
         <ChoiceBoxItem id="yearly" textValue="Yearly">
           <ChoiceBoxLabel>Yearly</ChoiceBoxLabel>
-          <ChoiceBoxDescription>$120 / year, save 17%.</ChoiceBoxDescription>
+          <ChoiceBoxDescription>
+            <FormattedCurrency value={120} locale="de-DE" /> a year, save{" "}
+            <FormattedPercentage value={0.17} minimumFractionDigits={0} />.
+          </ChoiceBoxDescription>
         </ChoiceBoxItem>
       </ChoiceBox>
     ),

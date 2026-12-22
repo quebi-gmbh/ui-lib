@@ -28,10 +28,10 @@ export function Footer() {
             rules
           </Link>
           <UiLink href="https://quebi.de/en/imprint" className={cn(TARGET, "text-quebi-fg-subtle no-underline hover:text-quebi-fg hover:underline")}>
-            impressum
+            imprint
           </UiLink>
           <UiLink href="https://quebi.de/en/privacy" className={cn(TARGET, "text-quebi-fg-subtle no-underline hover:text-quebi-fg hover:underline")}>
-            datenschutz
+            privacy
           </UiLink>
           <UiLink
             href="https://github.com/quebi-gmbh/ui-lib/blob/main/LICENSE"

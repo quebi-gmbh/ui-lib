@@ -14,6 +14,7 @@ import {
   DescriptionList,
   DescriptionTerm,
 } from "@/components/description-list"
+import { FormattedDate } from "@/components/formatted-date"
 import { FormattedNumber } from "@/components/formatted-number"
 import { Heading } from "@/components/heading"
 import { Item, ItemContent, ItemGroup, ItemMeta, ItemTitle } from "@/components/item"
@@ -30,6 +31,15 @@ import {
   TableRow,
 } from "@/components/table"
 import type { ComponentExample } from "./types"
+
+/**
+ * Money is formatted in `de-DE` on purpose. This site's provider is `en-DE` —
+ * English words, German numbers — and CLDR spells currency in `en-DE` the
+ * English way (`€1,280.00`), so a price that left the locale to the provider
+ * would be the one figure on the page grouped differently from the rest.
+ */
+const MONEY_LOCALE = "de-DE"
+const WHOLE_EUROS = { style: "currency", currency: "EUR", maximumFractionDigits: 0 } as const
 
 const MEMBERS = [
   { id: "av", name: "Aurelia Vance", role: "Owner", seen: "Today" },
@@ -83,7 +93,8 @@ export const cardExamples: ComponentExample[] = [
         </CardContent>
         <CardFooter>
           <span className="font-display font-extralight text-4xl text-quebi-fg tabular-nums">
-            €9<span className="font-sans text-quebi-body-s text-quebi-fg-subtle">/mo</span>
+            <FormattedNumber value={9} locale={MONEY_LOCALE} options={WHOLE_EUROS} />
+            <span className="font-sans text-quebi-body-s text-quebi-fg-subtle">/mo</span>
           </span>
         </CardFooter>
       </Card>
@@ -104,7 +115,8 @@ export const cardExamples: ComponentExample[] = [
         </CardContent>
         <CardFooter>
           <span className="font-display font-extralight text-4xl text-quebi-fg tabular-nums">
-            €49<span className="font-sans text-quebi-body-s text-quebi-fg-subtle">/mo</span>
+            <FormattedNumber value={49} locale={MONEY_LOCALE} options={WHOLE_EUROS} />
+            <span className="font-sans text-quebi-body-s text-quebi-fg-subtle">/mo</span>
           </span>
         </CardFooter>
       </Card>
@@ -247,7 +259,11 @@ export const cardExamples: ComponentExample[] = [
               <TableCell>{i.customer}</TableCell>
               <TableCell>{i.status}</TableCell>
               <TableCell>
-                <FormattedNumber value={i.amount} options={{ style: "currency", currency: "EUR" }} />
+                <FormattedNumber
+                  value={i.amount}
+                  locale={MONEY_LOCALE}
+                  options={{ style: "currency", currency: "EUR" }}
+                />
               </TableCell>
             </TableRow>
           )}
@@ -295,7 +311,9 @@ export const cardExamples: ComponentExample[] = [
         <CardContent className="flex flex-col gap-1 text-quebi-body-s text-quebi-fg-muted">
           <span>Customer: Nordlicht GmbH</span>
           <span>Status: Paid</span>
-          <span>Issued: June 30, 2026</span>
+          <span>
+            Issued: <FormattedDate date="2026-06-30" format="long" />
+          </span>
         </CardContent>
       </Card>
     ),
@@ -306,7 +324,9 @@ export const cardExamples: ComponentExample[] = [
         <DescriptionTerm>Status</DescriptionTerm>
         <DescriptionDetails>Paid</DescriptionDetails>
         <DescriptionTerm>Issued</DescriptionTerm>
-        <DescriptionDetails>June 30, 2026</DescriptionDetails>
+        <DescriptionDetails>
+          <FormattedDate date="2026-06-30" format="long" />
+        </DescriptionDetails>
       </DescriptionList>
     ),
   },

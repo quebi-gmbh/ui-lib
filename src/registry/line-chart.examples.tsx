@@ -2,7 +2,7 @@ import type { TooltipContentProps } from "recharts"
 import { Line, ReferenceArea, ReferenceDot, ReferenceLine } from "recharts"
 import { Card } from "@/components/card"
 import type { ChartConfig } from "@/components/chart"
-import { formatNumber } from "@/components/formatted-number"
+import { useFormatNumber } from "@/components/formatted-number"
 import { LineChart } from "@/components/line-chart"
 import type { ComponentExample } from "./types"
 
@@ -35,6 +35,7 @@ type TooltipRenderProps = Partial<TooltipContentProps<number, string>>
  * a bordered box is a surface the library already ships.
  */
 function SessionsTooltip({ active, payload, label }: TooltipRenderProps) {
+  const format = useFormatNumber()
   if (!active || !payload?.length) {
     return null
   }
@@ -49,11 +50,67 @@ function SessionsTooltip({ active, payload, label }: TooltipRenderProps) {
         >
           <span className="text-quebi-fg-muted">{config[String(item.dataKey)]?.label}</span>
           <span className="font-mono text-quebi-fg tabular-nums">
-            {formatNumber(Number(item.value), "de-DE")} sessions
+            {format(Number(item.value))} sessions
           </span>
         </p>
       ))}
     </Card>
+  )
+}
+
+const TooltipFormatters = () => {
+  const format = useFormatNumber()
+  return (
+    <LineChart
+      config={config}
+      data={data}
+      dataKey="month"
+      containerHeight={280}
+      tooltipProps={{
+        labelFormatter: (label) => `${String(label)} 2024`,
+        formatter: (value, name) => (
+          <span className="flex flex-1 items-center justify-between gap-6">
+            <span className="text-quebi-fg-muted">{config[String(name)]?.label}</span>
+            <span className="font-mono text-quebi-fg tabular-nums">
+              {format(Number(value))}
+            </span>
+          </span>
+        ),
+      }}
+    />
+  )
+}
+
+const AxisLabels = () => {
+  const format = useFormatNumber()
+  return (
+    <LineChart
+      config={config}
+      data={data}
+      dataKey="month"
+      containerHeight={300}
+      valueFormatter={format}
+      yAxisProps={{
+        width: 64,
+        label: {
+          value: "Sessions",
+          angle: -90,
+          position: "insideLeft",
+          fill: "var(--color-quebi-fg-muted)",
+          fontSize: 11,
+        },
+      }}
+      xAxisProps={{
+        label: {
+          value: "2024",
+          position: "insideBottom",
+          offset: -6,
+          fill: "var(--color-quebi-fg-muted)",
+          fontSize: 11,
+        },
+      }}
+      chartProps={{ margin: { top: 5, right: 8, bottom: 20, left: 0 } }}
+    />
   )
 }
 
@@ -125,26 +182,8 @@ export const lineChartExamples: ComponentExample[] = [
   {
     title: "Tooltip formatters",
     description:
-      "`tooltipProps` reaches the tooltip's own `formatter` and `labelFormatter`. Both return strings or nodes, so the number goes through `formatNumber(value, locale)` — a bare `toLocaleString()` here formats against whatever locale the runtime has, which differs between the prerender and the browser.",
-    render: () => (
-      <LineChart
-        config={config}
-        data={data}
-        dataKey="month"
-        containerHeight={280}
-        tooltipProps={{
-          labelFormatter: (label) => `${String(label)} 2024`,
-          formatter: (value, name) => (
-            <span className="flex flex-1 items-center justify-between gap-6">
-              <span className="text-quebi-fg-muted">{config[String(name)]?.label}</span>
-              <span className="font-mono text-quebi-fg tabular-nums">
-                {formatNumber(Number(value), "de-DE")}
-              </span>
-            </span>
-          ),
-        }}
-      />
-    ),
+      "`tooltipProps` reaches the tooltip's own `formatter` and `labelFormatter`. Both return strings or nodes, so the number goes through `useFormatNumber()`, which reads the page's I18nProvider — a bare `toLocaleString()` here formats against whatever locale the runtime has, which differs between the prerender and the browser.",
+    render: () => <TooltipFormatters />,
   },
   {
     title: "A tooltip surface of your own",
@@ -205,35 +244,7 @@ export const lineChartExamples: ComponentExample[] = [
   {
     title: "Axis labels and tick formatting",
     description:
-      "An axis label on each side, and a `valueFormatter` on the Y ticks. The formatter returns a string, which is why it calls `formatNumber(value, locale)` rather than a component.",
-    render: () => (
-      <LineChart
-        config={config}
-        data={data}
-        dataKey="month"
-        containerHeight={300}
-        valueFormatter={(value) => formatNumber(value, "de-DE")}
-        yAxisProps={{
-          width: 64,
-          label: {
-            value: "Sessions",
-            angle: -90,
-            position: "insideLeft",
-            fill: "var(--color-quebi-fg-muted)",
-            fontSize: 11,
-          },
-        }}
-        xAxisProps={{
-          label: {
-            value: "2024",
-            position: "insideBottom",
-            offset: -6,
-            fill: "var(--color-quebi-fg-muted)",
-            fontSize: 11,
-          },
-        }}
-        chartProps={{ margin: { top: 5, right: 8, bottom: 20, left: 0 } }}
-      />
-    ),
+      "An axis label on each side, and a `valueFormatter` on the Y ticks. The formatter returns a string, which is why it calls the function `useFormatNumber()` returns rather than a component.",
+    render: () => <AxisLabels />,
   },
 ]

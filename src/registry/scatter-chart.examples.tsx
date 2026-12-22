@@ -1,5 +1,5 @@
 import type { ChartConfig } from "@/components/chart"
-import { formatNumber } from "@/components/formatted-number"
+import { useFormatNumber } from "@/components/formatted-number"
 import { ScatterChart, type ScatterSeries } from "@/components/scatter-chart"
 import type { ComponentExample } from "./types"
 
@@ -39,7 +39,21 @@ const series: ScatterSeries[] = [
   { name: "evening", data: evening },
 ]
 
-const centimetres = (value: number) => `${formatNumber(value, "de-DE")} cm`
+
+const FormattedAxisTicks = () => {
+  const format = useFormatNumber()
+  return (
+    <ScatterChart
+      config={singleConfig}
+      data={measurements}
+      dataKey="height"
+      yKey="weight"
+      valueFormatter={(value) => `${format(value)} cm`}
+      yAxisProps={{ width: 56 }}
+      containerHeight={280}
+    />
+  )
+}
 
 export const scatterChartExamples: ComponentExample[] = [
   {
@@ -104,17 +118,7 @@ export const scatterChartExamples: ComponentExample[] = [
   {
     title: "Formatted axis ticks",
     description:
-      "A `valueFormatter` runs on both axes. It returns a string, so it goes through `formatNumber(value, locale)` rather than `toLocaleString()` — the site is prerendered, and an implicit locale is a hydration bug.",
-    render: () => (
-      <ScatterChart
-        config={singleConfig}
-        data={measurements}
-        dataKey="height"
-        yKey="weight"
-        valueFormatter={centimetres}
-        yAxisProps={{ width: 56 }}
-        containerHeight={280}
-      />
-    ),
+      "A `valueFormatter` runs on both axes. It returns a string, so it goes through `useFormatNumber()`, which reads the page's I18nProvider, rather than `toLocaleString()` — the site is prerendered, and an implicit locale is a hydration bug.",
+    render: () => <FormattedAxisTicks />,
   },
 ]

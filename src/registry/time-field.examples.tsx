@@ -24,7 +24,8 @@ const TIME_ANCHOR = new CalendarDate(2026, 1, 1)
 export const timeFieldExamples: ComponentExample[] = [
   {
     title: "Default",
-    description: "A labelled time field with hour, minute, and AM/PM segments.",
+    description:
+      "A labelled time field with hour and minute segments, plus an AM/PM segment where the locale keeps a 12-hour clock. This site's en-DE keeps a 24-hour one, so there is none here.",
     render: () => (
       <TimeField aria-label="Event time">
         <Label>Event time</Label>

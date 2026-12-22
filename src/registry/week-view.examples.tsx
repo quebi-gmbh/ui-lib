@@ -25,9 +25,11 @@ const TIME_ZONE = "Europe/Berlin"
 /**
  * The locale the fixture builds its week from. The *view* takes its locale from
  * the nearest I18nProvider; this one is only here so the sample events land on
- * the days this gallery shows. Change it to yours when you copy the file.
+ * the days this gallery shows — `en-DE`, the locale this site mounts, so the
+ * week starts on Monday here as it does in the grid. Change it to yours when
+ * you copy the file.
  */
-const FIXTURE_LOCALE = "de-DE"
+const FIXTURE_LOCALE = "en-DE"
 
 const at = (day: CalendarDate, hour: number, minute = 0) =>
   toZoned(toCalendarDateTime(day, new Time(hour, minute)), TIME_ZONE)

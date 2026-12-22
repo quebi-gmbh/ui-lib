@@ -314,7 +314,7 @@ export const monthViewExamples: ComponentExample[] = [
   {
     title: "Two months, side by side",
     description:
-      "range={{ months: 2 }} draws this month and the next in one view. The heading names the pair — September – Oktober 2026 — and the chevrons step a whole page, so stepping forward lands on November and December rather than on an overlapping pair. Each grid keeps its own weekday header and dims its own outside days; a chip dragged past the edge of its month clamps there, because the grid beside it is a coordinate space of its own.",
+      "range={{ months: 2 }} draws this month and the next in one view. The heading names the pair — September – October 2026 — and the chevrons step a whole page, so stepping forward lands on November and December rather than on an overlapping pair. Each grid keeps its own weekday header and dims its own outside days; a chip dragged past the edge of its month clamps there, because the grid beside it is a coordinate space of its own.",
     render: () => <TwoMonths />,
   },
   {

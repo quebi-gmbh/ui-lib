@@ -5,7 +5,7 @@
  * `CalendarDate#toString()` and `Time#toString()` return ISO 8601 — the wire
  * format — so an example that echoes the value straight into a `Description`
  * prints `2026-06-30` a few pixels under a trigger whose segments spell the
- * same day `30.6.2026`. Nothing throws and nothing looks broken, which is why
+ * same day `30/06/2026`. Nothing throws and nothing looks broken, which is why
  * it survived; and these files are consumer-facing copy, so the shortcut
  * propagates. What this pins is the property the eye checks: the description
  * renders the localized spelling, and does not render the ISO one.
@@ -13,7 +13,7 @@
 import { describe, expect, test } from "bun:test"
 import { render } from "@testing-library/react"
 // A rendering fixture, not app code: the site mounts this same provider in
-// `src/root.tsx`, and the segments only speak German underneath it.
+// `src/root.tsx`, and the segments take their order and padding from it.
 import { I18nProvider } from "react-aria-components"
 import { dateFieldExamples } from "../../src/registry/date-field.examples"
 import { datePickerExamples } from "../../src/registry/date-picker.examples"
@@ -22,7 +22,7 @@ import { timeFieldExamples } from "../../src/registry/time-field.examples"
 import type { ComponentExample } from "../../src/registry/types"
 
 /** Same locale as `SITE_LOCALE` in src/root.tsx. */
-const SITE_LOCALE = "de-DE"
+const SITE_LOCALE = "en-DE"
 
 function controlled(examples: ComponentExample[]): ComponentExample {
   const example = examples.find((candidate) => candidate.title === "Controlled")
@@ -42,19 +42,19 @@ function descriptionOf(example: ComponentExample): string {
 describe("the Controlled description reads like the field, not like the wire", () => {
   test("date-picker", () => {
     const text = descriptionOf(controlled(datePickerExamples))
-    expect(text).toBe("30.06.2026")
+    expect(text).toBe("30 Jun 2026")
     expect(text).not.toContain("2026-06-30")
   })
 
   test("date-field", () => {
     const text = descriptionOf(controlled(dateFieldExamples))
-    expect(text).toBe("30.06.2026")
+    expect(text).toBe("30 Jun 2026")
     expect(text).not.toContain("2026-06-30")
   })
 
   test("date-range-picker", () => {
     const text = descriptionOf(controlled(dateRangePickerExamples))
-    expect(text).toBe("30.06.2026 → 07.07.2026")
+    expect(text).toBe("30 Jun 2026 → 7 Jul 2026")
     expect(text).not.toContain("2026-06-30")
     expect(text).not.toContain("2026-07-07")
   })

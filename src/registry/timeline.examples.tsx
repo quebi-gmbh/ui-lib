@@ -15,7 +15,8 @@ import {
 import type { ComponentExample } from "./types"
 
 /**
- * Every example pins its own `now` and its own locale. A timeline that read the
+ * Every example pins its own `now`, and takes its locale from the nearest
+ * I18nProvider like every other date on the page. A timeline that read the
  * clock would draw a different "future" on every visit — and a different one
  * again in the prerendered HTML.
  */
@@ -78,7 +79,6 @@ export const timelineExamples: ComponentExample[] = [
         items={[...RELEASES].reverse()}
         order="desc"
         collapseAfter={4}
-        locale="en-GB"
         className="w-full max-w-lg"
       />
     ),
@@ -92,7 +92,6 @@ export const timelineExamples: ComponentExample[] = [
         aria-label="Our history"
         items={HISTORY}
         placement="alternating"
-        locale="en-GB"
         className="w-full max-w-2xl"
       />
     ),
@@ -102,7 +101,7 @@ export const timelineExamples: ComponentExample[] = [
     description:
       "`opposite` puts the dates in a column of their own. Ranges read as one label, and `end=\"present\"` leaves one open.",
     render: () => (
-      <Timeline aria-label="Experience" placement="opposite" order="desc" locale="en-GB" className="w-full max-w-2xl">
+      <Timeline aria-label="Experience" placement="opposite" order="desc" className="w-full max-w-2xl">
         <TimelineItem start="2023-04" end="present" tone="brand" isCurrent>
           <TimelineTitle>Staff engineer, quebi</TimelineTitle>
           <TimelineDescription>Design system and the component library.</TimelineDescription>
@@ -125,7 +124,7 @@ export const timelineExamples: ComponentExample[] = [
     description:
       "Status markers, a pulsing current step, and `now`: the connector turns dashed from the first span that reaches the future, and `TimelineNow` sorts itself into place.",
     render: () => (
-      <Timeline aria-label="Order 20931" now="2026-09-26T09:15" order="asc" locale="en-GB" className="w-full max-w-md">
+      <Timeline aria-label="Order 20931" now="2026-09-26T09:15" order="asc" className="w-full max-w-md">
         <TimelineItem date="2026-09-24T18:02" tone="success" marker={<TimelineMarker icon={<CreditCard />} />}>
           <TimelineTitle>Paid</TimelineTitle>
         </TimelineItem>
@@ -161,7 +160,6 @@ export const timelineExamples: ComponentExample[] = [
         aria-label="Roadmap"
         orientation="horizontal"
         now={NOW}
-        locale="en-GB"
         className="w-full"
       >
         <TimelineItem date="2026-Q1" tone="success" marker={<TimelineMarker icon={<Check />} />}>
@@ -200,7 +198,6 @@ export const timelineExamples: ComponentExample[] = [
         relative
         now={NOW}
         density="compact"
-        locale="en-GB"
         className="w-full max-w-md"
         items={[
           {
@@ -230,7 +227,7 @@ export const timelineExamples: ComponentExample[] = [
     description:
       "Each date renders at its own precision — a year long ago, a month closer in, a week, a day and a time as it gets near.",
     render: () => (
-      <Timeline aria-label="Project history" locale="en-GB" className="w-full max-w-md">
+      <Timeline aria-label="Project history" className="w-full max-w-md">
         <TimelineItem date="2019">
           <TimelineTitle>Idea</TimelineTitle>
         </TimelineItem>
@@ -258,7 +255,7 @@ export const timelineExamples: ComponentExample[] = [
       "`spacing=\"proportional\"`: position follows real time, ranges are bars, overlapping items take lanes, and the empty years between 2013 and 2018 are compressed behind a break instead of drawn to scale.",
     frame: "none",
     render: () => (
-      <Timeline aria-label="Projects" spacing="proportional" now="2026-09" locale="en-GB">
+      <Timeline aria-label="Projects" spacing="proportional" now="2026-09">
         <TimelineItem start="2011-03" end="2013-06" tone="muted">
           <TimelineTitle>Apprenticeship</TimelineTitle>
         </TimelineItem>
@@ -288,7 +285,7 @@ export const timelineExamples: ComponentExample[] = [
       <Card className="w-72">
         <CardHeader title="recent" />
         <CardContent>
-          <Timeline aria-label="Recent" density="compact" relative now={NOW} locale="en-GB">
+          <Timeline aria-label="Recent" density="compact" relative now={NOW}>
             <TimelineItem date="2026-09-28T09:50" tone="brand">
               <TimelineTitle>Report exported</TimelineTitle>
             </TimelineItem>
@@ -311,7 +308,7 @@ export const timelineExamples: ComponentExample[] = [
     description:
       "Dot in three sizes, ring, icon, avatar, number and a custom node. Neutral is ink, brand the action fill, muted the subtle grey; success, warning and danger are for a state that is the point. Markers are decoration — the words carry the state.",
     render: () => (
-      <Timeline aria-label="Markers" locale="en-GB" className="w-full max-w-sm">
+      <Timeline aria-label="Markers" className="w-full max-w-sm">
         <TimelineItem marker={<TimelineMarker size="sm" />}>
           <TimelineTitle>Small dot, neutral</TimelineTitle>
         </TimelineItem>
@@ -351,7 +348,7 @@ export const timelineExamples: ComponentExample[] = [
     title: "Content before the axis",
     description: "`placement=\"start\"` puts the content before the line and aligns it to it.",
     render: () => (
-      <Timeline aria-label="Steps" placement="start" locale="en-GB" className="w-full max-w-sm">
+      <Timeline aria-label="Steps" placement="start" className="w-full max-w-sm">
         <TimelineItem date="2026-09-01">
           <TimelineTitle>Request received</TimelineTitle>
           <TimelineMeta>
@@ -368,6 +365,6 @@ export const timelineExamples: ComponentExample[] = [
   {
     title: "Empty",
     description: "No items renders the empty state, in words — override it with `emptyState`.",
-    render: () => <Timeline aria-label="Activity" locale="en-GB" className="w-full max-w-sm" />,
+    render: () => <Timeline aria-label="Activity" className="w-full max-w-sm" />,
   },
 ]

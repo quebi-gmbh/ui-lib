@@ -16,7 +16,6 @@ export const timelineOgScene: OgScene = {
       orientation="horizontal"
       density="compact"
       now="2026-08-15"
-      locale="en-GB"
       // A horizontal timeline is a scroll area and has no width of its own:
       // four compact 11rem columns, so nothing is left to scroll.
       className="w-176"

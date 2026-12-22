@@ -1,5 +1,6 @@
 import { Sparkline } from "@/components/sparkline"
 import { Stat, StatDelta, StatGroup } from "@/components/stat"
+import { I18nProvider } from "react-aria-components"
 import type { ComponentExample } from "./types"
 
 const EUR = { style: "currency", currency: "EUR", maximumFractionDigits: 0 } as const
@@ -71,16 +72,21 @@ export const statExamples: ComponentExample[] = [
     description:
       "A numeric `value` goes through `FormattedNumber` with `formatOptions`, so the locale is the provider's and not the runtime's. `StatDelta` is a signed percentage by default; its `options` make it an absolute change. `caption` says what the delta is measured against.",
     render: () => (
-      <StatGroup>
-        <Stat
-          label="Monthly recurring revenue"
-          value={18430}
-          formatOptions={EUR}
-          delta={<StatDelta value={1240} options={EUR} />}
-          caption="vs last month"
-        />
-        <Stat label="Onboarding" value="3 of 5" caption="steps done" />
-      </StatGroup>
+      // Money on this site is pinned to de-DE: the page's provider is en-DE,
+      // whose currency pattern is the English €18,430. A Stat has no `locale`
+      // prop — it reads the provider — so the provider is what is pinned.
+      <I18nProvider locale="de-DE">
+        <StatGroup>
+          <Stat
+            label="Monthly recurring revenue"
+            value={18430}
+            formatOptions={EUR}
+            delta={<StatDelta value={1240} options={EUR} />}
+            caption="vs last month"
+          />
+          <Stat label="Onboarding" value="3 of 5" caption="steps done" />
+        </StatGroup>
+      </I18nProvider>
     ),
   },
   {
