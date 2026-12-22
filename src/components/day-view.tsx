@@ -87,6 +87,11 @@ export function DayView<E extends CalendarEvent = CalendarEvent>({
       {showToolbar ? (
         <CalendarToolbar
           label={label ?? calendarRangeLabel(days, { locale, timeZone })}
+          compactLabel={
+            label === undefined
+              ? calendarRangeLabel(days, { locale, timeZone, length: "compact" })
+              : undefined
+          }
           labelVariant={labelVariant}
           date={navigation.date}
           onDateChange={navigation.goTo}

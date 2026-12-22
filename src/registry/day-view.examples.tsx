@@ -115,7 +115,16 @@ const AllDayAndOvernight = () => {
     },
   ]
   return (
-    <DayView events={events} calendars={CALENDARS} timeZone={TIME_ZONE} startHour={8} endHour={24} />
+    // 08:00 to midnight at 32px an hour fits the default height, so the
+    // morning and the overnight shift that starts at 22:00 are both on screen.
+    <DayView
+      events={events}
+      calendars={CALENDARS}
+      timeZone={TIME_ZONE}
+      startHour={8}
+      endHour={24}
+      hourHeight={32}
+    />
   )
 }
 

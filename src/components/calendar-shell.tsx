@@ -9,7 +9,7 @@ import {
   toZoned,
   type ZonedDateTime,
 } from "@internationalized/date"
-import { useEffect, useId, useMemo, useRef, useState } from "react"
+import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from "react"
 import { useMove } from "react-aria"
 import { Button, Dialog, Heading, useLocale } from "react-aria-components"
 import {
@@ -178,6 +178,13 @@ export const CALENDAR_COLORS: Record<
  * a day grid that disagrees about which day it is re-renders every event. Same
  * argument, same default as `FormattedDate`. */
 export const DEFAULT_CALENDAR_TIME_ZONE = "Europe/Berlin"
+
+// A scroll position is set before paint on the client; the prerender has no
+// layout to set it on, and React warns about `useLayoutEffect` there.
+const useIsomorphicLayoutEffect = typeof window === "undefined" ? useEffect : useLayoutEffect
+
+/** Air above the first hour line, so its gutter label is not cut in half. */
+const AXIS_PAD = 8
 
 /** The event's own colour, else its calendar's, else the first slot. */
 export function resolveEventColor(
@@ -1005,10 +1012,36 @@ export interface CalendarShellProps<E extends CalendarEvent = CalendarEvent> {
   hourHeight?: number
   /** Minutes between the faint intermediate gridlines. Default 30. */
   slotMinutes?: number
-  /** Width of the time gutter in pixels. Default 60. */
+  /**
+   * Width of the time gutter in pixels. Default 48 — `12 PM` and a margin;
+   * it was 60, which on a phone is most of a day column spent on air.
+   */
   axisWidth?: number
   /** Height of the scrolling area in pixels. Default 520. */
   height?: number
+  /**
+   * The narrowest a day column may get, in pixels. Default 104.
+   *
+   * Below it the grid stops squeezing and scrolls sideways instead, with the
+   * hour gutter pinned and the day headers following the grid. This is what a
+   * week does on a phone (task #244): seven 34px columns hold `Sta` and `F 1`
+   * — texture, not events — while 104px holds a title and a time even when
+   * two meetings share the day, and two days and the edge of a third fit a
+   * phone. A faded edge says there is more, and the grid opens with today's
+   * column in view. A desktop week is wider than seven of these and never
+   * scrolls; pass 0 to squeeze at every width.
+   */
+  minDayWidth?: number
+  /**
+   * The hour the grid opens scrolled to. Default: the hour of the earliest
+   * timed event on the days on show, or 8 when there is none.
+   *
+   * Only the opening position — set when the days change, never when the
+   * events do, so a drop does not move the grid under the pointer. The axis
+   * still starts at `startHour`; this is where the reader lands on it, which
+   * is the working day rather than the empty night above it.
+   */
+  scrollToHour?: number
   /** Pin the now-marker, or pass `null` to omit it. Undefined reads the clock after mount. */
   now?: ZonedDateTime | null
   /**
@@ -1126,8 +1159,10 @@ export function CalendarShell<E extends CalendarEvent = CalendarEvent>({
   endHour = 24,
   hourHeight = 48,
   slotMinutes = 30,
-  axisWidth = 60,
+  axisWidth = 48,
   height = 520,
+  minDayWidth = 104,
+  scrollToHour,
   now,
   showAllDayRow = "auto",
   maxAllDayLanes = 2,
@@ -1207,6 +1242,97 @@ export function CalendarShell<E extends CalendarEvent = CalendarEvent>({
       : null
 
   const columns = { gridTemplateColumns: `repeat(${Math.max(1, days.length)}, minmax(0, 1fr))` }
+
+  // --- sideways on a phone, and where the grid opens (task #244) --------------
+  //
+  // The day columns never get narrower than `minDayWidth`: past that the grid
+  // scrolls sideways instead. The viewport is the one scroller, in both axes,
+  // so the hour gutter can be `sticky` inside it; the header and all-day rows
+  // sit outside it — they must not scroll *down* — and follow its sideways
+  // position by hand. Their tracks are `overflow-hidden`, which can be scrolled
+  // from script and not by the reader, so there is one thing to drag, not three.
+  const trackMinWidth = Math.max(1, days.length) * Math.max(0, minDayWidth)
+  const viewportRef = useRef<HTMLDivElement>(null)
+  const headerTrackRef = useRef<HTMLDivElement>(null)
+  const allDayTrackRef = useRef<HTMLDivElement>(null)
+  // Which edges have more grid behind them. Starts false on both, so the
+  // prerender draws no cue and the first measurement adds one if it is due.
+  const [edges, setEdges] = useState({ start: false, end: false })
+  const syncTracks = () => {
+    const viewport = viewportRef.current
+    if (!viewport) return
+    // The viewport's vertical bar takes width the rows above it do not have,
+    // so each track gives up the same width — otherwise every column header
+    // sits a few pixels right of its column, and the last one scrolls a bar's
+    // width short of the grid.
+    const bar = `${viewport.offsetWidth - viewport.clientWidth}px`
+    for (const track of [headerTrackRef.current, allDayTrackRef.current]) {
+      if (!track) continue
+      if (track.style.marginInlineEnd !== bar) track.style.marginInlineEnd = bar
+      if (track.scrollLeft !== viewport.scrollLeft) track.scrollLeft = viewport.scrollLeft
+    }
+    const start = viewport.scrollLeft > 1
+    const end = viewport.scrollLeft + viewport.clientWidth < viewport.scrollWidth - 1
+    setEdges((previous) =>
+      previous.start === start && previous.end === end ? previous : { start, end },
+    )
+  }
+
+  // The opening position: the earliest event on show — one that *starts* here,
+  // not the tail of last night's shift — else the working morning. Asked again
+  // when the days change and never when the events do, so a drop does not
+  // scroll the grid out from under the pointer that made it.
+  const firstStart = segments.reduce<number | null>(
+    (earliest, segment) =>
+      segment.continuesBefore || (earliest !== null && earliest <= segment.start)
+        ? earliest
+        : segment.start,
+    null,
+  )
+  const openingHour = Math.max(
+    axisStart,
+    Math.min(axisEnd - 1, scrollToHour ?? (firstStart !== null ? Math.floor(firstStart / 60) : 8)),
+  )
+  const todayIndex = days.findIndex((day) => isSameDayAs(currentInstant, day))
+  const dayKey = days.map(String).join()
+  // Keyed on the days (and on today arriving, once the clock is read) and on
+  // nothing else, on purpose — see above.
+  useIsomorphicLayoutEffect(() => {
+    const viewport = viewportRef.current
+    if (!viewport) return
+    const open = () => {
+      // No layout, no scroll position: a grid mounted inside a Suspense
+      // boundary React is still holding at `display: none` would drop it.
+      if (viewport.clientHeight === 0) return false
+      viewport.scrollTop = offsetOfMinutes(openingHour * 60, axis)
+      const columnWidth = (viewport.scrollWidth - axisWidth) / Math.max(1, days.length)
+      if (todayIndex > 0 && viewport.scrollWidth > viewport.clientWidth) {
+        // Today one column in from the gutter, so yesterday is the cue that
+        // the week goes on to the left as well.
+        viewport.scrollLeft = Math.max(0, (todayIndex - 1) * columnWidth)
+      } else {
+        viewport.scrollLeft = 0
+      }
+      syncTracks()
+      return true
+    }
+    if (open() || typeof ResizeObserver === "undefined") return
+    const observer = new ResizeObserver(() => {
+      if (open()) observer.disconnect()
+    })
+    observer.observe(viewport)
+    return () => observer.disconnect()
+  }, [dayKey, todayIndex >= 0])
+
+  // A resize changes whether there is anything to the side at all.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: `syncTracks` reads refs only; subscribing once is the point.
+  useEffect(() => {
+    const viewport = viewportRef.current
+    if (!viewport || typeof ResizeObserver === "undefined") return
+    const observer = new ResizeObserver(() => syncTracks())
+    observer.observe(viewport)
+    return () => observer.disconnect()
+  }, [])
 
   const gridRef = useRef<HTMLDivElement>(null)
   const hintId = useId()
@@ -1336,7 +1462,7 @@ export function CalendarShell<E extends CalendarEvent = CalendarEvent>({
     <div
       data-slot="calendar-shell"
       className={cn(
-        "flex w-full flex-col overflow-hidden",
+        "relative flex w-full flex-col overflow-hidden",
         "border border-quebi-hairline bg-quebi-bg",
         className,
       )}
@@ -1344,7 +1470,8 @@ export function CalendarShell<E extends CalendarEvent = CalendarEvent>({
       {showDayHeaders ? (
         <div className="flex border-quebi-hairline border-b">
           <div className="shrink-0" style={{ width: axisWidth }} />
-          <div className="grid flex-1" style={columns}>
+          <div ref={headerTrackRef} className="min-w-0 flex-1 overflow-hidden">
+          <div className="grid" style={{ ...columns, minWidth: trackMinWidth }}>
             {days.map((day, index) => (
               <div
                 key={day.toString()}
@@ -1364,6 +1491,7 @@ export function CalendarShell<E extends CalendarEvent = CalendarEvent>({
               </div>
             ))}
           </div>
+          </div>
         </div>
       ) : null}
 
@@ -1375,21 +1503,25 @@ export function CalendarShell<E extends CalendarEvent = CalendarEvent>({
           >
             {allDayLabel}
           </div>
-          <AllDayBand
-            days={days}
-            bands={limited.bands}
-            hiddenPerDay={limited.hiddenPerDay}
-            allBands={bands}
-            segments={segments}
-            calendars={calendars}
-            locale={locale}
-            timeZone={timeZone}
-            columns={columns}
-            selectedId={selection.value}
-            moreLabel={moreLabel}
-            onActivate={activate}
-            onMoreClick={onMoreClick}
-          />
+          <div ref={allDayTrackRef} className="flex min-w-0 flex-1 overflow-hidden">
+            <div className="flex flex-1" style={{ minWidth: trackMinWidth }}>
+              <AllDayBand
+                days={days}
+                bands={limited.bands}
+                hiddenPerDay={limited.hiddenPerDay}
+                allBands={bands}
+                segments={segments}
+                calendars={calendars}
+                locale={locale}
+                timeZone={timeZone}
+                columns={columns}
+                selectedId={selection.value}
+                moreLabel={moreLabel}
+                onActivate={activate}
+                onMoreClick={onMoreClick}
+              />
+            </div>
+          </div>
         </div>
       ) : null}
 
@@ -1398,12 +1530,27 @@ export function CalendarShell<E extends CalendarEvent = CalendarEvent>({
           `quebi-theme.css`. No `quebi-scrollbar-corners`: the viewport and the
           shell around it are both square, so there is no corner to clear. */}
       <div
+        ref={viewportRef}
         data-slot="calendar-viewport"
-        className="quebi-scrollbar relative overflow-y-auto overflow-x-hidden"
+        className="quebi-scrollbar relative overflow-x-auto overflow-y-auto"
         style={{ maxHeight: height }}
+        onScroll={syncTracks}
       >
-        <div className="flex" style={{ height: gridHeight }}>
-          <div className="relative shrink-0" style={{ width: axisWidth }}>
+        {/* `AXIS_PAD` above the first hour line, so its label can sit centred
+            on the line like every other one instead of being left out — an
+            axis opening at 09:00 used to put the 09:00 standup under the
+            header with no hour beside it. */}
+        <div
+          className="flex"
+          style={{ height: gridHeight + AXIS_PAD, paddingTop: AXIS_PAD, minWidth: axisWidth + trackMinWidth }}
+        >
+          {/* Pinned to the left of the sideways scroll, on the page ground so
+              the columns pass under it, and above the events (`z-[1]`) and the
+              now-marker (`z-10`) that would otherwise slide over the hours. */}
+          <div
+            className="sticky left-0 z-20 shrink-0 bg-quebi-bg"
+            style={{ width: axisWidth }}
+          >
             {firstDay
               ? hours.map((hour) => (
                   <div
@@ -1411,7 +1558,7 @@ export function CalendarShell<E extends CalendarEvent = CalendarEvent>({
                     className="-translate-y-1/2 absolute right-2 font-mono text-quebi-fg-subtle text-xs tabular-nums"
                     style={{ top: toTop(hour * 60) }}
                   >
-                    {hour === axisStart ? null : formatHourLabel(firstDay, hour, locale, timeZone)}
+                    {formatHourLabel(firstDay, hour, locale, timeZone)}
                   </div>
                 ))
               : null}
@@ -1529,6 +1676,26 @@ export function CalendarShell<E extends CalendarEvent = CalendarEvent>({
           </div>
         </div>
       </div>
+
+      {/* The cue that the week goes on past the edge: the grid fades into the
+          page on the side that has more. A picture only — the days hidden to
+          the side are still in the reading order, so a screen reader is not
+          told about an edge it does not have. */}
+      {edges.start ? (
+        <div
+          aria-hidden="true"
+          data-slot="calendar-scroll-cue"
+          className="pointer-events-none absolute inset-y-0 z-30 w-6 bg-linear-to-r from-quebi-bg"
+          style={{ left: axisWidth }}
+        />
+      ) : null}
+      {edges.end ? (
+        <div
+          aria-hidden="true"
+          data-slot="calendar-scroll-cue"
+          className="pointer-events-none absolute inset-y-0 right-0 z-30 w-6 bg-linear-to-l from-quebi-bg"
+        />
+      ) : null}
 
       {/* The keyboard half of the gesture needs saying out loud, twice over:
           a movable block is described as movable before anyone tries, and
@@ -1785,6 +1952,9 @@ interface TimedBlockProps<E extends CalendarEvent> {
 /** The shortest block that still holds a line of text. */
 const MIN_BLOCK_HEIGHT = 18
 
+/** The space between an event and the one that starts where it ends. */
+const BLOCK_GAP = 2
+
 const NO_OP = () => {}
 
 /**
@@ -1830,7 +2000,11 @@ function TimedBlock<E extends CalendarEvent>({
   onActivate,
 }: TimedBlockProps<E>) {
   const palette = CALENDAR_COLORS[color]
-  const height = Math.max(MIN_BLOCK_HEIGHT, bottom - top)
+  // `BLOCK_GAP` short of its end line: focus until noon and lunch from noon
+  // in the same calendar were one grey block with one edge, and nothing said
+  // where the first ended (task #244). The same negative space the 2px inset
+  // gives two blocks side by side, turned on its side.
+  const height = Math.max(MIN_BLOCK_HEIGHT, bottom - top - BLOCK_GAP)
   // The minimum grows a short block downwards, so a five-minute event against
   // the end of the axis would hang past the last gridline — the same escape the
   // now-marker used to make, in miniature. Push it up onto the axis instead.
@@ -1876,7 +2050,7 @@ function TimedBlock<E extends CalendarEvent>({
       style={isMovable ? undefined : geometry}
       className={cn(
         "cursor-pointer overflow-hidden text-left",
-        "border-l-2 px-1.5 py-0.5 transition-colors duration-150",
+        "border-l-2 px-1 py-0.5 transition-colors duration-150",
         "outline-none focus-visible:ring-2 focus-visible:ring-quebi-focus focus-visible:ring-inset",
         // Movable blocks are positioned by the wrapper that carries the
         // gesture, and fill it; everything else positions itself.
@@ -2077,28 +2251,53 @@ function BlockText({ event, locale, timeZone, height }: BlockTextProps) {
   const time = formatEventTime(event.start, locale, timeZone)
 
   if (height < 34) {
+    // One line of inline text rather than a flex row: `text-overflow` acts on
+    // a block's inline content, and the two spans of a flex row are items it
+    // never reaches — so `1:1 with Ada 14` used to be cut mid-time with no
+    // ellipsis to say anything was missing.
     return (
-      <span className="flex items-baseline gap-1.5 truncate text-xs leading-tight">
+      <span className="block truncate text-xs leading-tight">
         <span className="font-medium text-quebi-fg">{event.title}</span>
-        <span className="text-quebi-fg-subtle tabular-nums">{time}</span>
+        <span className="ms-1.5 text-quebi-fg-subtle tabular-nums">{time}</span>
       </span>
     )
   }
 
+  // The title takes every line the block has left after the time (and the
+  // location, when there is room for one), and wraps into them: in a narrow
+  // column — a week on a phone, two meetings side by side — one truncated line
+  // was `Pla…`, which is not a name. A word longer than the column breaks
+  // rather than overflowing; the last line still ends in an ellipsis.
+  const showLocation = Boolean(event.location) && height >= 56
+  const spare = height - BLOCK_TEXT_CHROME - (showLocation ? BLOCK_LINE : 0)
+  const titleLines = Math.max(1, Math.min(TITLE_CLAMP.length, Math.floor(spare / BLOCK_LINE)))
+
   return (
     <span className="flex flex-col gap-0.5 text-xs leading-tight">
-      <span className="truncate font-medium text-quebi-fg">{event.title}</span>
+      <span
+        className={cn(
+          "wrap-break-word hyphens-auto font-medium text-quebi-fg",
+          TITLE_CLAMP[titleLines - 1],
+        )}
+      >
+        {event.title}
+      </span>
       <span className="truncate text-quebi-fg-muted tabular-nums">
         {time}
         {" – "}
         {formatEventTime(event.end, locale, timeZone)}
       </span>
-      {event.location && height >= 56 ? (
-        <span className="truncate text-quebi-fg-subtle">{event.location}</span>
-      ) : null}
+      {showLocation ? <span className="truncate text-quebi-fg-subtle">{event.location}</span> : null}
     </span>
   )
 }
+
+/** One line of `text-xs leading-tight`, in pixels. */
+const BLOCK_LINE = 15
+/** A block's padding, the time line and the gap above it — what the title cannot have. */
+const BLOCK_TEXT_CHROME = 4 + BLOCK_LINE + 2
+/** Written out, because a Tailwind class only exists if its full text is in the source. */
+const TITLE_CLAMP = ["line-clamp-1", "line-clamp-2", "line-clamp-3", "line-clamp-4"] as const
 
 /** The ink line across today's column, with the clock time in the gutter end. */
 function NowMarker({ top, label }: { top: number; label: string }) {
@@ -2612,6 +2811,8 @@ export interface CalendarGridViewProps<E extends CalendarEvent = CalendarEvent>
     | "slotMinutes"
     | "axisWidth"
     | "height"
+    | "minDayWidth"
+    | "scrollToHour"
     | "now"
     | "showAllDayRow"
     | "maxAllDayLanes"

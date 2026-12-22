@@ -848,8 +848,21 @@ export function CalendarTimeline<E extends CalendarEvent = CalendarEvent>({
   useLayoutEffect(() => {
     const frame = timelineRef.current
     if (!frame || openedFor.current === spanKey) return
-    openedFor.current = spanKey
-    frame.scrollLeft = openingLeft
+    // A frame with no layout yet — mounted inside a Suspense boundary that
+    // React is still holding at `display: none` — drops a scroll position on
+    // the floor. Wait until it has a width, then open.
+    const open = () => {
+      if (frame.clientWidth === 0) return false
+      openedFor.current = spanKey
+      frame.scrollLeft = openingLeft
+      return true
+    }
+    if (open() || typeof ResizeObserver === "undefined") return
+    const observer = new ResizeObserver(() => {
+      if (open()) observer.disconnect()
+    })
+    observer.observe(frame)
+    return () => observer.disconnect()
   }, [spanKey, openingLeft])
   const slotRefocusRef = useRef(false)
 
@@ -950,6 +963,11 @@ export function CalendarTimeline<E extends CalendarEvent = CalendarEvent>({
       {showToolbar ? (
         <CalendarToolbar
           label={label ?? calendarRangeLabel(visibleDays, { locale, timeZone })}
+          compactLabel={
+            label === undefined
+              ? calendarRangeLabel(visibleDays, { locale, timeZone, length: "compact" })
+              : undefined
+          }
           labelVariant={labelVariant}
           date={navigation.date}
           onDateChange={navigation.goTo}
