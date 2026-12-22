@@ -20,6 +20,7 @@ import { DateInput } from "@/components/date-field"
 import { ModalContent } from "@/components/modal"
 import { PopoverContent } from "@/components/popover"
 import { RangeCalendar } from "@/components/range-calendar"
+import { useUiMessages } from "@/lib/messages"
 import { cn } from "@/lib/utils"
 import { fieldStyles } from "@/components/field"
 
@@ -100,9 +101,10 @@ export function DatePickerOverlay({
   ...props
 }: DatePickerOverlayProps) {
   const isMobile = useIsMobile()
+  const messages = useUiMessages("calendar")
 
   return isMobile ? (
-    <ModalContent aria-label="Date picker" closeButton={false}>
+    <ModalContent aria-label={messages.datePicker} closeButton={false}>
       <div className="flex justify-center p-6">
         {range ? (
           <RangeCalendar

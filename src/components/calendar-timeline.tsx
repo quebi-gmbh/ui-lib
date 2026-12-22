@@ -43,6 +43,7 @@ import {
 } from "@/components/calendar-toolbar"
 import { packBands, packIntervals, segmentByDay, wallMinutes } from "@/lib/calendar"
 import { getDateTimeFormat } from "@/lib/intl"
+import { useUiMessages } from "@/lib/messages"
 import { cn } from "@/lib/utils"
 
 /**
@@ -423,14 +424,18 @@ export function CalendarTimeline<E extends CalendarEvent = CalendarEvent>({
   onViewChange,
   label,
   labelVariant = "picker",
-  emptyRowLabel = "Nothing scheduled",
+  emptyRowLabel: emptyRowLabelProp,
   onSlotSelect,
   unavailable,
-  unavailableLabel = "Unavailable",
-  slotSelectHint = "Press Enter to select this time. Arrow keys move, Shift with left or right extends.",
+  unavailableLabel: unavailableLabelProp,
+  slotSelectHint: slotSelectHintProp,
   className,
 }: CalendarTimelineProps<E>) {
   const locale = useCalendarLocale(localeProp)
+  const messages = useUiMessages("calendarViews")
+  const emptyRowLabel = emptyRowLabelProp ?? messages.nothingScheduled
+  const unavailableLabel = unavailableLabelProp ?? messages.unavailable
+  const slotSelectHint = slotSelectHintProp ?? messages.timelineSlotSelectHint
   const dayCount = Math.max(1, Math.trunc(days))
   const navigation = useCalendarNavigation({
     date,
@@ -1450,6 +1455,7 @@ function EditableTimelineBar<E extends CalendarEvent>({
   onActivate,
   children,
 }: EditableTimelineBarProps<E>) {
+  const messages = useUiMessages("calendarViews")
   const pointerY = useRef<number | null>(null)
   // How far this gesture has travelled, and whether that is far enough to have
   // been a drag rather than a press — see `DRAG_SLOP`.
@@ -1565,7 +1571,7 @@ function EditableTimelineBar<E extends CalendarEvent>({
           data-drag-part="start"
           role="slider"
           tabIndex={0}
-          aria-label={`${span.event.title}, start time`}
+          aria-label={messages.eventStartTime({ event: span.event.title })}
           aria-valuemin={windowStart}
           aria-valuemax={windowEnd}
           aria-valuenow={span.start}
@@ -1584,7 +1590,7 @@ function EditableTimelineBar<E extends CalendarEvent>({
           data-drag-part="end"
           role="slider"
           tabIndex={0}
-          aria-label={`${span.event.title}, end time`}
+          aria-label={messages.eventEndTime({ event: span.event.title })}
           aria-valuemin={windowStart}
           aria-valuemax={windowEnd}
           aria-valuenow={span.end}

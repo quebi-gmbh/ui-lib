@@ -239,6 +239,152 @@ export interface SearchFieldMessages {
   placeholder: string
 }
 
+/**
+ * The date family: `calendar`, `range-calendar`, `date-picker`,
+ * `date-range-picker`, `mini-month` and the month, year and week pickers — and
+ * the words for a month, a year and a week that the calendar views share.
+ *
+ * Month and weekday names are not here: `Intl` spells those in the active
+ * locale already.
+ */
+export interface CalendarMessages {
+  /** The month grid a `Calendar` swaps into its body, named for screen readers. */
+  monthAndYear: string
+  /** A month grid's or a month field's accessible name. */
+  month: string
+  /** A year grid's or a year field's accessible name. */
+  year: string
+  /** A week grid's or a week field's accessible name. */
+  week: string
+  /** The chevrons that step by one unit — named for the unit they step. */
+  previousDay: string
+  nextDay: string
+  previousWeek: string
+  nextWeek: string
+  previousMonth: string
+  nextMonth: string
+  previousYear: string
+  nextYear: string
+  /** `YearPicker`'s chevrons, which page ten years at a time. */
+  previousDecade: string
+  nextDecade: string
+  /** A picker field's trigger while nothing is chosen. */
+  selectMonth: string
+  selectYear: string
+  selectWeek: string
+  /** `WeekPicker`'s column heading over the week numbers: short, it is 32px wide. */
+  weekNumberColumn: string
+  /** A week by its number alone — what type-ahead in the week grid matches. */
+  weekNumber: (args: { week: string }) => string
+  /** A week row's accessible name: its number and the days it covers. */
+  weekOfRange: (args: { week: string; range: string }) => string
+  /** `WeekPickerField`'s trigger once a week is chosen. */
+  weekField: (args: { week: string; range: string }) => string
+  /** The modal a date picker opens in on a phone. */
+  datePicker: string
+}
+
+/**
+ * The calendar views: `calendar-shell` (and `day-view`, `week-view` around it),
+ * `calendar-toolbar`, `month-view`, `year-view`, `calendar-timeline` and
+ * `day-schedule`. The stepping words — "Previous month" — are `calendar`'s.
+ */
+export interface CalendarViewsMessages {
+  /** The view switcher's word for each view the library names. */
+  views: {
+    day: string
+    week: string
+    month: string
+    timeline: string
+    agenda: string
+    year: string
+  }
+  /** The view switcher's accessible name. */
+  viewSwitcher: string
+  /** The view menu's accessible name, which says what is on. */
+  currentView: (args: { switcher: string; view: string }) => string
+  today: string
+  /** The group the chevrons and today are joined into. */
+  navigation: string
+  /** The toolbar's `⋯` menu. */
+  moreOptions: string
+  /** The toolbar's chevrons in the bar, where they are the only pair in sight. */
+  previous: string
+  next: string
+  /** The grid the toolbar's date heading opens, by what it picks. */
+  chooseDate: string
+  chooseWeek: string
+  chooseMonth: string
+  chooseYear: string
+  /** The all-day band's gutter label. */
+  allDay: string
+  /** The link to the events a day had no room for. */
+  more: (args: Count) => string
+  /** Read to a screen reader on an event that can be moved in a time grid. */
+  moveHint: string
+  /** The same, in `MonthView`, where a move is to another day. */
+  moveHintToDay: string
+  /** The word unavailable time is described with. */
+  unavailable: string
+  /** Read on the free-time cursor of a time grid. */
+  slotSelectHint: string
+  /** Read on the free-time cursor of `CalendarTimeline`, whose rows are calendars. */
+  timelineSlotSelectHint: string
+  /** `CalendarLegend`'s accessible name when it is a filter. */
+  calendars: string
+  /** `MonthView`'s carousel: the control that picks how many months are shown. */
+  monthsShown: string
+  /** One choice of that control, to a screen reader. */
+  monthCount: (args: Count) => string
+  /** `YearView`: a day cell's accessible name. `date` is already formatted. */
+  eventsOnDay: (args: Count & { date: string }) => string
+  /** `YearView`'s heatmap legend: the quiet end of the scale. */
+  fewer: string
+  /** The busy end of the heatmap scale. */
+  busier: string
+  /** After the heatmap legend, when the scale has a top. */
+  upToInADay: (args: { max: string }) => string
+  /** `YearView`'s `count` variant: the caption under the grid. */
+  countCaption: string
+  /** `CalendarTimeline`: a row with nothing on it. */
+  nothingScheduled: string
+  /** `CalendarTimeline`: a bar's resize handles. */
+  eventStartTime: (args: { event: string }) => string
+  eventEndTime: (args: { event: string }) => string
+  /** `DaySchedule`: a span's bar, which moves the whole span. */
+  span: (args: { span: string }) => string
+  /** `DaySchedule`: a span's two edges, as handles and as typeable times. */
+  spanStartTime: (args: { span: string }) => string
+  spanEndTime: (args: { span: string }) => string
+  /** `DaySchedule`: a span's bar, read as its value. */
+  spanRange: (args: { span: string; from: string; to: string }) => string
+}
+
+/**
+ * `timeline`: the words it says that `Intl` cannot say for it. A `labels` prop
+ * still wins for one timeline; a `de` locale with nothing set here keeps the
+ * German the component has always shipped.
+ */
+export interface TimelineMessages {
+  /** The horizontal timeline's scroll region, when it has no `aria-label`. */
+  label: string
+  /** A date at quarter precision. Both arguments are already formatted. */
+  quarter: (args: { quarter: string; year: string }) => string
+  /** A date at ISO-week precision. Both arguments are already formatted. */
+  week: (args: { week: string; year: string }) => string
+  /** The end of an open range: "2023 – present". */
+  present: string
+  /** `TimelineNow`'s label. */
+  now: string
+  /** The toggle under a timeline cut by `collapseAfter`. */
+  showMore: (args: Count) => string
+  showLess: string
+  /** `TimelineDetails`' trigger when it has no label. */
+  details: string
+  /** A timeline with no items and no `emptyState`. */
+  empty: string
+}
+
 // @merge-anchor interfaces calendar
 // @merge-anchor interfaces chrome
 // @merge-anchor interfaces picker
@@ -252,6 +398,9 @@ export interface UiMessages {
   dialog: DialogMessages
   numberField: NumberFieldMessages
   searchField: SearchFieldMessages
+  calendar: CalendarMessages
+  calendarViews: CalendarViewsMessages
+  timeline: TimelineMessages
   // @merge-anchor catalogue calendar
   // @merge-anchor catalogue chrome
   // @merge-anchor catalogue picker
@@ -425,6 +574,86 @@ export const defaultUiMessages: UiMessages = {
   searchField: {
     label: "Search",
     placeholder: "Search",
+  },
+  calendar: {
+    monthAndYear: "Month and year",
+    month: "Month",
+    year: "Year",
+    week: "Week",
+    previousDay: "Previous day",
+    nextDay: "Next day",
+    previousWeek: "Previous week",
+    nextWeek: "Next week",
+    previousMonth: "Previous month",
+    nextMonth: "Next month",
+    previousYear: "Previous year",
+    nextYear: "Next year",
+    previousDecade: "Previous decade",
+    nextDecade: "Next decade",
+    selectMonth: "Select month",
+    selectYear: "Select year",
+    selectWeek: "Select week",
+    weekNumberColumn: "Wk",
+    weekNumber: ({ week }) => `Week ${week}`,
+    weekOfRange: ({ week, range }) => `Week ${week}, ${range}`,
+    weekField: ({ week, range }) => `Week ${week} · ${range}`,
+    datePicker: "Date picker",
+  },
+  calendarViews: {
+    views: {
+      day: "Day",
+      week: "Week",
+      month: "Month",
+      timeline: "Timeline",
+      agenda: "Agenda",
+      year: "Year",
+    },
+    viewSwitcher: "Calendar view",
+    currentView: ({ switcher, view }) => `${switcher}: ${view}`,
+    today: "Today",
+    navigation: "Calendar navigation",
+    moreOptions: "More options",
+    previous: "Previous",
+    next: "Next",
+    chooseDate: "Choose date",
+    chooseWeek: "Choose week",
+    chooseMonth: "Choose month",
+    chooseYear: "Choose year",
+    allDay: "all day",
+    more: ({ countText }) => `+${countText} more`,
+    moveHint: "Press the arrow keys to move this event.",
+    moveHintToDay: "Press the arrow keys to move this event to another day.",
+    unavailable: "Unavailable",
+    slotSelectHint: "Press Enter to select this time. Arrow keys move, Shift with an arrow extends.",
+    timelineSlotSelectHint:
+      "Press Enter to select this time. Arrow keys move, Shift with left or right extends.",
+    calendars: "Calendars",
+    monthsShown: "Months shown",
+    monthCount: ({ count, countText }) => `${countText} ${plural(count, "month", "months")}`,
+    eventsOnDay: ({ count, countText, date }) =>
+      `${countText} ${plural(count, "event", "events")} on ${date}`,
+    fewer: "Fewer",
+    busier: "More",
+    upToInADay: ({ max }) => `(up to ${max} in a day)`,
+    countCaption: "The number on a day is how many events it has.",
+    nothingScheduled: "Nothing scheduled",
+    eventStartTime: ({ event }) => `${event}, start time`,
+    eventEndTime: ({ event }) => `${event}, end time`,
+    span: ({ span }) => `${span} span`,
+    spanStartTime: ({ span }) => `${span} start time`,
+    spanEndTime: ({ span }) => `${span} end time`,
+    spanRange: ({ span, from, to }) => `${span}, ${from} to ${to}`,
+  },
+  timeline: {
+    label: "Timeline",
+    quarter: ({ quarter, year }) => `Q${quarter} ${year}`,
+    week: ({ week, year }) => `Week ${week}, ${year}`,
+    present: "present",
+    now: "Now",
+    showMore: ({ countText }) => `Show ${countText} more`,
+    showLess: "Show less",
+    details: "Details",
+    empty: "Nothing has happened yet.",
   },
   // @merge-anchor defaults calendar
   // @merge-anchor defaults chrome
