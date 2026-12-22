@@ -59,7 +59,11 @@ import { cn } from "@/lib/utils"
  *   caption says what the number counts.
  * - `list` — bigger cells that name the day's first few events and fold the
  *   rest into the same "+N more" `MonthView` draws, opening the same panel.
- *   Fewer cards per row, because a title needs width.
+ *   Fewer cards per row, because a title needs width — and on a month card
+ *   too narrow for one (a phone: a 30px day holds one letter and an ellipsis)
+ *   each event is a stripe in its calendar's colour instead, its title kept
+ *   for screen readers. A container query on the card, so a prerendered page
+ *   already has the right one.
  *
  * ## Where the numbers come from
  *
@@ -479,7 +483,9 @@ function MonthCard({ month, name, weekdays, lead, renderDay, href, onAction }: M
       data-slot="year-view-month"
       role="region"
       aria-labelledby={headingId}
-      className="h-auto gap-3 p-4"
+      // A container of its own, so a `list` day can ask how wide its month is
+      // rather than how wide the window is — see `ListDayCell`.
+      className="@container/month h-auto gap-3 p-4"
     >
       <Heading level={3} id={headingId} className="font-display font-light text-quebi-fg text-quebi-nav">
         {href || onAction ? (
@@ -659,6 +665,23 @@ function ListDayCell<E extends CalendarEvent>({
 
   const shown = events.slice(0, maxItems)
   const hidden = events.length - shown.length
+  const numbers = getNumberFormat(locale, {})
+  const overflow = (text: (count: number) => string) =>
+    onMoreClick ? (
+      <MoreLink count={hidden} label={text} onPress={() => onMoreClick(day, events)} />
+    ) : (
+      <MoreLink count={hidden} label={text}>
+        <DayOverflowPanel
+          day={day}
+          events={events}
+          calendars={calendars}
+          locale={locale}
+          timeZone={timeZone}
+          selectedId={null}
+          onActivate={(event) => onEventClick?.(event)}
+        />
+      </MoreLink>
+    )
   const dateMark = (
     <>
       <span aria-hidden="true">{number}</span>
@@ -688,34 +711,40 @@ function ListDayCell<E extends CalendarEvent>({
       ) : (
         <span className="px-0.5 font-medium text-quebi-fg tabular-nums">{dateMark}</span>
       )}
-      {shown.map((event) => (
-        <span
-          key={event.id}
-          data-slot="year-view-item"
-          className={cn(
-            "truncate px-1 text-quebi-fg leading-4",
-            CALENDAR_COLORS[resolveEventColor(event, calendars)].band,
-          )}
-        >
-          {event.title}
-        </span>
-      ))}
-      {hidden > 0 ? (
-        onMoreClick ? (
-          <MoreLink count={hidden} label={moreLabel} onPress={() => onMoreClick(day, events)} />
-        ) : (
-          <MoreLink count={hidden} label={moreLabel}>
-            <DayOverflowPanel
-              day={day}
-              events={events}
-              calendars={calendars}
-              locale={locale}
-              timeZone={timeZone}
-              selectedId={null}
-              onActivate={(event) => onEventClick?.(event)}
-            />
-          </MoreLink>
+      {shown.map((event) => {
+        const palette = CALENDAR_COLORS[resolveEventColor(event, calendars)]
+        // Below a 448px month a day is about 30px wide, and a title cut to
+        // one letter and an ellipsis is texture, not a name. There the event
+        // is a stripe in the calendar's own hue — the tint a title sits on is
+        // too close to the cell to be seen without the title — and the title
+        // stays in the text for a screen reader. From `@md` up it is the
+        // title on its tint again.
+        return (
+          <span key={event.id} data-slot="year-view-item" className="flex min-w-0 flex-col">
+            <span aria-hidden="true" className={cn("h-1.5 @md/month:hidden", palette.dot)} />
+            <span
+              className={cn(
+                "sr-only @md/month:not-sr-only @md/month:truncate @md/month:px-1",
+                "text-quebi-fg leading-4",
+                palette.band,
+              )}
+            >
+              {event.title}
+            </span>
+          </span>
         )
+      })}
+      {hidden > 0 ? (
+        <>
+          {/* The same link twice, one per width, and only one ever displayed —
+              `display: none` takes the other out of the tab order and the
+              accessibility tree. A 30px day cuts "+2 more" to "+…", which
+              says nothing; there the count alone is the link. */}
+          <span className="@md/month:hidden [&_[data-slot=calendar-more]]:px-0.5">
+            {overflow((count) => `+${numbers.format(count)}`)}
+          </span>
+          <span className="hidden @md/month:block">{overflow(moreLabel)}</span>
+        </>
       ) : null}
     </div>
   )

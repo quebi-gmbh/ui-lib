@@ -170,7 +170,7 @@ export const yearViewExamples: ComponentExample[] = [
   {
     title: "List with +N more",
     description:
-      "Larger cells naming each day's first events in their calendar's colour; the rest fold into the same \"+N more\" panel Month View opens. Fewer cards to a row, because a title needs width.",
+      "Larger cells naming each day's first events in their calendar's colour; the rest fold into the same \"+N more\" panel Month View opens. Fewer cards to a row, because a title needs width — and on a card too narrow for one, each event is a stripe in its calendar's hue instead of a title cut to one letter.",
     render: () => <List />,
   },
   {
