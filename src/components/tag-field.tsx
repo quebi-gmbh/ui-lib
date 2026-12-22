@@ -18,6 +18,7 @@ import {
   type TextFieldProps,
 } from "react-aria-components"
 import { useFieldSizing } from "@/lib/field-size"
+import { useUiMessages } from "@/lib/messages"
 import { cn } from "@/lib/utils"
 
 /**
@@ -113,6 +114,7 @@ export function TagField({
   ...props
 }: TagFieldProps) {
   const { size } = useFieldSizing({ size: sizeProp })
+  const messages = useUiMessages("tagField")
   const [internalSelection, setInternalSelection] = useState<Selection>(new Set(defaultValue))
   const [uncontrolledInput, setUncontrolledInput] = useState("")
   const [touched, setTouched] = useState(false)
@@ -128,7 +130,7 @@ export function TagField({
   }, [selection])
 
   const isInvalid = isInvalidProp ?? Boolean(isRequired && list.length === 0 && touched)
-  const errorText = requiredMessage ?? "At least one item is required"
+  const errorText = requiredMessage ?? messages.required
 
   useEffect(() => {
     const input = hiddenRef.current
@@ -238,7 +240,7 @@ export function TagField({
         <TagGroup
           disabledKeys={props.isDisabled ? new Set(list) : undefined}
           className="mt-0.5"
-          aria-label="Selected tags"
+          aria-label={messages.selectedTags}
           {...(!props.isReadOnly && !props.isDisabled ? { onRemove: removeKeys } : {})}
         >
           <TagList className="flex flex-wrap gap-1.5 outline-none">
@@ -267,7 +269,7 @@ export function TagField({
                     {allowsRemoving && (
                       <Button
                         slot="remove"
-                        aria-label={`Remove ${id}`}
+                        aria-label={messages.removeTag({ tag: id })}
                         className={cn(
                           "-mr-1 flex size-4 shrink-0 items-center justify-center rounded-full",
                           "text-quebi-fg-subtle transition-colors duration-150",

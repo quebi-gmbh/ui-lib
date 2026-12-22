@@ -84,6 +84,32 @@ export const fieldExamples: ComponentExample[] = [
     ),
   },
   {
+    title: "Selects, hints and errors in one row",
+    description:
+      "Two selects stand in the row's two columns — react-aria's hidden collection template beside each takes no cell — and a field with both a hint and an error keeps its full width: the error goes under the hint, on a fourth row that is empty until a field needs it.",
+    render: () => (
+      <FieldRow className="w-full max-w-2xl">
+        <Select defaultSelectedKey="de">
+          <Label>Billing country</Label>
+          <SelectTrigger />
+          <SelectContent items={countries}>
+            {(item) => <SelectItem id={item.id}>{item.name}</SelectItem>}
+          </SelectContent>
+          <Description>Where the invoice goes.</Description>
+        </Select>
+        <Select isInvalid>
+          <Label>Shipping country</Label>
+          <SelectTrigger />
+          <SelectContent items={countries}>
+            {(item) => <SelectItem id={item.id}>{item.name}</SelectItem>}
+          </SelectContent>
+          <Description>Where the parcel goes.</Description>
+          <FieldError>Choose a country.</FieldError>
+        </Select>
+      </FieldRow>
+    ),
+  },
+  {
     title: "Rows down a form",
     description:
       "FieldGroup is the vertical counterpart: 24px between fields and rows, which is the same 24px FieldRow leaves between two lines of its own.",

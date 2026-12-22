@@ -8,6 +8,7 @@ import { Button } from "@/components/button"
 import { FormattedDate } from "@/components/formatted-date"
 import { GridList, GridListItem } from "@/components/grid-list"
 import { Snippet } from "@/components/snippet"
+import { useUiMessages } from "@/lib/messages"
 import { cn } from "@/lib/utils"
 
 /**
@@ -654,18 +655,19 @@ export function CommitGraph({
   onSelectCommit,
   onLoadMore,
   isLoadingMore = false,
-  loadMoreLabel = "Load older commits",
+  loadMoreLabel,
   shortShaLength = 7,
   relativeDates = false,
-  emptyState = "No commits to show.",
+  emptyState,
   lineWeight = "regular",
   nodeSize = "md",
   nodeShape = "dot",
   laneWidth = "regular",
   className,
-  "aria-label": ariaLabel = "Commit history",
+  "aria-label": ariaLabel,
   ...props
 }: CommitGraphProps) {
+  const messages = useUiMessages("commitGraph")
   const { rows, lanes } = layoutCommitGraph(commits)
   // SVG ids are document-global, and a page can hold several of these. The
   // colons React puts in a useId are not safe inside a url(#…) reference.
@@ -692,7 +694,7 @@ export function CommitGraph({
       {...props}
     >
       <GridList
-        aria-label={ariaLabel}
+        aria-label={ariaLabel ?? messages.label}
         className="border-t-0"
         selectionMode={isSelectable ? "single" : "none"}
         selectionBehavior="replace"
@@ -706,7 +708,7 @@ export function CommitGraph({
         }}
         renderEmptyState={() => (
           <div className="px-4 py-10 text-center text-quebi-body-s text-quebi-fg-muted">
-            {emptyState}
+            {emptyState === undefined ? messages.empty : emptyState}
           </div>
         )}
       >
@@ -795,7 +797,7 @@ export function CommitGraph({
             isDisabled={isLoadingMore}
             onPress={() => onLoadMore()}
           >
-            {isLoadingMore ? "Loading…" : loadMoreLabel}
+            {isLoadingMore ? messages.loading : (loadMoreLabel ?? messages.loadOlder)}
           </Button>
         </div>
       ) : null}

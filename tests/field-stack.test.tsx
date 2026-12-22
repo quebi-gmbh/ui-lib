@@ -79,7 +79,7 @@ function rootOpeningTag(source: string): string {
 }
 
 describe("the stack is defined once", () => {
-  // The five selectors, as `field.tsx` writes them. A file that repeats one is
+  // The six selectors, as `field.tsx` writes them. A file that repeats one is
   // the drift this suite exists to stop — see `fieldStackStyles`.
   const selectors = [
     "[&>[data-slot=label]+[data-slot=control]]:mt-1.5",
@@ -87,6 +87,7 @@ describe("the stack is defined once", () => {
     "[&>[slot=description]+[data-slot=control]]:mt-1.5",
     "[&>[data-slot=control]+[slot=description]]:mt-1.5",
     "[&>[data-slot=control]+[slot=errorMessage]]:mt-1.5",
+    "[&>[slot=description]+[slot=errorMessage]]:mt-1",
   ]
 
   for (const selector of selectors) {
@@ -278,9 +279,21 @@ describe("FieldRow", () => {
     for (const utility of classes.split(/\s+/).filter((c) => c.includes("subgrid"))) {
       expect(utility).toContain("supports-[grid-template-rows:subgrid]")
     }
-    expect(classes).toContain("*:row-span-3")
+    expect(classes).toContain("*:row-span-4")
     expect(classes).toContain("[&>*>[data-slot=label]]:row-start-1")
     expect(classes).toContain("[&>*>[slot=errorMessage]]:row-start-3")
+    // A field with a hint and an error: the error goes under the hint, on a
+    // row of its own. Both on row 3 opened an implicit second column and split
+    // the field into two narrow halves.
+    expect(classes).toContain("[grid-template-rows:auto_auto_minmax(--spacing(4.5),auto)_auto]")
+    expect(classes).toContain("[&>*>[slot=description]~[slot=errorMessage]]:row-start-4")
+
+    // react-aria's `<template>` beside a Select or ComboBox must never be made
+    // a grid item: it would take the cell the select belongs in. The display
+    // rule excludes it by selector, not by a specificity contest.
+    const display = classes.split(/\s+/).filter((c) => c.endsWith(":grid!"))
+    expect(display).toEqual(["sm:supports-[grid-template-rows:subgrid]:[&>:not(template)]:grid!"])
+    expect(classes).toContain("[&>template]:hidden!")
 
     // The reserved hint row — the half that stops a field going invalid from
     // pushing the page down.

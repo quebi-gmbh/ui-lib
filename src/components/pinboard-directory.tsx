@@ -13,6 +13,7 @@ import {
   TextField,
 } from "react-aria-components"
 import { Badge } from "@/components/badge"
+import { useFormatNumber } from "@/components/formatted-number"
 import { Kbd } from "@/components/keyboard"
 import { Link } from "@/components/link"
 import { PinAreaIcon, PinToggle, pinHueStyles, usePinboard } from "@/components/pinboard"
@@ -174,6 +175,7 @@ function DirectoryBody({
   actions,
 }: Omit<PinboardDirectoryProps, "shortcut" | "className">) {
   const { areas, byId, labels, currentId, hueFor, setDirectoryOpen } = usePinboard()
+  const formatNumber = useFormatNumber()
   const [query, setQuery] = useState("")
   const workspaces = areas.filter((area) => area.kind === "workspace")
   const current = currentId ? byId.get(currentId) : undefined
@@ -233,7 +235,7 @@ function DirectoryBody({
           }}
           className="w-full min-w-0 bg-transparent px-2.5 py-2 text-base text-quebi-fg placeholder-quebi-fg-subtle outline-hidden sm:text-sm [&::-webkit-search-cancel-button]:hidden"
         />
-        <Kbd>esc</Kbd>
+        <Kbd>{labels.escape}</Kbd>
       </TextField>
 
       {/* biome-ignore lint/a11y/noStaticElementInteractions: arrow keys bubble here from the row links to move focus between them; the element itself is not a control. */}
@@ -247,7 +249,10 @@ function DirectoryBody({
             <p role="status" className="sr-only">
               {results.length + quick.length === 0
                 ? labels.noResults
-                : `${results.length + quick.length} · ${labels.enterOpens}`}
+                : labels.enterOpens({
+                    count: results.length + quick.length,
+                    countText: formatNumber(results.length + quick.length),
+                  })}
             </p>
             {results.length + quick.length === 0 ? (
               <p className="p-4 text-center text-quebi-fg-muted text-sm">{labels.noResults}</p>

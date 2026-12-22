@@ -77,7 +77,7 @@ export function AsyncMultipleSelect<T extends AsyncMultipleSelectOption>({
   value,
   defaultValue,
   onChange,
-  placeholder = "Select…",
+  placeholder,
   searchDelay = 250,
   isDisabled,
   isInvalid,

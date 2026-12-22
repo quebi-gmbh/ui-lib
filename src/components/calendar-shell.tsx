@@ -29,7 +29,8 @@ import {
   segmentByDay,
   wallMinutes,
 } from "@/lib/calendar"
-import { getDateTimeFormat } from "@/lib/intl"
+import { getDateTimeFormat, getNumberFormat } from "@/lib/intl"
+import { useUiMessages } from "@/lib/messages"
 import { cn } from "@/lib/utils"
 import { Checkbox, CheckboxGroup } from "@/components/checkbox"
 import { Popover, PopoverContent } from "@/components/popover"
@@ -1166,8 +1167,8 @@ export function CalendarShell<E extends CalendarEvent = CalendarEvent>({
   now,
   showAllDayRow = "auto",
   maxAllDayLanes = 2,
-  allDayLabel = "all day",
-  moreLabel = (count) => `+${count} more`,
+  allDayLabel: allDayLabelProp,
+  moreLabel: moreLabelProp,
   showDayHeaders = true,
   renderDayHeader,
   selectedEventId,
@@ -1177,16 +1178,24 @@ export function CalendarShell<E extends CalendarEvent = CalendarEvent>({
   onMoreClick,
   isEventEditable,
   onEventChange,
-  moveHintLabel = "Press the arrow keys to move this event.",
+  moveHintLabel: moveHintLabelProp,
   moveAnnouncement,
   onSlotSelect,
   unavailable,
-  unavailableLabel = "Unavailable",
-  slotSelectHint = "Press Enter to select this time. Arrow keys move, Shift with an arrow extends.",
+  unavailableLabel: unavailableLabelProp,
+  slotSelectHint: slotSelectHintProp,
   className,
 }: CalendarShellProps<E>) {
   const { locale: contextLocale } = useLocale()
   const locale = localeProp ?? contextLocale
+  const messages = useUiMessages("calendarViews")
+  const allDayLabel = allDayLabelProp ?? messages.allDay
+  const moreLabel =
+    moreLabelProp ??
+    ((count: number) => messages.more({ count, countText: getNumberFormat(locale, {}).format(count) }))
+  const moveHintLabel = moveHintLabelProp ?? messages.moveHint
+  const unavailableLabel = unavailableLabelProp ?? messages.unavailable
+  const slotSelectHint = slotSelectHintProp ?? messages.slotSelectHint
   const selection = useSelection(selectedEventId, defaultSelectedEventId, onSelectionChange)
   const currentInstant = useCalendarNowInstant(now, timeZone)
 
@@ -2501,9 +2510,11 @@ export function CalendarLegend({
   variant = "plain",
   value,
   onChange,
-  "aria-label": ariaLabel = "Calendars",
+  "aria-label": ariaLabelProp,
   className,
 }: CalendarLegendProps) {
+  const messages = useUiMessages("calendarViews")
+  const ariaLabel = ariaLabelProp ?? messages.calendars
   const dot = (calendar: CalendarSource) => (
     <span
       className={cn("size-2 shrink-0 rounded-full", CALENDAR_COLORS[calendar.color].dot)}

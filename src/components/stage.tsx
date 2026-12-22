@@ -39,9 +39,22 @@ export const stageStyles = tv({
   variants: {
     variant: {
       cinematic: {
-        root: "bg-quebi-stage",
+        // The mark stands in the top-right corner, and the eyebrow runs along
+        // the top: until the stage is wide enough for the mark to drop below
+        // it (\`@4xl\`), the eyebrow stops a gap short of the mark instead of
+        // running underneath it and wraps. Each max-width is the glyph's size
+        // at that breakpoint plus 1rem.
+        root: [
+          "bg-quebi-stage",
+          "[&>.quebi-eyebrow]:max-w-[calc(100%-9rem)]",
+          "@xl:[&>.quebi-eyebrow]:max-w-[calc(100%-19.75rem)]",
+          "@4xl:[&>.quebi-eyebrow]:max-w-none",
+        ],
+        // Narrow, the mark is a corner mark (128px) rather than a 200px disc
+        // over the eyebrow; wide, it hangs from just below the nav and is
+        // capped so a stage of the default height keeps it clear of the title.
         glyph:
-          "top-6 right-5 size-50 @xl:right-7 @xl:size-75 @4xl:top-24 @4xl:right-quebi-9 @4xl:size-[min(460px,45cqw)]",
+          "top-6 right-5 size-32 @xl:right-7 @xl:size-75 @4xl:top-quebi-8 @4xl:right-quebi-9 @4xl:size-[min(420px,40cqw)]",
       },
       gallery: {
         root: "bg-quebi-bg",

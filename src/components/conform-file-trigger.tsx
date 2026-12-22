@@ -3,6 +3,7 @@
 import type { FieldMetadata } from "@conform-to/react"
 import { BaseControl, useControl } from "@conform-to/react/future"
 import { useRef } from "react"
+import { useUiMessages } from "@/lib/messages"
 import { cn } from "@/lib/utils"
 import { DropZone } from "@/components/drop-zone"
 import {
@@ -54,11 +55,13 @@ export function ConformFileTrigger({
   label,
   description,
   hasDropZone = false,
-  dropZoneLabel = "Drop files here",
+  dropZoneLabel,
   className,
   ...props
 }: ConformFileTriggerProps) {
   const fieldRef = useRef<HTMLDivElement>(null)
+  const messages = useUiMessages("fileTrigger")
+  const dropZoneText = dropZoneLabel ?? messages.dropFilesHere
   const control = useControl<File[]>({
     // Conform focuses the first errored field after a failed submit; that is
     // the registered control, which nobody can see — hand it to the visible one.
@@ -105,6 +108,11 @@ export function ConformFileTrigger({
       <div data-slot="control" className="flex flex-col gap-1.5">
         {hasDropZone ? (
           <DropZone
+            // Named by its own text. Left alone, react-aria names the surface
+            // from its catalogue, whose `dropzoneLabel` is the untranslated
+            // "DropZone" in most of the locales it ships — Greek, Russian,
+            // Hebrew, Arabic among them — and no app could reach it.
+            aria-label={dropZoneText}
             onDrop={async (event) => {
               const dropped = await Promise.all(
                 event.items
@@ -117,7 +125,7 @@ export function ConformFileTrigger({
             }}
             className={cn("flex-col gap-3", hasErrors && "border-quebi-danger")}
           >
-            <span>{dropZoneLabel}</span>
+            <span>{dropZoneText}</span>
             <FileTrigger {...props} onSelect={select} />
           </DropZone>
         ) : (

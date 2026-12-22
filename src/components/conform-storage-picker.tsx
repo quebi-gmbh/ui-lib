@@ -6,7 +6,9 @@ import { useRef } from "react"
 import { Button } from "react-aria-components"
 import type { ListData } from "react-stately"
 import { type ConformListItem, useConformListControl } from "@/lib/conform-list-control"
+import { useUiMessages } from "@/lib/messages"
 import { cn } from "@/lib/utils"
+import { useFormatNumber } from "@/components/formatted-number"
 import {
   describedBy,
   Description,
@@ -91,6 +93,16 @@ export function ConformStoragePicker({
   className,
 }: ConformStoragePickerProps) {
   const fieldRef = useRef<HTMLDivElement>(null)
+  const messages = useUiMessages("storagePicker")
+  const formatNumber = useFormatNumber()
+  // The submitted value stays `128GB` / `1TB` whatever the language; only the
+  // chip's text is read from the catalogue.
+  const sizeText = (storageGb: number) => {
+    const isTerabytes = storageGb >= 1024 && storageGb % 1024 === 0
+    const count = isTerabytes ? storageGb / 1024 : storageGb
+    const args = { count, countText: formatNumber(count) }
+    return isTerabytes ? messages.terabytes(args) : messages.gigabytes(args)
+  }
   const selection = useConformListControl({
     initialValue: field.initialValue,
     list,
@@ -137,7 +149,7 @@ export function ConformStoragePicker({
       <fieldset
         data-slot="control"
         className="flex min-w-0 flex-wrap gap-2"
-        aria-label={label ?? "Storage"}
+        aria-label={label ?? messages.label}
         aria-invalid={hasErrors || undefined}
         aria-describedby={describedBy(
           hasErrors && field.errorId,
@@ -160,7 +172,7 @@ export function ConformStoragePicker({
                   : "border-quebi-hairline bg-transparent text-quebi-fg hover:bg-quebi-raised",
               )}
             >
-              {value}
+              {sizeText(storageGb)}
             </Button>
           )
         })}

@@ -33,6 +33,7 @@ import {
 } from "@/components/calendar-shell"
 import type { CalendarColorName } from "@/lib/calendar"
 import { getDateTimeFormat } from "@/lib/intl"
+import { useUiMessages } from "@/lib/messages"
 import { cn } from "@/lib/utils"
 
 /**
@@ -226,11 +227,12 @@ export function MiniMonth<E extends CalendarEvent = CalendarEvent>({
   firstDayOfWeek,
   maxDots = 3,
   showHeader = true,
-  previousLabel = "Previous month",
-  nextLabel = "Next month",
+  previousLabel,
+  nextLabel,
   "aria-label": ariaLabel,
   className,
 }: MiniMonthProps<E>) {
+  const messages = useUiMessages("calendar")
   const { locale, direction } = useLocale()
   const today = useCalendarToday(now, timeZone)
   const marks = useMemo(() => markDays(events, calendars, timeZone), [events, calendars, timeZone])
@@ -277,7 +279,7 @@ export function MiniMonth<E extends CalendarEvent = CalendarEvent>({
             slot="previous"
             size="sq-sm"
             intent="ghost"
-            aria-label={previousLabel}
+            aria-label={previousLabel ?? messages.previousMonth}
             className="size-7 **:data-[slot=icon]:text-quebi-fg-muted"
           >
             {direction === "rtl" ? (
@@ -290,7 +292,7 @@ export function MiniMonth<E extends CalendarEvent = CalendarEvent>({
             slot="next"
             size="sq-sm"
             intent="ghost"
-            aria-label={nextLabel}
+            aria-label={nextLabel ?? messages.nextMonth}
             className="size-7 **:data-[slot=icon]:text-quebi-fg-muted"
           >
             {direction === "rtl" ? (

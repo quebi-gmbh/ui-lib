@@ -42,6 +42,7 @@ import {
 } from "@/lib/calendar"
 import { ToggleGroup, ToggleGroupItem } from "@/components/toggle-group"
 import { getDateTimeFormat, getNumberFormat } from "@/lib/intl"
+import { type CalendarViewsMessages, useUiMessages } from "@/lib/messages"
 import { cn } from "@/lib/utils"
 
 /**
@@ -800,6 +801,8 @@ const WEEKS_CACHE_LIMIT = 48
 function resolveCarousel(
   carousel: boolean | MonthCarouselOptions | undefined,
   months: number,
+  messages: CalendarViewsMessages,
+  locale: string,
 ): ResolvedCarousel | null {
   if (!carousel) return null
   const options = carousel === true ? {} : carousel
@@ -810,8 +813,10 @@ function resolveCarousel(
       choices.length === 0 || choices.includes(months)
         ? choices
         : [...choices, months].sort((a, b) => a - b),
-    choicesLabel: options.choicesLabel ?? "Months shown",
-    choiceLabel: options.choiceLabel ?? ((count) => (count === 1 ? "1 month" : `${count} months`)),
+    choicesLabel: options.choicesLabel ?? messages.monthsShown,
+    choiceLabel:
+      options.choiceLabel ??
+      ((count) => messages.monthCount({ count, countText: getNumberFormat(locale, {}).format(count) })),
   }
 }
 
@@ -827,7 +832,7 @@ export function MonthView<E extends CalendarEvent = CalendarEvent>({
   locale: localeProp,
   firstDayOfWeek,
   weekHeight = 116,
-  moreLabel = (count) => `+${count} more`,
+  moreLabel: moreLabelProp,
   onMoreClick,
   onDayClick,
   onEventClick,
@@ -842,13 +847,21 @@ export function MonthView<E extends CalendarEvent = CalendarEvent>({
   labelVariant = "picker",
   isEventEditable,
   onEventChange,
-  previousMonthLabel = "Previous month",
-  nextMonthLabel = "Next month",
-  moveHintLabel = "Press the arrow keys to move this event to another day.",
+  previousMonthLabel: previousMonthLabelProp,
+  nextMonthLabel: nextMonthLabelProp,
+  moveHintLabel: moveHintLabelProp,
   moveAnnouncement,
   className,
 }: MonthViewProps<E>) {
   const locale = useCalendarLocale(localeProp)
+  const messages = useUiMessages("calendarViews")
+  const units = useUiMessages("calendar")
+  const moreLabel =
+    moreLabelProp ??
+    ((count: number) => messages.more({ count, countText: getNumberFormat(locale, {}).format(count) }))
+  const previousMonthLabel = previousMonthLabelProp ?? units.previousMonth
+  const nextMonthLabel = nextMonthLabelProp ?? units.nextMonth
+  const moveHintLabel = moveHintLabelProp ?? messages.moveHintToDay
   const todayDate = useCalendarToday(now, timeZone)
 
   // Read as numbers before anything else touches it: `range` is written as an
@@ -858,7 +871,7 @@ export function MonthView<E extends CalendarEvent = CalendarEvent>({
   // wherever it is drawn.
   const stripWeeks = "weeks" in range ? Math.max(1, Math.trunc(range.weeks)) : null
   const monthCount = "weeks" in range ? 1 : Math.max(1, Math.trunc(range.months))
-  const carousel = "weeks" in range ? null : resolveCarousel(range.carousel, monthCount)
+  const carousel = "weeks" in range ? null : resolveCarousel(range.carousel, monthCount, messages, locale)
 
   // The reader's count, seeded from the prop and re-seeded whenever the prop
   // changes — the adjust-state-during-render pattern rather than an effect,

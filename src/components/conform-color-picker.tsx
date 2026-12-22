@@ -6,6 +6,7 @@ import { useRef } from "react"
 import type { Color } from "react-aria-components"
 import { ColorPicker as ColorPickerPrimitive, parseColor } from "react-aria-components"
 import { useFieldSizing } from "@/lib/field-size"
+import { useUiMessages } from "@/lib/messages"
 import { cn } from "@/lib/utils"
 import { ColorArea } from "@/components/color-area"
 import { ColorField } from "@/components/color-field"
@@ -63,6 +64,7 @@ export function ConformColorPicker({
   onValueChange,
 }: ConformColorPickerProps) {
   const fieldRef = useRef<HTMLDivElement>(null)
+  const messages = useUiMessages("colorPicker")
   // The trigger is a Button, whose `xs` and `sm` are the field scale's 30px and
   // 38px exactly — so a colour picker in a table cell is the height of the row
   // it is in, like every other control there. `md` is Button's own default, so
@@ -134,7 +136,7 @@ export function ConformColorPicker({
             >
               <ColorSwatch color={displayColor} className="size-5 shrink-0" />
               <span className={isEmpty ? "text-quebi-fg-subtle" : undefined}>
-                {isEmpty ? (placeholder ?? "Select color") : hexValue}
+                {isEmpty ? (placeholder ?? messages.selectColor) : hexValue}
               </span>
             </PopoverTrigger>
             <PopoverContent className="w-[280px]">
@@ -151,7 +153,7 @@ export function ConformColorPicker({
                       with nothing in between — so the dropper and the swatch are
                       sized to the field rather than the field to them. */}
                   <div className="flex items-center gap-2">
-                    <ColorField aria-label="Hex color" className="flex-1" />
+                    <ColorField aria-label={messages.hexColor} className="flex-1" />
                     <EyeDropper className="size-10.5" />
                     <ColorSwatch className="size-10.5 shrink-0" />
                   </div>

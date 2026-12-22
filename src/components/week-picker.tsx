@@ -20,6 +20,7 @@ import {
 import { Button } from "@/components/button"
 import { Popover, PopoverContent } from "@/components/popover"
 import { getDateTimeFormat, getNumberFormat } from "@/lib/intl"
+import { useUiMessages } from "@/lib/messages"
 import { cn } from "@/lib/utils"
 
 /**
@@ -113,6 +114,7 @@ export function WeekPicker({
   "aria-describedby": ariaDescribedBy,
 }: WeekPickerProps) {
   const { locale: ambientLocale } = useLocale()
+  const messages = useUiMessages("calendar")
   const locale = localeProp ?? ambientLocale
   const now = today(getLocalTimeZone())
   const isControlled = value !== undefined
@@ -177,8 +179,8 @@ export function WeekPicker({
       <PagerHeader
         label={monthFormatter.format(visibleMonth.toDate("UTC"))}
         isDisabled={isDisabled}
-        previousLabel="Previous month"
-        nextLabel="Next month"
+        previousLabel={messages.previousMonth}
+        nextLabel={messages.nextMonth}
         onPrevious={() => setVisibleMonth(visibleMonth.subtract({ months: 1 }))}
         onNext={() => setVisibleMonth(visibleMonth.add({ months: 1 }))}
       />
@@ -189,7 +191,7 @@ export function WeekPicker({
       <div aria-hidden="true" className="flex items-center gap-1 px-0.5 pb-2">
         {!hideWeekNumbers && (
           <span className="quebi-eyebrow inline-block w-8 text-center">
-            Wk
+            {messages.weekNumberColumn}
           </span>
         )}
         {Array.from({ length: 7 }, (_, index) => firstWeekStart.add({ days: index })).map((day) => (
@@ -203,7 +205,7 @@ export function WeekPicker({
       </div>
 
       <ListBoxPrimitive
-        aria-label={ariaLabel ?? (ariaLabelledBy ? undefined : "Week")}
+        aria-label={ariaLabel ?? (ariaLabelledBy ? undefined : messages.week)}
         aria-labelledby={ariaLabelledBy}
         aria-describedby={ariaDescribedBy}
         selectionMode="single"
@@ -225,16 +227,17 @@ export function WeekPicker({
           const days = Array.from({ length: 7 }, (_, index) => week.add({ days: index }))
           const weekNumber = isoWeekNumber(dominantDay(week))
           const isCurrentWeek = week.compare(currentWeekStart) === 0
-          const label = `Week ${weekNumber}, ${rangeFormatter.formatRange(
-            week.toDate("UTC"),
-            week.add({ days: 6 }).toDate("UTC"),
-          )}`
+          const weekText = numberFormatter.format(weekNumber)
+          const label = messages.weekOfRange({
+            week: weekText,
+            range: rangeFormatter.formatRange(week.toDate("UTC"), week.add({ days: 6 }).toDate("UTC")),
+          })
 
           return (
             <ListBoxItemPrimitive
               key={week.toString()}
               id={week.toString()}
-              textValue={`Week ${weekNumber}`}
+              textValue={messages.weekNumber({ week: weekText })}
               aria-label={label}
               className={({ isSelected, isDisabled: isItemDisabled, isFocusVisible }) =>
                 cn(
@@ -256,7 +259,7 @@ export function WeekPicker({
                         isSelected ? "text-quebi-on-signal/80" : "text-quebi-fg-muted",
                       )}
                     >
-                      {numberFormatter.format(weekNumber)}
+                      {weekText}
                     </span>
                   )}
                   {days.map((day) => (
@@ -319,7 +322,7 @@ export function WeekPickerField({
   value,
   defaultValue,
   onChange,
-  placeholder = "Select week",
+  placeholder,
   placement = "bottom start",
   firstDayOfWeek,
   locale: localeProp,
@@ -329,6 +332,7 @@ export function WeekPickerField({
   ...props
 }: WeekPickerFieldProps) {
   const { locale: ambientLocale } = useLocale()
+  const messages = useUiMessages("calendar")
   const locale = localeProp ?? ambientLocale
   const [isOpen, setIsOpen] = useState(false)
   const [uncontrolled, setUncontrolled] = useState<WeekRange | null>(defaultValue ?? null)
@@ -342,18 +346,18 @@ export function WeekPickerField({
   const numberFormatter = getNumberFormat(locale)
 
   const label = selected
-    ? `Week ${numberFormatter.format(
-        isoWeekNumber(dominantDay(startOfWeek(selected.start, locale, firstDayOfWeek))),
-      )} · ${rangeFormatter.formatRange(
-        selected.start.toDate("UTC"),
-        selected.end.toDate("UTC"),
-      )}`
-    : placeholder
+    ? messages.weekField({
+        week: numberFormatter.format(
+          isoWeekNumber(dominantDay(startOfWeek(selected.start, locale, firstDayOfWeek))),
+        ),
+        range: rangeFormatter.formatRange(selected.start.toDate("UTC"), selected.end.toDate("UTC")),
+      })
+    : (placeholder ?? messages.selectWeek)
 
   return (
     <Popover isOpen={isOpen} onOpenChange={setIsOpen}>
       <FieldTrigger
-        aria-label={ariaLabel ?? "Week"}
+        aria-label={ariaLabel ?? messages.week}
         isDisabled={isDisabled}
         className={cn(fieldTriggerStyles, "w-72", className)}
       >
@@ -366,7 +370,7 @@ export function WeekPickerField({
           firstDayOfWeek={firstDayOfWeek}
           locale={localeProp}
           autoFocus
-          aria-label={ariaLabel ?? "Week"}
+          aria-label={ariaLabel ?? messages.week}
           value={selected}
           onChange={(next) => {
             if (value === undefined) setUncontrolled(next)

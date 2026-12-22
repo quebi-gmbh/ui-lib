@@ -17,6 +17,7 @@ import { Link } from "@/components/link"
 import { ScrollArea } from "@/components/scroll-area"
 import { ShowMore } from "@/components/show-more"
 import { getDateTimeFormat, getNumberFormat, getRelativeTimeFormat } from "@/lib/intl"
+import { defaultUiMessages, type TimelineMessages, useUiMessages } from "@/lib/messages"
 import { cn } from "@/lib/utils"
 
 /**
@@ -293,7 +294,11 @@ function atPrecision(point: TimelinePoint, precision: TimelinePrecision): Timeli
 // Labels
 // ---------------------------------------------------------------------------
 
-/** The words the timeline says that `Intl` cannot say for it. */
+/**
+ * The words the timeline says that `Intl` cannot say for it — the `labels`
+ * prop, for one timeline. The default for every timeline is the `timeline`
+ * namespace of `UiMessages`.
+ */
 export interface TimelineLabels {
   quarter: (quarter: string, year: string) => string
   week: (week: string, year: string) => string
@@ -307,32 +312,57 @@ export interface TimelineLabels {
   empty: string
 }
 
-const LABELS: Record<string, TimelineLabels> = {
-  en: {
-    quarter: (q, y) => `Q${q} ${y}`,
-    week: (w, y) => `Week ${w}, ${y}`,
-    present: "present",
-    now: "Now",
-    showMore: (n) => `Show ${n} more`,
-    showLess: "Show less",
-    details: "Details",
-    empty: "Nothing has happened yet.",
-  },
+/**
+ * The German the timeline shipped with before the catalogue existed. It still
+ * answers for a `de` locale, but only for a message the app has not set: a
+ * `UiMessagesProvider` that says something is the app speaking, and wins.
+ */
+const BUILT_IN: Record<string, Partial<TimelineMessages>> = {
   de: {
-    quarter: (q, y) => `Q${q} ${y}`,
-    week: (w, y) => `KW ${w}/${y}`,
+    quarter: ({ quarter, year }) => `Q${quarter} ${year}`,
+    week: ({ week, year }) => `KW ${week}/${year}`,
     present: "heute",
     now: "Jetzt",
-    showMore: (n) => `${n} weitere anzeigen`,
+    showMore: ({ countText }) => `${countText} weitere anzeigen`,
     showLess: "Weniger anzeigen",
     details: "Details",
     empty: "Bisher ist nichts passiert.",
   },
 }
 
-function labelsFor(locale: string, overrides?: Partial<TimelineLabels>): TimelineLabels {
-  const base = LABELS[locale.split("-")[0]?.toLowerCase() ?? "en"] ?? (LABELS.en as TimelineLabels)
-  return { ...base, ...overrides }
+/** What the timeline draws with: `TimelineLabels`, plus the count `showMore` is plural on. */
+interface ResolvedTimelineLabels extends Omit<TimelineLabels, "showMore"> {
+  /** The horizontal timeline's scroll region, when it has no `aria-label`. */
+  label: string
+  showMore: (count: number, countText: string) => string
+}
+
+/** The `labels` prop, over the catalogue, over the built-in German, over English. */
+function labelsFor(
+  locale: string,
+  overrides?: Partial<TimelineLabels>,
+  messages: TimelineMessages = defaultUiMessages.timeline,
+): ResolvedTimelineLabels {
+  const builtIn = BUILT_IN[locale.split("-")[0]?.toLowerCase() ?? ""]
+  const pick = <K extends keyof TimelineMessages>(key: K): TimelineMessages[K] =>
+    (messages[key] === defaultUiMessages.timeline[key] ? builtIn?.[key] : undefined) ?? messages[key]
+  const quarter = pick("quarter")
+  const week = pick("week")
+  const showMore = pick("showMore")
+  const showMoreOverride = overrides?.showMore
+  return {
+    label: pick("label"),
+    quarter: overrides?.quarter ?? ((q, y) => quarter({ quarter: q, year: y })),
+    week: overrides?.week ?? ((w, y) => week({ week: w, year: y })),
+    present: overrides?.present ?? pick("present"),
+    now: overrides?.now ?? pick("now"),
+    showMore: showMoreOverride
+      ? (_count, countText) => showMoreOverride(countText)
+      : (count, countText) => showMore({ count, countText }),
+    showLess: overrides?.showLess ?? pick("showLess"),
+    details: overrides?.details ?? pick("details"),
+    empty: overrides?.empty ?? pick("empty"),
+  }
 }
 
 const POINT_FORMATS: Partial<Record<TimelinePrecision, Intl.DateTimeFormatOptions>> = {
@@ -359,7 +389,7 @@ interface FormatOptions {
   timeZone?: string
 }
 
-function formatPoint(point: TimelinePoint, locale: string, labels: TimelineLabels): string {
+function formatPoint(point: TimelinePoint, locale: string, labels: ResolvedTimelineLabels): string {
   const integer = getNumberFormat(locale, { useGrouping: false })
   switch (point.precision) {
     case "quarter":
@@ -384,7 +414,7 @@ function rangeText(
   start: TimelinePoint,
   end: TimelinePoint | "present",
   locale: string,
-  labels: TimelineLabels,
+  labels: ResolvedTimelineLabels,
 ): RangeText | string {
   const from = formatPoint(start, locale, labels)
   if (end === "present") return { start: from, separator: SEPARATOR, end: labels.present }
@@ -494,7 +524,7 @@ interface TimelineContextValue {
   connector: TimelineConnector
   locale: string
   timeZone: string
-  labels: TimelineLabels
+  labels: ResolvedTimelineLabels
   relative: boolean
   /** The reference for relative labels: the caller's `now`, or the clock after mount. */
   now: TimelinePoint | null
@@ -821,6 +851,7 @@ export function Timeline({
 }: TimelineProps) {
   const { locale: ariaLocale } = useLocale()
   const locale = localeProp ?? ariaLocale
+  const messages = useUiMessages("timeline")
   const [expanded, setExpanded] = useState(false)
 
   // "3 days ago" needs a clock, and a clock read during render is a different
@@ -844,7 +875,7 @@ export function Timeline({
     connector,
     locale,
     timeZone,
-    labels: labelsFor(locale, labelOverrides),
+    labels: labelsFor(locale, labelOverrides, messages),
     relative,
     now: nowPoint,
     // Only a `now` the caller gave decides what is future: a clock picked up
@@ -930,7 +961,7 @@ export function Timeline({
             // A focusable region, so the arrow keys scroll it for a keyboard user.
             tabIndex={0}
             role="region"
-            aria-label={props["aria-label"] ?? "Timeline"}
+            aria-label={props["aria-label"] ?? context.labels.label}
             className="snap-x snap-proximity pb-3 focus-visible:ring-2 focus-visible:ring-quebi-focus focus-visible:ring-inset"
           >
             {list}
@@ -942,7 +973,7 @@ export function Timeline({
           <ShowMore className="mt-5" isSelected={expanded} onChange={setExpanded}>
             {expanded
               ? context.labels.showLess
-              : context.labels.showMore(getNumberFormat(locale).format(hidden))}
+              : context.labels.showMore(hidden, getNumberFormat(locale).format(hidden))}
           </ShowMore>
         ) : null}
       </div>
@@ -1587,7 +1618,7 @@ function ProportionalTimeline({
         scrollFade
         tabIndex={0}
         role="region"
-        aria-label={props["aria-label"] ?? "Timeline"}
+        aria-label={props["aria-label"] ?? context.labels.label}
         className="pb-3 focus-visible:ring-2 focus-visible:ring-quebi-focus focus-visible:ring-inset"
       >
         {/* The bottom padding is the "Now" label's row, clear of the tick labels. */}

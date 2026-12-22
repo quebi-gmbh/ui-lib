@@ -29,4 +29,12 @@ export const snippetExamples: ComponentExample[] = [
       <Snippet text="docker run -d --name quebi -p 8080:8080 -e NODE_ENV=production ghcr.io/quebi/app:latest" />
     ),
   },
+  {
+    title: "Wrapping a long command",
+    description:
+      "With wrap, a command that does not fit breaks onto further lines instead of scrolling — for a command that carries a URL the reader has to see whole, on a phone.",
+    render: () => (
+      <Snippet wrap symbol="" text="npx shadcn@latest add https://ui-lib.quebi.de/r/snippet.json" />
+    ),
+  },
 ]

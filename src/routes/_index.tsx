@@ -25,7 +25,11 @@ const CTA =
 
 function Hero() {
   return (
-    <Stage variant="cinematic" className="md:min-h-[calc(100svh-4rem)]">
+    // Not the full window: at 1440×900 a hero of `100svh` left ~600px of
+    // nothing between the eyebrow and the title, and nothing of the page below
+    // to say there is one. 640px holds the mark, clears the title, and lets the
+    // next section's heading show above the fold.
+    <Stage variant="cinematic" className="md:min-h-[min(80svh,640px)]">
       <Eyebrow>react component library — {metaRegistry.length} components</Eyebrow>
       <LowTitle
         as="h1"
@@ -129,7 +133,7 @@ function ForAgents() {
         }))}
       />
       <Eyebrow className="mt-quebi-8 mb-2">add a component with the shadcn cli</Eyebrow>
-      <Snippet symbol="" text="npx shadcn@latest add https://ui-lib.quebi.de/r/button.json" />
+      <Snippet wrap symbol="" text="npx shadcn@latest add https://ui-lib.quebi.de/r/button.json" />
     </HomeSection>
   )
 }

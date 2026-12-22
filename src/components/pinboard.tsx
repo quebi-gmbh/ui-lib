@@ -18,6 +18,12 @@ import {
   unpinArea,
   workspaceOf,
 } from "@/lib/pinboard"
+import {
+  defaultUiMessages,
+  type PinboardMessages,
+  type UiMessagesInput,
+  useUiMessages,
+} from "@/lib/messages"
 import { cn } from "@/lib/utils"
 
 /**
@@ -48,103 +54,16 @@ import { cn } from "@/lib/utils"
  * behind for a few seconds (`PinboardUndo`, which the sidebar renders).
  */
 
-export interface PinboardLabels {
-  /** The directory entry and the window's name. */
-  allAreas: string
-  home: string
-  pin: string
-  unpin: string
-  /** Said after a removal, before the undo button. */
-  removed: string
-  undo: string
-  customise: string
-  done: string
-  cancel: string
-  reset: string
-  moveUp: string
-  moveDown: string
-  remove: string
-  /** Name of the drag handle on a row in customise mode. */
-  drag: string
-  colour: string
-  /** Appended to the hue the workspace itself chose. */
-  workspaceDefault: string
-  fold: string
-  unfold: string
-  /** After the number of rows a fold hides. */
-  hidden: string
-  /** The open page is among the hidden rows. */
-  currentInside: string
-  resize: string
-  /** Something is waiting in an area that is not in the bar. */
-  openElsewhere: string
-  /** Name of the temporary row for an open page that is not pinned. */
-  notPinned: string
-  search: string
-  noResults: string
-  /** Tag on a workflow in search results, and the mark on one outside its group. */
-  workflow: string
-  isNew: string
-  yourPages: string
-  workflows: string
-  workspaces: string
-  records: string
-  recent: string
-  frequent: string
-  allRecords: string
-  /** The hint under the search field. */
-  enterOpens: string
-  backTo: string
-  hues: Record<PinHue, string>
-}
+/**
+ * Every word the pinboard family says. The English lives in the library's
+ * message catalogue (`UiMessages`, namespace `pinboard`), so an app translates
+ * it once in a `UiMessagesProvider`; the provider's `labels` prop is laid over
+ * that for one pinboard.
+ */
+export type PinboardLabels = PinboardMessages
 
-export const pinboardLabels: PinboardLabels = {
-  allAreas: "all areas",
-  home: "home",
-  pin: "pin to sidebar",
-  unpin: "remove from sidebar",
-  removed: "removed from sidebar",
-  undo: "undo",
-  customise: "customise",
-  done: "done",
-  cancel: "cancel",
-  reset: "reset to default",
-  moveUp: "move up",
-  moveDown: "move down",
-  remove: "remove",
-  drag: "drag",
-  colour: "colour",
-  workspaceDefault: "workspace default",
-  fold: "fold",
-  unfold: "unfold",
-  hidden: "hidden",
-  currentInside: "the open page is inside",
-  resize: "resize sidebar",
-  openElsewhere: "open items outside the sidebar",
-  notPinned: "not pinned",
-  search: "search pages, workflows and records",
-  noResults: "nothing found",
-  workflow: "workflow",
-  isNew: "new",
-  yourPages: "your pages",
-  workflows: "workflows",
-  workspaces: "workspaces",
-  records: "records",
-  recent: "recently opened",
-  frequent: "opened often",
-  allRecords: "all records",
-  enterOpens: "enter opens the first result",
-  backTo: "back to",
-  hues: {
-    blue: "blue",
-    orange: "orange",
-    emerald: "emerald",
-    amber: "amber",
-    pink: "pink",
-    violet: "violet",
-    rose: "rose",
-  },
-}
+/** The English defaults — `defaultUiMessages.pinboard`, kept under its old name. */
+export const pinboardLabels: PinboardLabels = defaultUiMessages.pinboard
 
 /**
  * The hue recipes, as whole class strings so Tailwind can see them.
@@ -211,6 +130,12 @@ export const pinHueStyles: Record<
 
 const UNDO_MS = 6000
 
+/** `value` without its `undefined` keys, so a prop object with optional keys cannot blank a message. */
+const definedOnly = <T extends object>(value: T | undefined): Partial<T> =>
+  Object.fromEntries(
+    Object.entries(value ?? {}).filter(([, inner]) => inner !== undefined),
+  ) as Partial<T>
+
 interface PinboardUndoState {
   label: string
   previous: PinboardState
@@ -257,7 +182,8 @@ export interface PinboardProviderProps {
   currentId?: string | null
   /** Start with the directory window open. */
   defaultDirectoryOpen?: boolean
-  labels?: Partial<PinboardLabels>
+  /** This pinboard's texts, laid over the `pinboard` namespace of the message catalogue. */
+  labels?: UiMessagesInput["pinboard"]
   children: React.ReactNode
 }
 
@@ -282,9 +208,14 @@ export function PinboardProvider({
     [],
   )
 
-  const merged = useMemo(
-    () => ({ ...pinboardLabels, ...labels, hues: { ...pinboardLabels.hues, ...labels?.hues } }),
-    [labels],
+  const catalogue = useUiMessages("pinboard")
+  const merged = useMemo<PinboardLabels>(
+    () => ({
+      ...catalogue,
+      ...definedOnly(labels),
+      hues: { ...catalogue.hues, ...definedOnly(labels?.hues) },
+    }),
+    [catalogue, labels],
   )
   const byId = useMemo(() => indexAreas(areas), [areas])
   const colourful = useMemo(() => hasSeveralWorkspaces(areas), [areas])
@@ -405,7 +336,7 @@ export function PinToggle({ area: id, className }: PinToggleProps) {
       data-slot="pin-toggle"
       isSelected={pinned}
       onChange={() => toggle(id)}
-      aria-label={`${pinned ? labels.unpin : labels.pin}: ${nameOf(area)}`}
+      aria-label={pinned ? labels.unpin({ name: nameOf(area) }) : labels.pin({ name: nameOf(area) })}
       className={cn(
         "grid size-8 shrink-0 cursor-pointer place-content-center rounded-(--q-radius-control) text-quebi-fg-subtle outline-none transition-colors duration-150",
         "hover:bg-quebi-raised hover:text-quebi-fg selected:text-quebi-signal",
@@ -428,9 +359,7 @@ export function PinboardUndo({ className }: { className?: string }) {
     <div role="status" className={cn("empty:hidden", className)}>
       {undo && (
         <div className="quebi-on-overlay flex items-center gap-2 rounded-(--q-radius-control) bg-quebi-overlay px-3 py-2 text-quebi-caption text-quebi-on-overlay shadow-quebi-overlay">
-          <span className="min-w-0 flex-1 truncate">
-            {undo.label} · {labels.removed}
-          </span>
+          <span className="min-w-0 flex-1 truncate">{labels.removed({ name: undo.label })}</span>
           <ButtonPrimitive
             onPress={applyUndo}
             className="shrink-0 cursor-pointer rounded-(--q-radius-mark) font-medium text-quebi-signal-inverse underline underline-offset-3 outline-none focus-visible:ring-2 focus-visible:ring-quebi-focus focus-visible:ring-offset-2 focus-visible:ring-offset-quebi-overlay"
@@ -538,7 +467,7 @@ export function PinParentLink({ area: id, className }: { area: string; className
   return (
     <Link
       href={parent.href}
-      aria-label={`${labels.backTo} ${parent.label}`}
+      aria-label={labels.backTo({ name: parent.label })}
       className={cn(
         "inline-flex items-center gap-1.5 text-quebi-caption text-quebi-fg-muted no-underline hover:text-quebi-fg",
         className,

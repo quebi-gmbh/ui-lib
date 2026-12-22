@@ -23,6 +23,7 @@ import {
 import { Button } from "@/components/button"
 import { Popover, PopoverContent } from "@/components/popover"
 import { getDateTimeFormat } from "@/lib/intl"
+import { useUiMessages } from "@/lib/messages"
 import { cn } from "@/lib/utils"
 
 /**
@@ -97,6 +98,7 @@ export function MonthPicker({
   "aria-describedby": ariaDescribedBy,
 }: MonthPickerProps) {
   const { locale } = useLocale()
+  const messages = useUiMessages("calendar")
   const calendar = calendarProp ?? GREGORIAN
   const now = toCalendar(today(getLocalTimeZone()), calendar)
   const isControlled = value !== undefined
@@ -150,13 +152,13 @@ export function MonthPicker({
       <PagerHeader
         label={yearFormatter.format(visible.toDate("UTC"))}
         isDisabled={isDisabled}
-        previousLabel="Previous year"
-        nextLabel="Next year"
+        previousLabel={messages.previousYear}
+        nextLabel={messages.nextYear}
         onPrevious={() => setPage(startOfYear(visible.subtract({ years: 1 })))}
         onNext={() => setPage(startOfYear(visible.add({ years: 1 })))}
       />
       <ListBoxPrimitive
-        aria-label={ariaLabel ?? (ariaLabelledBy ? undefined : "Month")}
+        aria-label={ariaLabel ?? (ariaLabelledBy ? undefined : messages.month)}
         aria-labelledby={ariaLabelledBy}
         aria-describedby={ariaDescribedBy}
         layout="grid"
@@ -252,7 +254,7 @@ export function MonthPickerField({
   value,
   defaultValue,
   onChange,
-  placeholder = "Select month",
+  placeholder,
   placement = "bottom start",
   className,
   isDisabled,
@@ -260,6 +262,7 @@ export function MonthPickerField({
   ...props
 }: MonthPickerFieldProps) {
   const { locale } = useLocale()
+  const messages = useUiMessages("calendar")
   const [isOpen, setIsOpen] = useState(false)
   const [uncontrolled, setUncontrolled] = useState<CalendarDate | null>(defaultValue ?? null)
   const selected = value !== undefined ? (value ?? null) : uncontrolled
@@ -272,12 +275,12 @@ export function MonthPickerField({
   return (
     <Popover isOpen={isOpen} onOpenChange={setIsOpen}>
       <FieldTrigger
-        aria-label={ariaLabel ?? "Month"}
+        aria-label={ariaLabel ?? messages.month}
         isDisabled={isDisabled}
         className={cn(fieldTriggerStyles, "w-48", className)}
       >
         <span className={cn(!selected && "text-quebi-fg-subtle")}>
-          {selected ? formatter.format(selected.toDate("UTC")) : placeholder}
+          {selected ? formatter.format(selected.toDate("UTC")) : (placeholder ?? messages.selectMonth)}
         </span>
         <ChevronDown data-slot="icon" className="text-quebi-fg-subtle" />
       </FieldTrigger>
@@ -285,7 +288,7 @@ export function MonthPickerField({
         <MonthPicker
           {...props}
           autoFocus
-          aria-label={ariaLabel ?? "Month"}
+          aria-label={ariaLabel ?? messages.month}
           value={selected}
           onChange={(next) => {
             if (value === undefined) setUncontrolled(next)

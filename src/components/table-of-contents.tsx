@@ -3,6 +3,7 @@
 import { ChevronDown } from "lucide-react"
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react"
 import { Button } from "react-aria-components"
+import { useUiMessages } from "@/lib/messages"
 import { cn } from "@/lib/utils"
 import { Link } from "@/components/link"
 
@@ -193,12 +194,13 @@ export function TableOfContents({
 
   const labelId = useId()
   const listId = useId()
+  const messages = useUiMessages("tableOfContents")
   const hasLabel = label != null && label !== false
   return (
     <nav
       ref={navRef}
       data-slot="table-of-contents"
-      aria-label={hasLabel || collapsible ? undefined : (ariaLabel ?? "On this page")}
+      aria-label={hasLabel || collapsible ? undefined : (ariaLabel ?? messages.label)}
       aria-labelledby={hasLabel || collapsible ? labelId : undefined}
       data-expanded={collapsible ? isExpanded : undefined}
       className={cn(
@@ -225,7 +227,7 @@ export function TableOfContents({
           }
         >
           <span id={labelId} className="min-w-0 truncate">
-            {hasLabel ? label : (ariaLabel ?? "On this page")}
+            {hasLabel ? label : (ariaLabel ?? messages.label)}
           </span>
           <ChevronDown
             aria-hidden="true"

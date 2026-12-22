@@ -1,3 +1,6 @@
+"use client"
+
+import { useUiMessages } from "@/lib/messages"
 import { cn } from "@/lib/utils"
 
 /**
@@ -42,10 +45,13 @@ export interface TypingIndicatorProps extends Omit<React.ComponentProps<"span">,
 
 export function TypingIndicator({
   size = "md",
-  label = "Composing a reply",
+  label: labelProp,
   className,
   ...props
 }: TypingIndicatorProps) {
+  const messages = useUiMessages("typingIndicator")
+  // `""` is "say nothing", so only a missing label falls back.
+  const label = labelProp ?? messages.label
   const spec = SIZES[size]
 
   return (

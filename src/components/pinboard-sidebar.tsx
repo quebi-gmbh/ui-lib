@@ -23,6 +23,7 @@ import {
   useDragAndDrop,
 } from "react-aria-components"
 import { Button } from "@/components/button"
+import { useFormatNumber } from "@/components/formatted-number"
 import { Kbd } from "@/components/keyboard"
 import { Link } from "@/components/link"
 import {
@@ -176,6 +177,7 @@ function BarRow({
   onPin: () => void
 }) {
   const { area } = row
+  const formatNumber = useFormatNumber()
   const loose = isLooseWorkflow(row)
   const fullName = loose ? `${name}, ${labels.workflow}` : name
   const link = (
@@ -233,13 +235,13 @@ function BarRow({
           aria-label={
             row.isFolded
               ? [
-                  `${labels.unfold}: ${area.label}`,
-                  `${row.hiddenCount} ${labels.hidden}`,
+                  labels.unfold({ name: area.label }),
+                  labels.hidden({ count: row.hiddenCount, countText: formatNumber(row.hiddenCount) }),
                   row.hidesCurrent && labels.currentInside,
                 ]
                   .filter(Boolean)
                   .join(", ")
-              : `${labels.fold}: ${area.label}`
+              : labels.fold({ name: area.label })
           }
           className={cn(
             "flex h-full shrink-0 cursor-pointer items-center gap-1 rounded-(--q-radius-control) px-2 text-inherit",
@@ -264,7 +266,7 @@ function BarRow({
       {!isRail && row.isGhost && (
         <ButtonPrimitive
           onPress={onPin}
-          aria-label={`${labels.pin}: ${name}`}
+          aria-label={labels.pin({ name })}
           className={cn(
             "grid h-full w-9 shrink-0 cursor-pointer place-content-center rounded-(--q-radius-control) text-inherit",
             FOCUS,
@@ -332,7 +334,7 @@ function CustomisePanel({
               value={hue}
               aria-label={
                 hue === workspaceDefault
-                  ? `${labels.hues[hue]}, ${labels.workspaceDefault}`
+                  ? labels.workspaceDefault({ hue: labels.hues[hue] })
                   : labels.hues[hue]
               }
               className={cn(
@@ -366,11 +368,13 @@ export function PinboardSidebar({
   shortcut = "⌘K",
   className,
   style,
-  "aria-label": ariaLabel = "main",
+  "aria-label": ariaLabelProp,
   ...props
 }: PinboardSidebarProps) {
   const { areas, byId, state, setState, resetValue, currentId, labels, nameOf, setDirectoryOpen } =
     usePinboard()
+  const formatNumber = useFormatNumber()
+  const ariaLabel = ariaLabelProp ?? labels.label
   // Customise mode is a draft of the whole state: every edit lands here, and
   // only `done` hands it to the app. `null` is "not customising".
   const [draft, setDraft] = useState<PinboardState | null>(null)
@@ -529,7 +533,9 @@ export function PinboardSidebar({
           data-slot="pinboard-directory-entry"
           onPress={() => setDirectoryOpen(true)}
           aria-label={
-            waiting > 0 ? `${labels.allAreas}, ${waiting} ${labels.openElsewhere}` : labels.allAreas
+            waiting > 0
+              ? `${labels.allAreas}, ${labels.openElsewhere({ count: waiting, countText: formatNumber(waiting) })}`
+              : labels.allAreas
           }
           className={cn(
             ROW,
@@ -604,7 +610,7 @@ export function PinboardSidebar({
                 >
                   <ButtonPrimitive
                     slot="drag"
-                    aria-label={`${labels.drag}: ${nameOf(row.area)}`}
+                    aria-label={labels.drag({ name: nameOf(row.area) })}
                     className={cn(
                       "grid h-full w-7 shrink-0 cursor-grab place-content-center rounded-(--q-radius-control) text-inherit opacity-70",
                       FOCUS,

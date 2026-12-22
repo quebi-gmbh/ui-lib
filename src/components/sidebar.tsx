@@ -28,6 +28,7 @@ import {
 import { Button } from "@/components/button"
 import { Link } from "@/components/link"
 import { Tooltip, TooltipContent } from "@/components/tooltip"
+import { useUiMessages } from "@/lib/messages"
 import { cn } from "@/lib/utils"
 
 /**
@@ -221,6 +222,7 @@ interface SidebarMobileProps extends Omit<ModalOverlayProps, "children"> {
 }
 
 const SidebarMobile = ({ side = "left", className, children, ...props }: SidebarMobileProps) => {
+  const messages = useUiMessages("sidebar")
   return (
     <ModalOverlay
       isDismissable
@@ -230,7 +232,7 @@ const SidebarMobile = ({ side = "left", className, children, ...props }: Sidebar
       <Modal
         data-slot="sidebar"
         data-intent="default"
-        aria-label="Sidebar"
+        aria-label={messages.label}
         className={composeRenderProps(className, (resolved) =>
           cn(
             "fixed inset-y-0 z-50 flex w-(--sidebar-width) flex-col bg-quebi-elevated text-quebi-fg shadow-quebi-float [--sidebar-width:18rem]",
@@ -750,9 +752,10 @@ const SidebarTrigger = ({
   ...props
 }: React.ComponentProps<typeof Button>) => {
   const { toggleSidebar } = useSidebar()
+  const messages = useUiMessages("sidebar")
   return (
     <Button
-      aria-label={props["aria-label"] || "Toggle Sidebar"}
+      aria-label={props["aria-label"] || messages.toggle}
       data-slot="sidebar-trigger"
       intent={props.intent || "ghost"}
       size={props.size || "sq-sm"}
@@ -777,7 +780,7 @@ const SidebarTrigger = ({
           >
             <path d="M13.25 2.5c.69 0 1.25.56 1.25 1.25v8.5c0 .69-.56 1.25-1.25 1.25H7.5V15h5.75A2.75 2.75 0 0 0 16 12.25v-8.5A2.75 2.75 0 0 0 13.25 1H7.5v1.5zM5.75 1a.75.75 0 0 1 .75.75v12.5a.75.75 0 0 1-.75.75h-3A2.75 2.75 0 0 1 0 12.25v-8.5A2.75 2.75 0 0 1 2.75 1z" />
           </svg>
-          <span className="sr-only">Toggle Sidebar</span>
+          <span className="sr-only">{messages.toggle}</span>
         </>
       )}
     </Button>
@@ -788,12 +791,13 @@ const SidebarTrigger = ({
 // (react-aria's Button), which takes onPress rather than onClick.
 const SidebarRail = ({ className, ref, ...props }: ButtonProps & { ref?: React.Ref<HTMLButtonElement> }) => {
   const { toggleSidebar } = useSidebar()
+  const messages = useUiMessages("sidebar")
 
   return !props.children ? (
     <Trigger
       ref={ref}
       data-slot="sidebar-rail"
-      aria-label="Toggle Sidebar"
+      aria-label={messages.toggle}
       // react-aria's equivalent of tabIndex={-1}: the rail is a pointer
       // affordance, reachable by keyboard through the sidebar trigger instead.
       excludeFromTabOrder

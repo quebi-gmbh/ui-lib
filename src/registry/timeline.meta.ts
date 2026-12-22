@@ -39,4 +39,5 @@ export const timelineMeta: ComponentMeta = {
       },
     ],
   },
+  messages: ["timeline"],
 }
