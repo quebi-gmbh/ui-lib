@@ -98,6 +98,96 @@ function frames(count: number): Promise<void> {
   })
 }
 
+/** Within this many pixels, two edges are the same edge. */
+const SAME_EDGE = 2
+
+/** react-aria's name for the trigger's border-box width, on the popover. */
+const TRIGGER_WIDTH = "--trigger-width"
+
+/** Where the original `--trigger-width` is kept, so that halving it twice is impossible. */
+const ORIGINAL_TRIGGER_WIDTH = "ogTriggerWidth"
+
+/**
+ * Takes the stage's magnification back out of every `--trigger-width`.
+ *
+ * react-aria sizes a listbox to its trigger by measuring the trigger with
+ * `getBoundingClientRect()`, and that sees through the stage's transform: a
+ * 256px `w-64` Select at `scale: 1.5` writes `--trigger-width: 384px`. So the
+ * width arrives already magnified, and `magnifyOverlays` magnifying the surface
+ * on top of it drew a 576px listbox under a 384px control — every Select,
+ * ComboBox, AsyncSelect and MultipleSelect scene until task #261. Divided by
+ * the scale here, it is the trigger's own width, and the one magnification
+ * that follows makes it the width of the trigger in the picture.
+ *
+ * Returns whether anything changed, because a narrower popover is one
+ * react-aria re-places (its ResizeObserver on the overlay) a frame or two
+ * later — and `magnifyOverlays` has to measure where it *ended up*. The
+ * original is kept on the element, so the second run StrictMode gives every
+ * effect in dev divides the original rather than the result.
+ */
+function unmagnifyTriggerWidths(scale: number): boolean {
+  if (scale === 1) return false
+  const root = document.querySelector("[data-og-slug]")
+  let changed = false
+  for (const element of Array.from(document.body.querySelectorAll<HTMLElement>("[style]"))) {
+    if (root?.contains(element)) continue
+    const original = element.dataset[ORIGINAL_TRIGGER_WIDTH] ?? element.style.getPropertyValue(TRIGGER_WIDTH)
+    const px = Number.parseFloat(original)
+    if (!original || !Number.isFinite(px)) continue
+    element.dataset[ORIGINAL_TRIGGER_WIDTH] = original
+    element.style.setProperty(TRIGGER_WIDTH, `${px / scale}px`)
+    changed = true
+  }
+  return changed
+}
+
+/**
+ * The box in the scene that opened `surface`, as it is drawn.
+ *
+ * The open element is the one with `aria-expanded="true"`; when the surface
+ * knows how wide its trigger was, the trigger is the nearest box around that
+ * element of that width — a ComboBox is expanded on its input and positioned
+ * against the group the input sits in, with the button beside it.
+ */
+function triggerOf(surface: HTMLElement, scene: Element | null): DOMRect | undefined {
+  if (!scene) return undefined
+  const expanded = Array.from(scene.querySelectorAll('[aria-expanded="true"]'))
+  if (expanded.length === 0) return undefined
+  const controlled = new Set(
+    [surface, ...Array.from(surface.querySelectorAll("[id]"))].map((element) => element.id).filter(Boolean),
+  )
+  const opener =
+    expanded.find((element) =>
+      (element.getAttribute("aria-controls") ?? "").split(/\s+/).some((id) => controlled.has(id)),
+    ) ?? expanded[0]
+  if (!opener) return undefined
+
+  const carrier = [surface, ...Array.from(surface.querySelectorAll<HTMLElement>("[style]"))].find(
+    (element) => element.dataset[ORIGINAL_TRIGGER_WIDTH],
+  )
+  const width = Number.parseFloat(carrier?.dataset[ORIGINAL_TRIGGER_WIDTH] ?? "")
+  if (Number.isFinite(width)) {
+    for (let box: Element | null = opener; box && scene.contains(box); box = box.parentElement) {
+      const rect = box.getBoundingClientRect()
+      if (Math.abs(rect.width - width) <= SAME_EDGE) return rect
+    }
+  }
+  return opener.getBoundingClientRect()
+}
+
+/**
+ * The x a surface is attached to its anchor at: the edge the two share, or the
+ * anchor's middle when they share none — a start-aligned listbox keeps the
+ * trigger's start edge as it grows, a centred popover the trigger's middle.
+ */
+function attachedAt(rect: DOMRect, anchor: DOMRect): number {
+  const middle = anchor.left + anchor.width / 2
+  if (Math.abs(rect.left + rect.width / 2 - middle) <= SAME_EDGE) return middle
+  if (Math.abs(rect.left - anchor.left) <= SAME_EDGE) return anchor.left
+  if (Math.abs(rect.right - anchor.right) <= SAME_EDGE) return anchor.right
+  return middle
+}
+
 /**
  * Magnifies whatever the scene hung outside the stage.
  *
@@ -137,11 +227,15 @@ function frames(count: number): Promise<void> {
  *   the exemption `scripts/og-audit.ts` names: the picture is a panel across
  *   the edge of a window, and a magnified one is no longer that.
  *
- * Positions are approximate in a way real layout would not be: a popover
- * aligned to its trigger's start grows symmetrically about the trigger's
- * middle instead. That is visible only when a surface is much wider than what
- * opened it, and the alternative — portalling into the scaled subtree — puts
- * react-aria's viewport-space arithmetic through the scale twice.
+ * The point a trigger-placed surface grows away from is on the trigger itself
+ * — the open element in the scene (`aria-expanded="true"`) — and on the edge
+ * the two share: a `bottom start` listbox keeps the trigger's start edge, a
+ * centred one its middle. Until task #261 it was the middle of the whole scene,
+ * which is the trigger's middle only when the scene is nothing but the trigger.
+ * A scene that opens no trigger falls back to the scene's middle.
+ *
+ * The alternative — portalling into the scaled subtree — puts react-aria's
+ * viewport-space arithmetic through the scale twice.
  */
 function magnifyOverlays(scale: number) {
   if (scale === 1) return
@@ -189,7 +283,8 @@ function magnifyOverlays(scale: number) {
     const rect = surface.getBoundingClientRect()
     // A surface the window placed keeps the place the window gave it, and grows
     // about its own middle; one a trigger placed grows away from the trigger.
-    const anchor = viaScrim ? rect : sceneBox
+    const trigger = viaScrim ? undefined : triggerOf(surface, scene)
+    const anchor = viaScrim ? rect : (trigger ?? sceneBox)
     const spansX = rect.left <= EDGE && rect.right >= canvas.width - EDGE
     const spansY = rect.top <= EDGE && rect.bottom >= canvas.height - EDGE
     if (spansX || spansY) continue
@@ -201,7 +296,7 @@ function magnifyOverlays(scale: number) {
       if (far >= limit - EDGE) return size
       return Math.min(Math.max(at - near, 0), size)
     }
-    const x = originOf(rect.left, rect.right, anchor.left + anchor.width / 2, canvas.width)
+    const x = originOf(rect.left, rect.right, attachedAt(rect, anchor), canvas.width)
     const y = originOf(rect.top, rect.bottom, anchor.top + anchor.height / 2, canvas.height)
 
     surface.style.transformOrigin = `${Math.round(x)}px ${Math.round(y)}px`
@@ -246,10 +341,11 @@ function magnifyOverlays(scale: number) {
  * not the signal: without them one chart in a hundred and fifty-three came out
  * a sub-pixel different on the second run of the same commit.
  *
- * `magnifyOverlays` goes in the middle of that sequence rather than in an
- * effect of its own: it measures where react-aria put a surface, so it has to
- * run after the overlay has been placed, and it moves the picture, so it has to
- * run before the two frames the shutter waits on.
+ * `unmagnifyTriggerWidths` and `magnifyOverlays` go in the middle of that
+ * sequence rather than in effects of their own: they measure where react-aria
+ * put a surface, so they have to run after the overlay has been placed, and
+ * they move the picture, so they have to run before the two frames the shutter
+ * waits on.
  */
 function useOgReady(scale: number) {
   const [ready, setReady] = useState(false)
@@ -261,6 +357,17 @@ function useOgReady(scale: number) {
       await document.fonts.ready
       await frames(2)
       await new Promise((resolve) => setTimeout(resolve, 0))
+      // Every DOM write is behind `cancelled`: StrictMode runs this effect
+      // twice in dev, and a surface magnified twice is the bug this replaced.
+      if (cancelled) return
+      if (unmagnifyTriggerWidths(scale)) {
+        // react-aria re-places a popover whose size changed from a
+        // ResizeObserver, then React commits the new position.
+        await frames(2)
+        await new Promise((resolve) => setTimeout(resolve, 0))
+        await frames(1)
+        if (cancelled) return
+      }
       magnifyOverlays(scale)
       await frames(2)
       if (!cancelled) setReady(true)
