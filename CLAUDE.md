@@ -155,8 +155,11 @@ file's header, and `tests/og-scenes.test.ts` checks the half of it that is data.
 One thing the frame does that no scene can: every overlay in this library is portalled to
 `document.body`, and a `transform` reaches only its own subtree, so the stage's magnification stops
 at the edge of the popover. `magnifyOverlays` in `src/routes/og.$slug.tsx` applies it a second time
-to each portalled surface, anchored where the surface meets its trigger — which is why a Select
-scene photographs a listbox the same size as the control above it.
+to each portalled surface, anchored where the surface meets its trigger. A listbox sized to its
+trigger needs one more correction first: react-aria measures the trigger *through* the stage's
+transform, so `--trigger-width` arrives already magnified, and `unmagnifyTriggerWidths` divides it
+back out before the surface is scaled — which is why a Select scene photographs a listbox the same
+size as the control above it, rather than 1.5× wider (task #261).
 
 `biome.jsonc` and `ui-lib-rules/` are committed on purpose: the hook and CI need them without a
 build step, and a rule change showing up as a config diff in the same PR is the point. A test fails
